@@ -1,10 +1,7 @@
-from datetime import timedelta
-
 from django.db.models import Q
-from django.utils import timezone
 
 from albion_online.constants.artifact_salvage import ARTIFACT_SALVAGE_FAMILIES
-from albion_online.models import Object
+from albion_online.models import Object, Price
 from albion_online.services.market_summary_core import AlbionMarketSummaryCore
 from albion_online.services.market_summary_querysets import build_market_summary_object_queryset
 
@@ -173,13 +170,7 @@ class ArtifactSalvageMarketSummaryService(AlbionMarketSummaryCore):
         return min(sell_dates)
 
     def _build_price_age_label(self, timestamp):
-        if timestamp is None:
-            return None
-
-        age = timezone.now() - timestamp
-        rounded_hours = int((age + timedelta(minutes=30)) / timedelta(hours=1))
-        hour_label = "heure" if rounded_hours == 1 else "heures"
-        return f"Dernier prix: il y a {rounded_hours} {hour_label}"
+        return Price.build_price_age_label(timestamp)
 
     def _build_buy_order_price(self, shard_price):
         if shard_price is None:

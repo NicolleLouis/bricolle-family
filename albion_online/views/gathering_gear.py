@@ -40,12 +40,12 @@ SORT_BY_OPTIONS = (
     {"value": "flat", "label": "Flat amount"},
 )
 CACHE_VERSION_KEY = "albion_online:gathering_gear:version"
-CACHE_PAYLOAD_VERSION = "v2"
+CACHE_PAYLOAD_VERSION = "v3"
 CACHED_GEAR_ROWS_KEY = f"albion_online:gathering_gear:gear_rows:{{version}}:{CACHE_PAYLOAD_VERSION}:{{resource}}"
 CACHED_PROFITABLE_ROWS_KEY = (
     f"albion_online:gathering_gear:profitable_rows:{{version}}:{CACHE_PAYLOAD_VERSION}:{{resource}}:{{city}}:{{min_percentage}}:{{min_flat}}:{{sort}}:{{done_signature}}"
 )
-CACHED_DETAIL_GROUP_KEY = "albion_online:gathering_gear:detail_group:{version}:{detail_key}:{city}"
+CACHED_DETAIL_GROUP_KEY = f"albion_online:gathering_gear:detail_group:{{version}}:{CACHE_PAYLOAD_VERSION}:{{detail_key}}:{{city}}"
 
 
 def _build_gathering_gear_rows(selected_resource_filter):

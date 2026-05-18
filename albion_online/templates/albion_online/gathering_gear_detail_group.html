@@ -46,7 +46,7 @@
                     <div class="border rounded-3 bg-light p-3 h-100">
                         <div class="d-flex justify-content-between gap-3">
                             <span class="text-muted small">Gross sell price</span>
-                            <span class="fw-semibold">{{ city_detail.sell_price|default:"-"|compact_price }}</span>
+                            <span class="fw-semibold" {% if city_detail.sell_price_age_label %}title="{{ city_detail.sell_price_age_label }}"{% endif %}>{{ city_detail.sell_price|default:"-"|compact_price }}</span>
                         </div>
                         <div class="d-flex justify-content-between gap-3">
                             <span class="text-muted small">Sale fee</span>
@@ -100,9 +100,9 @@
                                 <td>
                                     {% if input_detail.sell_price is not None %}
                                         {% if input_detail.sell_price_freshness and input_detail.sell_price_freshness.class_name != "bg-success" %}
-                                            <span class="badge {{ input_detail.sell_price_freshness.class_name }} fs-6">{{ input_detail.sell_price|compact_price }}</span>
+                                            <span class="badge {{ input_detail.sell_price_freshness.class_name }} fs-6" {% if input_detail.sell_price_age_label %}title="{{ input_detail.sell_price_age_label }}"{% endif %}>{{ input_detail.sell_price|compact_price }}</span>
                                         {% else %}
-                                            <span class="fw-semibold">{{ input_detail.sell_price|compact_price }}</span>
+                                            <span class="fw-semibold" {% if input_detail.sell_price_age_label %}title="{{ input_detail.sell_price_age_label }}"{% endif %}>{{ input_detail.sell_price|compact_price }}</span>
                                         {% endif %}
                                     {% else %}
                                         -
@@ -142,9 +142,9 @@
                                 <td>
                                     {% if quality_detail.sell_price is not None %}
                                         {% if quality_detail.sell_price_freshness and quality_detail.sell_price_freshness.class_name != "bg-success" %}
-                                            <span class="badge {{ quality_detail.sell_price_freshness.class_name }} fs-6">{{ quality_detail.sell_price|compact_price }}</span>
+                                            <span class="badge {{ quality_detail.sell_price_freshness.class_name }} fs-6" {% if quality_detail.sell_price_age_label %}title="{{ quality_detail.sell_price_age_label }}"{% endif %}>{{ quality_detail.sell_price|compact_price }}</span>
                                         {% else %}
-                                            <span class="fw-semibold">{{ quality_detail.sell_price|compact_price }}</span>
+                                            <span class="fw-semibold" {% if quality_detail.sell_price_age_label %}title="{{ quality_detail.sell_price_age_label }}"{% endif %}>{{ quality_detail.sell_price|compact_price }}</span>
                                         {% endif %}
                                     {% else %}
                                         -

@@ -26,6 +26,8 @@ class QualityPriceDetail:
     label: str
     sell_price: int | None
     buy_price: int | None
+    sell_price_age_label: str | None
+    buy_price_age_label: str | None
     sell_price_freshness: dict[str, str] | None
     buy_price_freshness: dict[str, str] | None
     is_hidden: bool
@@ -39,6 +41,7 @@ class InputPriceDetail:
     resource_return_rate: float | None
     resource_return_amount: int | None
     sell_price: int | None
+    sell_price_age_label: str | None
     sell_price_freshness: dict[str, str] | None
     buy_price_freshness: dict[str, str] | None
     total_cost: int | None
@@ -50,6 +53,7 @@ class CityPriceDetail:
     city: str
     label: str
     sell_price: int | None
+    sell_price_age_label: str | None
     raw_input_cost: int | None
     input_cost_before_buy_tax: int | None
     resource_return_rate: float | None
@@ -185,8 +189,14 @@ class GatheringGearMarketSummaryService(AlbionMarketSummaryCore):
             sell_price_freshness = (
                 Price.build_freshness(price.sell_price_min_date) if price is not None else None
             )
+            sell_price_age_label = (
+                Price.build_price_age_label(price.sell_price_min_date) if price is not None else None
+            )
             buy_price_freshness = (
                 Price.build_freshness(price.buy_price_max_date) if price is not None else None
+            )
+            buy_price_age_label = (
+                Price.build_price_age_label(price.buy_price_max_date) if price is not None else None
             )
             quality_details.append(
                 QualityPriceDetail(
@@ -194,14 +204,18 @@ class GatheringGearMarketSummaryService(AlbionMarketSummaryCore):
                     label=self.QUALITY_LABELS[quality],
                     sell_price=price.sell_price_min if price is not None else None,
                     buy_price=price.buy_price_max if price is not None else None,
+                    sell_price_age_label=sell_price_age_label,
+                    buy_price_age_label=buy_price_age_label,
                     sell_price_freshness=sell_price_freshness,
                     buy_price_freshness=buy_price_freshness,
                     is_hidden=self._is_stale_freshness(sell_price_freshness)
                     or self._is_stale_freshness(buy_price_freshness),
                 )
             )
-        is_hidden = any(quality_detail.is_hidden for quality_detail in quality_details) or any(
-            input_detail.is_hidden for input_detail in input_details
+        is_hidden = (
+            self._is_stale_freshness(sell_price_freshness)
+            or self._is_stale_freshness(buy_price_freshness)
+            or any(input_detail.is_hidden for input_detail in input_details)
         )
         craft_cost, _, raw_input_cost, input_cost_before_buy_tax = self._build_craft_cost_breakdown(
             recipe,
@@ -209,6 +223,9 @@ class GatheringGearMarketSummaryService(AlbionMarketSummaryCore):
             recipe_input_prices_by_object,
         )
         sell_price, _, _ = self._build_city_price_summary(prices_by_quality)
+        sell_price_age_label = self._build_price_age_label(
+            self._build_latest_price_timestamp(prices_by_quality, "sell_price_min_date")
+        )
         net_sell_price = self._apply_sale_fees_to_sell_price(sell_price)
         craft_margin = None if net_sell_price is None or craft_cost is None else net_sell_price - craft_cost
         has_resource_inputs = any(
@@ -230,6 +247,7 @@ class GatheringGearMarketSummaryService(AlbionMarketSummaryCore):
             city=city,
             label=label,
             sell_price=sell_price,
+            sell_price_age_label=sell_price_age_label,
             raw_input_cost=raw_input_cost,
             input_cost_before_buy_tax=input_cost_before_buy_tax,
             resource_return_rate=resource_return_rate,
@@ -251,6 +269,9 @@ class GatheringGearMarketSummaryService(AlbionMarketSummaryCore):
             city_prices_by_quality = recipe_input_prices_by_object.get(recipe_input.object_id, {}).get(city, {})
             sell_price, sell_price_freshness, buy_price_freshness = self._build_city_price_summary(
                 city_prices_by_quality
+            )
+            sell_price_age_label = self._build_price_age_label(
+                self._build_latest_price_timestamp(city_prices_by_quality, "sell_price_min_date")
             )
             raw_cost = None if sell_price is None else recipe_input.quantity * sell_price
             resource_return_amount = None
@@ -278,6 +299,7 @@ class GatheringGearMarketSummaryService(AlbionMarketSummaryCore):
                     resource_return_rate=resource_return_rate if recipe_input.object.type_id in self.RESOURCE_INPUT_TYPES else None,
                     resource_return_amount=resource_return_amount,
                     sell_price=sell_price,
+                    sell_price_age_label=sell_price_age_label,
                     sell_price_freshness=sell_price_freshness,
                     buy_price_freshness=buy_price_freshness,
                     total_cost=total_cost,

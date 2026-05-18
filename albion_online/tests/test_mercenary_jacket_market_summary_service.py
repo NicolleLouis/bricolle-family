@@ -13,6 +13,56 @@ from albion_online.services.mercenary_jacket_market_summary import (
 
 @pytest.mark.django_db
 class TestMercenaryJacketMarketSummaryService:
+    def test_build_rows_ignores_stale_quality_prices_when_fresh_prices_exist(self):
+        now = timezone.now()
+        mercenary_jacket = Object.objects.create(
+            aodp_id="TEST_T4_ARMOR_LEATHER_SET1_STALE_FRESH",
+            name="Adept's Mercenary Jacket",
+            type_id=ObjectType.ARMOR,
+            tier=4,
+            enchantment=2,
+            equipment_category="CHEST",
+            crafting_tree="leather_chest",
+        )
+        leather = Object.objects.create(
+            aodp_id="TEST_T4_LEATHER_LEVEL1_STALE_FRESH@2",
+            name="Adept's Leather",
+            type_id=ObjectType.LEATHER,
+            tier=4,
+            enchantment=2,
+            crafting_tree="leather_chest",
+        )
+        recipe = Recipe.objects.create(output=mercenary_jacket, output_quantity=1)
+        RecipeInput.objects.create(recipe=recipe, object=leather, quantity=16)
+
+        for quality, timestamp, sell_price_min, buy_price_max in [
+            (0, now - timedelta(days=2), 100, 400),
+            (1, now - timedelta(minutes=30), 200, 500),
+            (2, now - timedelta(minutes=30), 300, 600),
+        ]:
+            Price.objects.create(
+                object=mercenary_jacket,
+                city=City.BRIDGEWATCH,
+                quality=quality,
+                sell_price_min=sell_price_min,
+                sell_price_min_date=timestamp,
+                buy_price_max=buy_price_max,
+                buy_price_max_date=timestamp,
+            )
+
+        service = MercenaryJacketMarketSummaryService()
+        rows = service.build_rows([mercenary_jacket])
+        detail_row = service.build_detail_row(mercenary_jacket)
+
+        bridgewatch_summary = next(summary for summary in rows[0]["city_summaries"] if summary.city == City.BRIDGEWATCH)
+        bridgewatch_detail = next(detail for detail in detail_row["city_details"] if detail.city == City.BRIDGEWATCH)
+
+        assert bridgewatch_summary.sell_price == 250
+        assert bridgewatch_summary.sell_price_freshness["class_name"] != "bg-danger"
+        assert bridgewatch_summary.is_hidden is False
+        assert bridgewatch_detail.sell_price == 250
+        assert bridgewatch_detail.is_hidden is False
+
     def test_build_rows_averages_only_qualities_zero_to_two_per_city(self):
         now = timezone.now()
         mercenary_jacket = Object.objects.create(
@@ -230,12 +280,14 @@ class TestMercenaryJacketMarketSummaryService:
         assert bridgewatch_detail.buy_tax_amount == 1
         assert bridgewatch_detail.sale_fee_amount == 13
         assert bridgewatch_detail.net_sell_price == 187
+        assert bridgewatch_detail.sell_price_age_label == "Dernier prix: il y a 1 heure"
         assert bridgewatch_detail.input_details[0].label == "Leather 4.2"
         assert bridgewatch_detail.input_details[0].quantity == 16
         assert bridgewatch_detail.input_details[0].raw_cost == 80
         assert bridgewatch_detail.input_details[0].resource_return_rate == pytest.approx(0.153)
         assert bridgewatch_detail.input_details[0].resource_return_amount == 12
         assert bridgewatch_detail.input_details[0].sell_price == 5
+        assert bridgewatch_detail.input_details[0].sell_price_age_label == "Dernier prix: il y a 1 heure"
         assert bridgewatch_detail.input_details[0].total_cost == 68
         assert [quality_detail.label for quality_detail in bridgewatch_detail.quality_details] == [
             "Normal",
@@ -244,6 +296,7 @@ class TestMercenaryJacketMarketSummaryService:
             "Excellent",
             "Masterpiece",
         ]
+        assert bridgewatch_detail.quality_details[0].sell_price_age_label == "Dernier prix: il y a 1 heure"
         assert caerleon_summary.sell_price == 1100
         assert caerleon_summary.craft_cost == 1382
         assert caerleon_summary.craft_margin == -354

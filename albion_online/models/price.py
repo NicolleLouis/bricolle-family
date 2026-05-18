@@ -78,6 +78,16 @@ class Price(models.Model):
             "class_name": "bg-success",
         }
 
+    @staticmethod
+    def build_price_age_label(timestamp):
+        if timestamp is None:
+            return None
+
+        age = timezone.now() - timestamp
+        rounded_hours = int((age + timedelta(minutes=30)) / timedelta(hours=1))
+        hour_label = "heure" if rounded_hours == 1 else "heures"
+        return f"Dernier prix: il y a {rounded_hours} {hour_label}"
+
     @property
     def sell_price_freshness(self):
         return self.build_freshness(self.sell_price_min_date)

@@ -35,12 +35,12 @@ SORT_BY_OPTIONS = (
     {"value": "flat", "label": "Flat amount"},
 )
 CACHE_VERSION_KEY = "albion_online:leather_jacket:version"
-CACHE_PAYLOAD_VERSION = "v2"
+CACHE_PAYLOAD_VERSION = "v3"
 CACHED_JACKET_ROWS_KEY = f"albion_online:leather_jacket:jacket_rows:{{version}}:{CACHE_PAYLOAD_VERSION}"
 CACHED_PROFITABLE_ROWS_KEY = (
     f"albion_online:leather_jacket:profitable_rows:{{version}}:{CACHE_PAYLOAD_VERSION}:{{city}}:{{jacket_type}}:{{min_percentage}}:{{min_flat}}:{{sort}}:{{done_signature}}"
 )
-CACHED_DETAIL_GROUP_KEY = "albion_online:leather_jacket:detail_group:{version}:{detail_key}:{city}"
+CACHED_DETAIL_GROUP_KEY = f"albion_online:leather_jacket:detail_group:{{version}}:{CACHE_PAYLOAD_VERSION}:{{detail_key}}:{{city}}"
 
 
 def _build_leather_jacket_rows():

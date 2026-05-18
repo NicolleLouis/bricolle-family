@@ -67,3 +67,10 @@ class TestPriceModel:
         assert price.sell_price_freshness["class_name"] == "bg-success"
         assert price.buy_price_freshness["label"] == "Info > 1 heure"
         assert price.buy_price_freshness["class_name"] == "bg-warning text-dark"
+
+    @override_settings(USE_TZ=True)
+    def test_price_age_label_rounds_to_hours(self, albion_object):
+        now = timezone.now()
+
+        assert Price.build_price_age_label(now - timedelta(minutes=30)) == "Dernier prix: il y a 1 heure"
+        assert Price.build_price_age_label(now - timedelta(hours=1, minutes=31)) == "Dernier prix: il y a 2 heures"

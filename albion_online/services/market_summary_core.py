@@ -29,28 +29,66 @@ class AlbionMarketSummaryCore:
                 city_prices[price.quality] = price
         return prices_by_city_and_quality
 
+    def _build_selected_prices(self, prices_by_quality):
+        return [
+            price
+            for quality in self.QUALITIES_TO_AVERAGE
+            if (price := prices_by_quality.get(quality)) is not None
+        ]
+
+    def _is_timestamp_stale(self, timestamp) -> bool:
+        freshness = Price.build_freshness(timestamp)
+        return freshness.get("class_name") == "bg-danger"
+
     def _build_average_price(self, prices) -> int | None:
         if not prices:
             return None
         return int(round(mean(prices)))
 
     def _build_city_price_summary(self, prices_by_quality) -> tuple[int | None, dict[str, str] | None, dict[str, str] | None]:
-        selected_prices = [
-            price
-            for quality in self.QUALITIES_TO_AVERAGE
-            if (price := prices_by_quality.get(quality)) is not None
-        ]
+        selected_prices = self._build_selected_prices(prices_by_quality)
         if not selected_prices:
             return None, None, None
-        sell_prices = [price.sell_price_min for price in selected_prices if price.sell_price_min is not None]
-        buy_prices = [price.buy_price_max for price in selected_prices if price.buy_price_max is not None]
-        sell_dates = [price.sell_price_min_date for price in selected_prices if price.sell_price_min_date is not None]
-        buy_dates = [price.buy_price_max_date for price in selected_prices if price.buy_price_max_date is not None]
+        sell_prices_source = [
+            price
+            for price in selected_prices
+            if not self._is_timestamp_stale(price.sell_price_min_date)
+        ]
+        buy_prices_source = [
+            price
+            for price in selected_prices
+            if not self._is_timestamp_stale(price.buy_price_max_date)
+        ]
+        if not sell_prices_source:
+            sell_prices_source = selected_prices
+        if not buy_prices_source:
+            buy_prices_source = selected_prices
+        sell_prices = [price.sell_price_min for price in sell_prices_source if price.sell_price_min is not None]
+        buy_prices = [price.buy_price_max for price in buy_prices_source if price.buy_price_max is not None]
+        sell_dates = [price.sell_price_min_date for price in sell_prices_source if price.sell_price_min_date is not None]
+        buy_dates = [price.buy_price_max_date for price in buy_prices_source if price.buy_price_max_date is not None]
         return (
             self._build_average_price(sell_prices),
             Price.build_freshness(min(sell_dates)) if sell_dates else None,
             Price.build_freshness(min(buy_dates)) if buy_dates else None,
         )
+
+    def _build_latest_price_timestamp(self, prices_by_quality, date_field_name: str):
+        selected_prices = self._build_selected_prices(prices_by_quality)
+        if not selected_prices:
+            return None
+
+        timestamps = [
+            getattr(price, date_field_name)
+            for price in selected_prices
+            if getattr(price, date_field_name) is not None
+        ]
+        if not timestamps:
+            return None
+        return min(timestamps)
+
+    def _build_price_age_label(self, timestamp):
+        return Price.build_price_age_label(timestamp)
 
     def _build_input_total_cost(
         self,
