@@ -442,6 +442,31 @@ class TestGatheringGearView:
         assert response.status_code == 200
         assert b"Miner Cap" not in response.content
 
+    def test_marking_multiple_profitability_rows_done_in_one_request(self, authenticated_client):
+        sample_objects = _create_ore_gathering_gear_sample()
+
+        post_response = authenticated_client.post(
+            reverse("albion_online:craft_profitability_mark_done"),
+            data={
+                "selected_rows": [
+                    f"{sample_objects['miner_cap'].aodp_id}|{City.BRIDGEWATCH}",
+                    f"{sample_objects['miner_garb'].aodp_id}|{City.BRIDGEWATCH}",
+                ],
+                "return_url": f"{reverse('albion_online:gathering_gear_profitability')}?city=BRIDGEWATCH",
+            },
+        )
+
+        assert post_response.status_code == 302
+        assert post_response.url == f"{reverse('albion_online:gathering_gear_profitability')}?city=BRIDGEWATCH"
+        assert CraftProfitabilityDone.objects.filter(
+            object=sample_objects["miner_cap"],
+            city=City.BRIDGEWATCH,
+        ).exists()
+        assert CraftProfitabilityDone.objects.filter(
+            object=sample_objects["miner_garb"],
+            city=City.BRIDGEWATCH,
+        ).exists()
+
     def test_done_profitability_row_reappears_after_twelve_hours(self, authenticated_client):
         sample_objects = _create_ore_gathering_gear_sample()
         CraftProfitabilityDone.objects.create(

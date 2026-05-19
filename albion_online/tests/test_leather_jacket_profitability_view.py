@@ -150,6 +150,31 @@ class TestLeatherJacketProfitabilityView:
         assert response.status_code == 200
         assert b"Mercenary Jacket" not in response.content
 
+    def test_marking_multiple_profitability_rows_done_in_one_request(self, authenticated_client):
+        _seed_profitability_data()
+
+        post_response = authenticated_client.post(
+            reverse("albion_online:craft_profitability_mark_done"),
+            data={
+                "selected_rows": [
+                    "TEST_T4_ARMOR_LEATHER_SET1_PROFITABILITY|BRIDGEWATCH",
+                    "TEST_T4_ARMOR_LEATHER_SET2_PROFITABILITY|BRIDGEWATCH",
+                ],
+                "return_url": f"{reverse('albion_online:leather_jacket_profitability')}?city=BRIDGEWATCH",
+            },
+        )
+
+        assert post_response.status_code == 302
+        assert post_response.url == f"{reverse('albion_online:leather_jacket_profitability')}?city=BRIDGEWATCH"
+        assert CraftProfitabilityDone.objects.filter(
+            object__aodp_id="TEST_T4_ARMOR_LEATHER_SET1_PROFITABILITY",
+            city=City.BRIDGEWATCH,
+        ).exists()
+        assert CraftProfitabilityDone.objects.filter(
+            object__aodp_id="TEST_T4_ARMOR_LEATHER_SET2_PROFITABILITY",
+            city=City.BRIDGEWATCH,
+        ).exists()
+
     def test_done_profitability_row_reappears_after_twelve_hours(self, authenticated_client):
         _seed_profitability_data()
         mercenary_jacket = Object.objects.get(aodp_id="TEST_T4_ARMOR_LEATHER_SET1_PROFITABILITY")

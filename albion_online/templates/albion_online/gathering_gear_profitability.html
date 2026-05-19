@@ -89,10 +89,28 @@
     </div>
 
     <div class="card shadow-sm">
+        <div class="card-body border-bottom">
+            <form method="post" action="{{ profitability_mark_done_url }}" id="profitabilityBulkDoneForm" class="d-flex flex-wrap align-items-center gap-2">
+                {% csrf_token %}
+                <input type="hidden" name="return_url" value="{{ profitability_return_url }}">
+                <button type="submit" class="btn btn-success btn-sm" id="bulkMarkDoneButton">
+                    Mark selected as done
+                </button>
+                <span class="text-muted small" id="bulkSelectionCount">0 selected</span>
+            </form>
+        </div>
         <div class="table-responsive">
             <table class="table table-striped align-middle mb-0">
                 <thead>
                     <tr>
+                        <th scope="col" style="width: 1%;">
+                            <input
+                                type="checkbox"
+                                class="form-check-input"
+                                id="selectAllProfitableRows"
+                                aria-label="Select all profitable crafts"
+                            >
+                        </th>
                         <th scope="col">Final object</th>
                         <th scope="col">Tier + enchant</th>
                         <th scope="col">City</th>
@@ -112,6 +130,17 @@
                             data-object-title="{{ profitable_row.object_title }}"
                             style="cursor: pointer;"
                         >
+                            <td>
+                                <input
+                                    type="checkbox"
+                                    name="selected_rows"
+                                    value="{{ profitable_row.object.aodp_id }}|{{ profitable_row.city }}"
+                                    class="form-check-input profitable-row-selector"
+                                    form="profitabilityBulkDoneForm"
+                                    aria-label="Select {{ profitable_row.object_name }} in {{ profitable_row.city_label }}"
+                                    onclick="event.stopPropagation();"
+                                >
+                            </td>
                             <th scope="row" class="text-nowrap">{{ profitable_row.object_name }}</th>
                             <td class="text-nowrap">{{ profitable_row.tier_enchantment_notation }}</td>
                             <td>{{ profitable_row.city_label }}</td>
@@ -122,24 +151,21 @@
                                 <span class="badge bg-success fs-6">+{{ profitable_row.craft_margin|compact_price }}</span>
                             </td>
                             <td class="text-nowrap">
-                                <form method="post" action="{{ profitability_mark_done_url }}?{{ refresh_query_string }}" class="d-inline">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="object_aodp_id" value="{{ profitable_row.object.aodp_id }}">
-                                    <input type="hidden" name="row_city" value="{{ profitable_row.city }}">
-                                    <input type="hidden" name="return_url" value="{{ profitability_return_url }}">
-                                    <button
-                                        type="submit"
-                                        class="btn btn-sm btn-outline-success"
-                                        onclick="event.stopPropagation();"
-                                    >
-                                        Done
-                                    </button>
-                                </form>
+                                <button
+                                    type="submit"
+                                    name="selected_rows"
+                                    value="{{ profitable_row.object.aodp_id }}|{{ profitable_row.city }}"
+                                    form="profitabilityBulkDoneForm"
+                                    class="btn btn-sm btn-outline-success"
+                                    onclick="event.stopPropagation();"
+                                >
+                                    Done
+                                </button>
                             </td>
                         </tr>
                     {% empty %}
                         <tr>
-                            <td colspan="6" class="text-center text-muted py-4">No profitable crafts found.</td>
+                            <td colspan="7" class="text-center text-muted py-4">No profitable crafts found.</td>
                         </tr>
                     {% endfor %}
                 </tbody>
@@ -175,7 +201,11 @@
     const titleElement = document.getElementById('marketDetailPanelLabel');
     const subtitleElement = document.getElementById('marketDetailPanelSubtitle');
     const bodyElement = document.getElementById('marketDetailPanelBody');
+    const selectAllCheckbox = document.getElementById('selectAllProfitableRows');
+    const rowCheckboxes = Array.from(document.querySelectorAll('.profitable-row-selector'));
+    const selectionCountElement = document.getElementById('bulkSelectionCount');
     const detailPanelUrl = offcanvasElement.dataset.detailPanelUrl;
+    const bulkDoneButton = document.getElementById('bulkMarkDoneButton');
 
     const hideAllGroups = () => {
         bodyElement.querySelectorAll('.market-detail-group').forEach((group) => {
@@ -183,6 +213,27 @@
             group.querySelectorAll('[data-market-city]').forEach((section) => section.classList.remove('d-none'));
         });
     };
+
+    const updateSelectionState = () => {
+        const selectedCount = rowCheckboxes.filter((checkbox) => checkbox.checked).length;
+        selectionCountElement.textContent = `${selectedCount} selected`;
+        selectAllCheckbox.checked = rowCheckboxes.length > 0 && selectedCount === rowCheckboxes.length;
+        selectAllCheckbox.indeterminate = selectedCount > 0 && selectedCount < rowCheckboxes.length;
+        bulkDoneButton.disabled = selectedCount === 0;
+    };
+
+    selectAllCheckbox.addEventListener('change', () => {
+        rowCheckboxes.forEach((checkbox) => {
+            checkbox.checked = selectAllCheckbox.checked;
+        });
+        updateSelectionState();
+    });
+
+    rowCheckboxes.forEach((checkbox) => {
+        checkbox.addEventListener('change', updateSelectionState);
+    });
+
+    updateSelectionState();
 
     const loadDetails = async (detailKey) => {
         const response = await fetch(`${detailPanelUrl}?detail_key=${encodeURIComponent(detailKey)}`, {

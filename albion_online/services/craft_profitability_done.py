@@ -34,10 +34,18 @@ class CraftProfitabilityDoneService:
         craft_object = Object.objects.filter(aodp_id=object_aodp_id).first()
         if craft_object is None:
             return None
-        return CraftProfitabilityDone.objects.update_or_create(
+        craft_done, _created = CraftProfitabilityDone.objects.update_or_create(
             object=craft_object,
             city=city,
             defaults={
                 "completed_at": timezone.now(),
             },
         )
+        return craft_done
+
+    def mark_done_many(self, selected_rows):
+        marked_count = 0
+        for object_aodp_id, city in selected_rows:
+            if self.mark_done(object_aodp_id, city) is not None:
+                marked_count += 1
+        return marked_count
