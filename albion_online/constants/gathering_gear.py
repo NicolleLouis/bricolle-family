@@ -82,6 +82,7 @@ GATHERING_GEAR_RESOURCE_GROUPS_BY_KEY = {
 }
 
 GATHERING_GEAR_RESOURCE_FILTER_OPTIONS = (
+    {"value": "all", "label": "All"},
     *[
         {"value": resource_group["key"], "label": resource_group["label"]}
         for resource_group in GATHERING_GEAR_RESOURCE_GROUPS

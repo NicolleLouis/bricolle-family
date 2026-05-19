@@ -197,12 +197,12 @@ def _create_fish_gathering_gear_sample():
             (
                 City.BRIDGEWATCH,
                 now - timedelta(minutes=30),
-                [(0, 100, 400), (1, 200, 500), (2, 300, 600)],
+                [(0, 1000, 1500), (1, 1100, 1600), (2, 1200, 1700)],
             ),
             (
                 City.FORT_STERLING,
                 now - timedelta(minutes=30),
-                [(0, 120, 420), (1, 220, 520), (2, 320, 620)],
+                [(0, 1020, 1520), (1, 1120, 1620), (2, 1220, 1720)],
             ),
         ]:
             for quality, sell_price_min, buy_price_max in quality_payloads:
@@ -285,10 +285,10 @@ class TestGatheringGearView:
         assert response.status_code == 200
         assert b'name="city"' in response.content
         assert b'name="resource"' in response.content
-        assert b'value="ore" selected' in response.content
-        assert b"Ore market tracker" in response.content
+        assert b'value="all" selected' in response.content
+        assert b"All market tracker" in response.content
         assert resource_filter_match is not None
-        assert 'value="all"' not in resource_filter_match.group(1)
+        assert 'value="all"' in resource_filter_match.group(1)
         assert b"marketDetailPanel" in response.content
         assert b"marketDetailPanelBody" in response.content
         assert b"market-tier-cell" in response.content
@@ -317,7 +317,7 @@ class TestGatheringGearView:
     def test_get_falls_back_to_ore_when_resource_is_invalid(self, authenticated_client):
         _create_ore_gathering_gear_sample()
 
-        response = authenticated_client.get(f"{reverse('albion_online:gathering_gear')}?resource=all")
+        response = authenticated_client.get(f"{reverse('albion_online:gathering_gear')}?resource=invalid")
 
         assert response.status_code == 200
         assert b'value="ore" selected' in response.content
@@ -406,27 +406,32 @@ class TestGatheringGearView:
 
     def test_profitability_page_omits_resource_filter(self, authenticated_client):
         _create_ore_gathering_gear_sample()
+        _create_fish_gathering_gear_sample()
 
-        response = authenticated_client.get(f"{reverse('albion_online:gathering_gear_profitability')}?city=all")
+        response = authenticated_client.get(
+            f"{reverse('albion_online:gathering_gear_profitability')}?city=all&min_percentage=0"
+        )
 
         assert response.status_code == 200
         assert b"Profitable crafts" in response.content
         assert b'name="resource"' not in response.content
+        assert b"Miner Cap" in response.content
+        assert b"Fisherman Cap" in response.content
 
     def test_marking_a_profitability_row_done_hides_it_for_twelve_hours(self, authenticated_client):
         sample_objects = _create_ore_gathering_gear_sample()
 
         post_response = authenticated_client.post(
-            f"{reverse('albion_online:craft_profitability_mark_done')}?city=BRIDGEWATCH&resource=ore",
+            f"{reverse('albion_online:craft_profitability_mark_done')}?city=BRIDGEWATCH",
             data={
                 "object_aodp_id": sample_objects["miner_cap"].aodp_id,
                 "row_city": City.BRIDGEWATCH,
-                "return_url": f"{reverse('albion_online:gathering_gear_profitability')}?city=BRIDGEWATCH&resource=ore",
+                "return_url": f"{reverse('albion_online:gathering_gear_profitability')}?city=BRIDGEWATCH",
             },
         )
 
         assert post_response.status_code == 302
-        assert post_response.url == f"{reverse('albion_online:gathering_gear_profitability')}?city=BRIDGEWATCH&resource=ore"
+        assert post_response.url == f"{reverse('albion_online:gathering_gear_profitability')}?city=BRIDGEWATCH"
         assert CraftProfitabilityDone.objects.filter(
             object=sample_objects["miner_cap"],
             city=City.BRIDGEWATCH,

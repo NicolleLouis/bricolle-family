@@ -17,7 +17,7 @@
         </div>
         <ul class="nav nav-tabs mt-3">
             <li class="nav-item">
-                <a class="nav-link" href="{% url 'albion_online:gathering_gear' %}?city={{ selected_city_filter }}&resource={{ selected_resource_filter }}">Market table</a>
+                <a class="nav-link" href="{% url 'albion_online:gathering_gear' %}?city={{ selected_city_filter }}">Market table</a>
             </li>
             <li class="nav-item">
                 <a class="nav-link active" aria-current="page" href="{% url 'albion_online:gathering_gear_profitability' %}?{{ refresh_query_string }}">Profitable crafts</a>

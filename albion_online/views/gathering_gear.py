@@ -34,6 +34,7 @@ from albion_online.tasks import refresh_price_job
 DEFAULT_MINIMUM_PERCENTAGE_FILTER = 20.0
 DEFAULT_SORT_BY_FILTER = "percentage"
 ALL_CITY_FILTER = "all"
+ALL_RESOURCE_FILTER = "all"
 DEFAULT_CITY_FILTER = GATHERING_GEAR_DEFAULT_CITY_FILTER
 SORT_BY_OPTIONS = (
     {"value": "percentage", "label": "Profit %"},
@@ -64,6 +65,8 @@ def _build_gathering_gear_objects(selected_resource_groups):
 
 
 def _build_selected_resource_groups(selected_resource_filter):
+    if selected_resource_filter == ALL_RESOURCE_FILTER:
+        return GATHERING_GEAR_RESOURCE_GROUPS
     resource_group = GATHERING_GEAR_RESOURCE_GROUPS_BY_KEY.get(selected_resource_filter)
     if resource_group is not None:
         return (resource_group,)
@@ -79,6 +82,8 @@ def _get_cache_version():
 
 
 def _get_cached_gathering_gear_rows(selected_resource_filter):
+    if selected_resource_filter == ALL_RESOURCE_FILTER:
+        return _build_gathering_gear_rows(selected_resource_filter)
     cache_version = _get_cache_version()
     cache_key = CACHED_GEAR_ROWS_KEY.format(version=cache_version, resource=selected_resource_filter)
     gear_rows = cache.get(cache_key)
@@ -196,18 +201,15 @@ def _build_selected_resource_filter(request):
     selected_resource_filter = request.GET.get("resource", GATHERING_GEAR_DEFAULT_RESOURCE_FILTER)
     if selected_resource_filter == "stone":
         selected_resource_filter = "rock"
+    if selected_resource_filter == ALL_RESOURCE_FILTER:
+        return ALL_RESOURCE_FILTER
     if selected_resource_filter in GATHERING_GEAR_RESOURCE_GROUPS_BY_KEY:
         return selected_resource_filter
     return GATHERING_GEAR_DEFAULT_RESOURCE_FILTER
 
 
-def _build_selected_resource_filter_for_profitability(request):
-    selected_resource_filter = request.GET.get("resource", GATHERING_GEAR_DEFAULT_RESOURCE_FILTER)
-    if selected_resource_filter == "stone":
-        selected_resource_filter = "rock"
-    if selected_resource_filter in GATHERING_GEAR_RESOURCE_GROUPS_BY_KEY:
-        return selected_resource_filter
-    return GATHERING_GEAR_DEFAULT_RESOURCE_FILTER
+def _build_selected_resource_filter_for_profitability(_request):
+    return ALL_RESOURCE_FILTER
 
 
 def _build_resource_filter_options():
@@ -333,7 +335,11 @@ def gathering_gear(request):
             "gear_variant_columns": GATHERING_GEAR_VARIANT_COLUMNS,
             "selected_city_filter": selected_city_filter,
             "selected_resource_filter": selected_resource_filter,
-            "selected_resource_label": GATHERING_GEAR_RESOURCE_GROUPS_BY_KEY[selected_resource_filter]["label"],
+            "selected_resource_label": (
+                "All"
+                if selected_resource_filter == ALL_RESOURCE_FILTER
+                else GATHERING_GEAR_RESOURCE_GROUPS_BY_KEY[selected_resource_filter]["label"]
+            ),
             "detail_panel_url": reverse("albion_online:gathering_gear_detail_panel"),
             "table_columns_count": len(GATHERING_GEAR_VARIANT_COLUMNS) + 1,
             "price_refresh_job": price_refresh_job,
@@ -402,7 +408,7 @@ def gathering_gear_profitability(request):
             "selected_sort_by_filter": selected_sort_by_filter,
             "sort_by_options": SORT_BY_OPTIONS,
             "profitability_mark_done_url": reverse("albion_online:craft_profitability_mark_done"),
-            "profitability_return_url": f"{reverse('albion_online:gathering_gear_profitability')}?{_build_query_string(city=selected_city_filter, resource=selected_resource_filter, min_percentage=minimum_percentage_filter, min_flat=minimum_flat_filter, sort=selected_sort_by_filter)}",
+            "profitability_return_url": f"{reverse('albion_online:gathering_gear_profitability')}?{_build_query_string(city=selected_city_filter, min_percentage=minimum_percentage_filter, min_flat=minimum_flat_filter, sort=selected_sort_by_filter)}",
         },
     )
 
