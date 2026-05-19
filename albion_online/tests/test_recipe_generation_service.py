@@ -72,6 +72,33 @@ class TestRecipeGenerationService:
         assert ore_garb_inputs == {"T4_METALBAR": 16}
         assert ore_backpack_inputs == {"T4_CLOTH": 4, "T4_LEATHER": 4}
 
+        quarrier_head_recipe = Recipe.objects.get(
+            definition__key="quarrier_head",
+            output__aodp_id="T4_HEAD_GATHERER_ROCK",
+        )
+        quarrier_garb_recipe = Recipe.objects.get(
+            definition__key="quarrier_chest",
+            output__aodp_id="T4_ARMOR_GATHERER_ROCK",
+        )
+        quarrier_shoe_recipe = Recipe.objects.get(
+            definition__key="quarrier_shoe",
+            output__aodp_id="T4_SHOES_GATHERER_ROCK",
+        )
+
+        quarrier_head_inputs = {
+            recipe_input.object.aodp_id: recipe_input.quantity for recipe_input in quarrier_head_recipe.inputs.all()
+        }
+        quarrier_garb_inputs = {
+            recipe_input.object.aodp_id: recipe_input.quantity for recipe_input in quarrier_garb_recipe.inputs.all()
+        }
+        quarrier_shoe_inputs = {
+            recipe_input.object.aodp_id: recipe_input.quantity for recipe_input in quarrier_shoe_recipe.inputs.all()
+        }
+
+        assert quarrier_head_inputs == {"T4_ORE": 8}
+        assert quarrier_garb_inputs == {"T4_ORE": 16}
+        assert quarrier_shoe_inputs == {"T4_STONEBLOCK": 8}
+
         fish_head_recipe = Recipe.objects.get(
             definition__key="fisherman_head",
             output__aodp_id="T4_HEAD_GATHERER_FISH",
@@ -106,6 +133,19 @@ class TestRecipeGenerationService:
         assert fish_garb_inputs == {"T4_LEATHER": 8}
         assert fish_workboot_inputs == {"T4_LEATHER": 8}
         assert fish_backpack_inputs == {"T4_CLOTH": 4, "T4_LEATHER": 4}
+
+        expected_workboot_inputs = {
+            ("miner_shoe", "T4_SHOES_GATHERER_ORE"): {"T4_METALBAR": 8},
+            ("harvester_shoe", "T4_SHOES_GATHERER_FIBER"): {"T4_CLOTH": 8},
+            ("lumberjack_shoe", "T4_SHOES_GATHERER_WOOD"): {"T4_PLANKS": 8},
+            ("quarrier_shoe", "T4_SHOES_GATHERER_ROCK"): {"T4_STONEBLOCK": 8},
+            ("skinner_shoe", "T4_SHOES_GATHERER_HIDE"): {"T4_LEATHER": 8},
+            ("fisherman_shoe", "T4_SHOES_GATHERER_FISH"): {"T4_LEATHER": 8},
+        }
+        for (recipe_key, output_aodp_id), expected_inputs in expected_workboot_inputs.items():
+            recipe = Recipe.objects.get(definition__key=recipe_key, output__aodp_id=output_aodp_id)
+            recipe_inputs = {recipe_input.object.aodp_id: recipe_input.quantity for recipe_input in recipe.inputs.all()}
+            assert recipe_inputs == expected_inputs
 
     def test_refresh_recipes_deletes_and_rebuilds_existing_recipes(self):
         output_object = Object.objects.create(

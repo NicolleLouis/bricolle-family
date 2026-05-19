@@ -34,6 +34,7 @@ GATHERING_GEAR_RESOURCE_GROUPS = (
         "item_prefix": "Miner",
         "aodp_id_fragment": "GATHERER_ORE",
         "main_input_type": ObjectType.METALBAR,
+        "shoe_input_type": ObjectType.METALBAR,
     },
     {
         "key": "fiber",
@@ -42,6 +43,7 @@ GATHERING_GEAR_RESOURCE_GROUPS = (
         "item_prefix": "Harvester",
         "aodp_id_fragment": "GATHERER_FIBER",
         "main_input_type": ObjectType.ORE,
+        "shoe_input_type": ObjectType.CLOTH,
     },
     {
         "key": "wood",
@@ -50,6 +52,7 @@ GATHERING_GEAR_RESOURCE_GROUPS = (
         "item_prefix": "Lumberjack",
         "aodp_id_fragment": "GATHERER_WOOD",
         "main_input_type": ObjectType.ORE,
+        "shoe_input_type": ObjectType.PLANKS,
     },
     {
         "key": "rock",
@@ -58,6 +61,8 @@ GATHERING_GEAR_RESOURCE_GROUPS = (
         "item_prefix": "Quarrier",
         "aodp_id_fragment": "GATHERER_ROCK",
         "main_input_type": ObjectType.ORE,
+        "shoe_input_type": ObjectType.STONEBLOCK,
+        "shoe_enchantment_mode": "none",
     },
     {
         "key": "hide",
@@ -66,6 +71,7 @@ GATHERING_GEAR_RESOURCE_GROUPS = (
         "item_prefix": "Skinner",
         "aodp_id_fragment": "GATHERER_HIDE",
         "main_input_type": ObjectType.ORE,
+        "shoe_input_type": ObjectType.LEATHER,
     },
     {
         "key": "fish",
@@ -74,6 +80,7 @@ GATHERING_GEAR_RESOURCE_GROUPS = (
         "item_prefix": "Fisherman",
         "aodp_id_fragment": "GATHERER_FISH",
         "main_input_type": ObjectType.LEATHER,
+        "shoe_input_type": ObjectType.LEATHER,
     },
 )
 
@@ -118,6 +125,16 @@ GATHERING_GEAR_VARIANT_COLUMNS_BY_OBJECT_TYPE = {
 
 
 def _build_standard_recipe_definition(resource_group, slot_definition):
+    input_type = (
+        resource_group["shoe_input_type"]
+        if slot_definition["key"] == "shoe"
+        else resource_group["main_input_type"]
+    )
+    enchantment_mode = (
+        resource_group.get("shoe_enchantment_mode", "same_as_output")
+        if slot_definition["key"] == "shoe"
+        else "same_as_output"
+    )
     return {
         "key": f"{resource_group['recipe_key_prefix']}_{slot_definition['key']}",
         "name": f"{resource_group['item_prefix']} {slot_definition['label']} recipes",
@@ -132,10 +149,10 @@ def _build_standard_recipe_definition(resource_group, slot_definition):
             "inputs": [
                 {
                     "object_filter": {
-                        "type": resource_group["main_input_type"],
+                        "type": input_type,
                     },
                     "tier_mode": "same_as_output",
-                    "enchantment_mode": "same_as_output",
+                    "enchantment_mode": enchantment_mode,
                     "quantity": 8,
                 }
             ],
