@@ -1,4 +1,5 @@
 {% extends "albion_online/base.html" %}
+{% load price_format %}
 
 {% block content %}
 <div class="d-flex flex-column gap-4">
@@ -108,10 +109,8 @@
                 <table class="table table-striped align-middle mb-0">
                     <thead>
                         <tr>
-                            <th scope="col">Tier</th>
+                            <th scope="col">Enchant</th>
                             <th scope="col">Minimum sale price</th>
-                            <th scope="col">Net revenue target</th>
-                            <th scope="col">Total effective cost</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -120,21 +119,7 @@
                                 <th scope="row">{{ tier_row.tier }}</th>
                                 <td>
                                     {% if tier_row.minimum_sale_price is not None %}
-                                        {{ tier_row.minimum_sale_price }}
-                                    {% else %}
-                                        -
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    {% if tier_row.minimum_net_revenue is not None %}
-                                        {{ tier_row.minimum_net_revenue }}
-                                    {% else %}
-                                        -
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    {% if tier_row.total_effective_cost is not None %}
-                                        {{ tier_row.total_effective_cost }}
+                                        {{ tier_row.minimum_sale_price|compact_price }}
                                     {% else %}
                                         -
                                     {% endif %}

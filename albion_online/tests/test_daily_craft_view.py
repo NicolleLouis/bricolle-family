@@ -54,8 +54,8 @@ class TestDailyCraftView:
         )
 
         assert response.status_code == 200
-        assert b"2291" in response.content
-        assert b"2635" in response.content
+        assert b"2.3k" in response.content
+        assert b"2.6k" in response.content
         assert DailyCraftDraft.objects.count() == 1
         draft = DailyCraftDraft.objects.get()
         assert draft.payload["resource_count"] == 2
