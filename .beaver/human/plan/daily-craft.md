@@ -194,7 +194,7 @@ Risks:
 
 ### DCR-005 - Build the daily craft template and navigation entry points
 
-Status: `not started`
+Status: `done`
 
 Goal:
 - Add the `Daily Craft` page template and surface it from the app home and header.

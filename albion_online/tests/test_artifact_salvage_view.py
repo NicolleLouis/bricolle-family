@@ -79,6 +79,7 @@ class TestArtifactSalvageView:
 
         assert response.status_code == 200
         assert b"Artifact salvage market tracker" in response.content
+        assert reverse("albion_online:daily_craft").encode() in response.content
         assert b"value=\"FORT_STERLING\" selected" in response.content
         assert b"Refresh Price" in response.content
         assert b"Rune" in response.content
