@@ -316,7 +316,7 @@ Risks:
 
 ### DCR-008 - Run focused verification and stabilize any regressions
 
-Status: `not started`
+Status: `done`
 
 Goal:
 - Run targeted verification for the new feature and fix any issues uncovered in the implementation tickets.
