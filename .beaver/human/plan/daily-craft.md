@@ -275,7 +275,7 @@ Risks:
 
 ### DCR-007 - Add integration coverage for draft restore and expiration
 
-Status: `not started`
+Status: `done`
 
 Goal:
 - Prove that the full page flow restores saved inputs and drops expired drafts after two hours.

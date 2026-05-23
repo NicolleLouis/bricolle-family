@@ -1,6 +1,10 @@
+import re
+from datetime import timedelta
+
 import pytest
 from django.contrib.auth.models import User
 from django.urls import reverse
+from django.utils import timezone
 
 from albion_online.models import DailyCraftDraft
 
@@ -79,3 +83,59 @@ class TestDailyCraftView:
         assert b"rrr" in response.content
         assert b"resource_0_quantity" in response.content
         assert DailyCraftDraft.objects.count() == 0
+
+    def test_get_restores_a_recently_saved_draft(self, authenticated_client):
+        authenticated_client.post(
+            reverse("albion_online:daily_craft"),
+            data={
+                "resource_count": 1,
+                "rrr": 30,
+                "resource_0_quantity": 16,
+                "resource_0_price_0": 100,
+                "resource_0_price_1": 120,
+                "resource_0_price_2": 140,
+                "resource_0_price_3": 160,
+                "resource_0_price_4": 180,
+            },
+        )
+
+        response = authenticated_client.get(reverse("albion_online:daily_craft"))
+        response_content = response.content.decode()
+
+        assert response.status_code == 200
+        assert re.search(r'name="resource_0_quantity"[^>]*value="16"', response_content)
+        assert re.search(r'name="resource_0_price_4"[^>]*value="180"', response_content)
+        assert 'name="rrr"' in response_content
+        assert 'value="30"' in response_content
+
+    def test_get_purges_and_ignores_expired_draft(self, authenticated_client):
+        user = User.objects.get(username="albion-online-daily-craft-user")
+        expired_draft = DailyCraftDraft.objects.create(
+            user=user,
+            payload={
+                "resource_count": 1,
+                "rrr": 30,
+                "resources": [
+                    {
+                        "quantity": 16,
+                        "prices_by_enchantment": {
+                            "0": 100,
+                            "1": 120,
+                            "2": 140,
+                            "3": 160,
+                            "4": 180,
+                        },
+                    }
+                ],
+            },
+        )
+        DailyCraftDraft.objects.filter(id=expired_draft.id).update(
+            saved_at=timezone.now() - timedelta(hours=3)
+        )
+
+        response = authenticated_client.get(reverse("albion_online:daily_craft"))
+        response_content = response.content.decode()
+
+        assert response.status_code == 200
+        assert DailyCraftDraft.objects.count() == 0
+        assert not re.search(r'name="resource_0_quantity"[^>]*value="16"', response_content)
