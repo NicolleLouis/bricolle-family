@@ -64,7 +64,7 @@ Risks:
 
 ### DCR-002 - Implement the draft service with expiration cleanup
 
-Status: `not started`
+Status: `done`
 
 Goal:
 - Add a service that loads, saves, and purges expired daily craft drafts.
