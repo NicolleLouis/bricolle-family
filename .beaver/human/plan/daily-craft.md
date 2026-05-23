@@ -105,7 +105,7 @@ Risks:
 
 ### DCR-003 - Implement the craft profitability calculation service
 
-Status: `not started`
+Status: `done`
 
 Goal:
 - Implement the server-side formula that computes the minimum profitable sale price per enchantment tier.
