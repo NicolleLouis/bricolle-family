@@ -16,7 +16,6 @@ class AlbionOnlineDataPriceFetcher:
     BASE_URL = "https://europe.albion-online-data.com"
     PRICES_PATH_TEMPLATE = "/api/v2/stats/prices/{item_ids}.json"
     MAX_URL_LENGTH = 4096
-    API_QUALITY_OFFSET = 1
     API_CITY_TO_CITY = {
         "Bridgewatch": City.BRIDGEWATCH,
         "Caerleon": City.CAERLEON,
@@ -208,8 +207,8 @@ class AlbionOnlineDataPriceFetcher:
     def _convert_api_quality(self, api_quality) -> int | None:
         if api_quality is None:
             return None
-        quality = int(api_quality) - self.API_QUALITY_OFFSET
-        if quality < 0 or quality > 4:
+        quality = int(api_quality)
+        if quality < 1 or quality > 5:
             return None
         return quality
 

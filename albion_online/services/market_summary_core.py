@@ -1,27 +1,36 @@
 from collections import defaultdict
 from statistics import mean
 
+from albion_online.constants.object_type import RESOURCE_TYPES
 from albion_online.models import Price
 
 
 class AlbionMarketSummaryCore:
-    QUALITIES_TO_AVERAGE = (0, 1, 2)
+    DEFAULT_QUALITIES_TO_AVERAGE = (1, 2, 3)
+    RESOURCE_QUALITIES_TO_AVERAGE = (1,)
+    QUALITIES_TO_AVERAGE = DEFAULT_QUALITIES_TO_AVERAGE
     TRADE_FEE_RATE = 0.02
     DEFAULT_RESOURCE_RETURN_RATE = 0.153
     SPECIALIZED_RESOURCE_RETURN_RATE = 0.367
     RESOURCE_INPUT_TYPES = frozenset()
     QUALITY_LABELS = {
-        0: "Normal",
-        1: "Good",
-        2: "Outstanding",
-        3: "Excellent",
-        4: "Masterpiece",
+        1: "Normal",
+        2: "Good",
+        3: "Outstanding",
+        4: "Excellent",
+        5: "Masterpiece",
     }
 
-    def _build_latest_price_index(self, prices):
+    def _build_qualities_to_average(self, object_type=None):
+        if object_type in RESOURCE_TYPES:
+            return self.RESOURCE_QUALITIES_TO_AVERAGE
+        return self.DEFAULT_QUALITIES_TO_AVERAGE
+
+    def _build_latest_price_index(self, prices, object_type=None):
+        qualities_to_average = self._build_qualities_to_average(object_type)
         prices_by_city_and_quality = defaultdict(dict)
         for price in prices:
-            if price.quality not in self.QUALITIES_TO_AVERAGE:
+            if price.quality not in qualities_to_average:
                 continue
 
             city_prices = prices_by_city_and_quality[price.city]
@@ -32,7 +41,7 @@ class AlbionMarketSummaryCore:
     def _build_selected_prices(self, prices_by_quality):
         return [
             price
-            for quality in self.QUALITIES_TO_AVERAGE
+            for quality in self.DEFAULT_QUALITIES_TO_AVERAGE
             if (price := prices_by_quality.get(quality)) is not None
         ]
 

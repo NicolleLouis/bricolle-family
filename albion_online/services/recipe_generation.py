@@ -3,6 +3,19 @@ from django.db import transaction
 from albion_online.models import Object, Recipe, RecipeDefinition, RecipeInput
 
 
+def _build_expected_aodp_id(input_filter: dict) -> str | None:
+    object_type = input_filter.get("type")
+    tier = input_filter.get("tier")
+    if object_type is None or tier is None:
+        return None
+
+    enchantment = input_filter.get("enchantment", 0)
+    base_aodp_id = f"T{tier}_{object_type}"
+    if enchantment in (None, 0):
+        return base_aodp_id
+    return f"{base_aodp_id}_LEVEL{enchantment}@{enchantment}"
+
+
 class RecipeGenerationService:
     def refresh_recipes(self) -> list[Recipe]:
         created_recipes = []
@@ -14,16 +27,18 @@ class RecipeGenerationService:
         output_objects = list(self._build_output_objects(recipe_definition))
 
         with transaction.atomic():
-            recipe_definition.recipes.all().delete()
             if not output_objects:
                 return []
             created_recipes = []
             for output_object in output_objects:
-                created_recipe = Recipe.objects.create(
-                    definition=recipe_definition,
+                created_recipe, _ = Recipe.objects.update_or_create(
                     output=output_object,
-                    output_quantity=self._build_output_quantity(recipe_definition),
+                    defaults={
+                        "definition": recipe_definition,
+                        "output_quantity": self._build_output_quantity(recipe_definition),
+                    },
                 )
+                created_recipe.inputs.all().delete()
                 recipe_inputs = [
                     RecipeInput(
                         recipe=created_recipe,
@@ -70,6 +85,13 @@ class RecipeGenerationService:
                 f"Unable to build recipe input for output={output_object.aodp_id} with filter={input_filter}"
             )
         if len(matching_objects) > 1:
+            expected_aodp_id = _build_expected_aodp_id(input_filter)
+            if expected_aodp_id is not None:
+                matching_canonical_objects = [
+                    matching_object for matching_object in matching_objects if matching_object.aodp_id == expected_aodp_id
+                ]
+                if len(matching_canonical_objects) == 1:
+                    return matching_canonical_objects[0]
             raise ValueError(
                 f"Recipe input filter matched multiple objects for output={output_object.aodp_id}: {input_filter}"
             )

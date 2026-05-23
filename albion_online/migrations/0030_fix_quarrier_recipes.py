@@ -12,6 +12,19 @@ QUARRIER_RECIPE_KEYS = (
 )
 
 
+def _build_expected_aodp_id(input_filter):
+    object_type = input_filter.get("type")
+    tier = input_filter.get("tier")
+    if object_type is None or tier is None:
+        return None
+
+    enchantment = input_filter.get("enchantment", 0)
+    base_aodp_id = f"T{tier}_{object_type}"
+    if enchantment in (None, 0):
+        return base_aodp_id
+    return f"{base_aodp_id}_LEVEL{enchantment}@{enchantment}"
+
+
 def _build_input_object(ObjectModel, recipe_input_definition, output_object):
     input_filter = dict(recipe_input_definition.get("object_filter", {}))
     if recipe_input_definition.get("tier_mode") == "same_as_output":
@@ -27,6 +40,13 @@ def _build_input_object(ObjectModel, recipe_input_definition, output_object):
             f"Unable to build recipe input for output={output_object.aodp_id} with filter={input_filter}"
         )
     if len(matching_objects) > 1:
+        expected_aodp_id = _build_expected_aodp_id(input_filter)
+        if expected_aodp_id is not None:
+            matching_canonical_objects = [
+                matching_object for matching_object in matching_objects if matching_object.aodp_id == expected_aodp_id
+            ]
+            if len(matching_canonical_objects) == 1:
+                return matching_canonical_objects[0]
         raise ValueError(
             f"Recipe input filter matched multiple objects for output={output_object.aodp_id}: {input_filter}"
         )
@@ -62,17 +82,18 @@ def fix_quarrier_recipes(apps, schema_editor):
             recipe_definition.save(update_fields=["config"])
 
         with transaction.atomic():
-            recipe_definition.recipes.all().delete()
-
             output_objects = list(
                 Object.objects.filter(**recipe_definition.config.get("output_filter", {})).order_by("aodp_id")
             )
             for output_object in output_objects:
-                recipe = Recipe.objects.create(
-                    definition=recipe_definition,
+                recipe, _ = Recipe.objects.update_or_create(
                     output=output_object,
-                    output_quantity=int(recipe_definition.config.get("output_quantity", 1)),
+                    defaults={
+                        "definition": recipe_definition,
+                        "output_quantity": int(recipe_definition.config.get("output_quantity", 1)),
+                    },
                 )
+                recipe.inputs.all().delete()
                 recipe_inputs = [
                     RecipeInput(
                         recipe=recipe,

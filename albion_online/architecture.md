@@ -59,7 +59,7 @@ Représente un prix de marché observé pour un objet.
 - `buy_price_max_date`: date et heure de l'observation du `buy_price_max`.
 - `city`: ville Albion parmi les villes principales supportées.
 - `object`: objet Albion concerné.
-- `quality`: qualité `0..4`.
+- `quality`: qualité `1..5`.
 
 ### ObjectTypeGroup
 
@@ -92,7 +92,7 @@ Règles actuelles:
 
 - Les filtres `locations` et `qualities` sont optionnels.
 - Les lignes avec ville inconnue, qualité invalide ou date de vente minimum nulle sont ignorées.
-- L'API renvoie les qualités `1..5`; elles sont converties en interne en `0..4`.
+- L'API renvoie les qualités `1..5`; elles sont stockées telles quelles en base et affichées avec les libellés `Normal`, `Good`, `Outstanding`, `Excellent`, `Masterpiece`.
 - Les requêtes sont découpées pour rester sous la limite d'URL de 4096 caractères documentée par Albion Online Data.
 - Le front affiche seulement les tiers `4+` par défaut.
 - Le front masque par défaut `sell_price_max` et `buy_price_min`; les valeurs de référence affichées sont `sell_price_min` et `buy_price_max`.
@@ -101,7 +101,7 @@ Règles actuelles:
 - La table principale Mercenary Jacket affiche la marge de craft en montant compact et en pourcentage de coût de craft.
 - Le calcul de marge applique une fee de trade de 2%: les inputs sont majorés de 2% et le prix de vente net est minoré de 2%.
 - Sur la page Mercenary Jacket, si un prix utilisé dans le calcul a plus d'1 jour, la donnée est masquée au lieu d'être affichée.
-- Le front affiche les prix par ville séparément et calcule une moyenne par ville sur les qualités `0`, `1` et `2` uniquement.
+- Le front affiche les prix par ville séparément et calcule une moyenne par ville sur les qualités `1`, `2` et `3` uniquement.
 - Le refresh de prix récupère aussi les objets d'input des recipes des objets suivis pour permettre le calcul du coût de craft.
 - Le refresh de prix effectue maintenant une seconde requête dédiée au leather (`T4.0` à `T8.4`) pour alimenter le calcul du coût de craft.
 - Le front affiche désormais la marge de craft par ville: `sell_price` moyen moins le coût de craft basé sur les inputs du recipe.

@@ -11,7 +11,7 @@ from albion_online.models import CraftProfitabilityDone, Object, Price, Recipe, 
 
 
 def _add_price_series(albion_object, city, sell_price_min, buy_price_max, timestamp):
-    for quality in range(3):
+    for quality in range(1, 4):
         Price.objects.create(
             object=albion_object,
             city=city,

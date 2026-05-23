@@ -50,17 +50,17 @@ class TestLeatherJacketView:
             (
                 City.BRIDGEWATCH,
                 now - timedelta(minutes=30),
-                [(0, 100, 400), (1, 200, 500), (2, 300, 600)],
+                [(1, 100, 400), (2, 200, 500), (3, 300, 600)],
             ),
             (
                 City.CAERLEON,
                 now - timedelta(hours=2),
-                [(0, 1000, 1300), (1, 1100, 1400), (2, 1200, 1500)],
+                [(1, 1000, 1300), (2, 1100, 1400), (3, 1200, 1500)],
             ),
             (
                 City.MARTLOCK,
                 now - timedelta(days=2),
-                [(0, 2000, 2300), (1, 2100, 2400), (2, 2200, 2500)],
+                [(1, 2000, 2300), (2, 2100, 2400), (3, 2200, 2500)],
             ),
         ]
 
@@ -80,17 +80,17 @@ class TestLeatherJacketView:
             (
                 City.BRIDGEWATCH,
                 now - timedelta(minutes=30),
-                [(0, 4, 8), (1, 5, 9), (2, 6, 10)],
+                [(1, 4, 8), (2, 5, 9), (3, 6, 10)],
             ),
             (
                 City.CAERLEON,
                 now - timedelta(hours=2),
-                [(0, 100, 130), (1, 100, 140), (2, 100, 150)],
+                [(1, 100, 130), (2, 100, 140), (3, 100, 150)],
             ),
             (
                 City.MARTLOCK,
                 now - timedelta(days=2),
-                [(0, 50, 80), (1, 50, 90), (2, 50, 100)],
+                [(1, 50, 80), (2, 50, 90), (3, 50, 100)],
             ),
         ]
 
@@ -173,7 +173,7 @@ class TestLeatherJacketView:
             (City.BRIDGEWATCH, 100, 400),
             (City.CAERLEON, 1000, 1300),
         ]:
-            for quality in range(3):
+            for quality in range(1, 4):
                 Price.objects.create(
                     object=object_instance,
                     city=city,

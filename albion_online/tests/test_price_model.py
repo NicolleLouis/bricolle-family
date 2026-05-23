@@ -38,13 +38,13 @@ class TestPriceModel:
         assert price.buy_price == 1600
         assert price.quality == 2
 
-    def test_quality_cannot_be_greater_than_four(self, albion_object):
+    def test_quality_cannot_be_greater_than_five(self, albion_object):
         price = Price(
             sell_price_min_date=timezone.now(),
             city=City.BRIDGEWATCH,
             sell_price_min=1234,
             object=albion_object,
-            quality=5,
+            quality=6,
         )
 
         with pytest.raises(ValidationError):

@@ -147,6 +147,54 @@ class TestRecipeGenerationService:
             recipe_inputs = {recipe_input.object.aodp_id: recipe_input.quantity for recipe_input in recipe.inputs.all()}
             assert recipe_inputs == expected_inputs
 
+    def test_refresh_recipes_prefers_the_canonical_object_when_test_data_adds_duplicates(self):
+        Object.objects.create(
+            aodp_id="TEST_T4_METALBAR_VIEW@2",
+            name="Adept's Metal Bar",
+            type_id=ObjectType.METALBAR,
+            tier=4,
+            enchantment=2,
+        )
+
+        output_object = Object.objects.create(
+            aodp_id="TEST_T4_ARMOR_METALBAR_GENERATION@2",
+            name="Test Metalbar Jacket",
+            type_id=ObjectType.ARMOR,
+            tier=4,
+            enchantment=2,
+            equipment_category=EquipmentCategory.CHEST,
+            crafting_tree="metalbar_chest",
+        )
+        recipe_definition = RecipeDefinition.objects.create(
+            key="test_metalbar_jacket",
+            name="Test Metalbar Jacket",
+            config={
+                "output_filter": {
+                    "aodp_id": output_object.aodp_id,
+                },
+                "output_quantity": 1,
+                "inputs": [
+                    {
+                        "object_filter": {
+                            "type": ObjectType.METALBAR,
+                        },
+                        "tier_mode": "same_as_output",
+                        "enchantment_mode": "same_as_output",
+                        "quantity": 8,
+                    }
+                ],
+            },
+        )
+        RecipeDefinition.objects.exclude(key="test_metalbar_jacket").update(is_active=False)
+
+        RecipeGenerationService().refresh_recipes()
+
+        recipe = Recipe.objects.get(output=output_object)
+        recipe_inputs = {recipe_input.object.aodp_id for recipe_input in recipe.inputs.all()}
+
+        assert recipe.definition == recipe_definition
+        assert recipe_inputs == {"T4_METALBAR_LEVEL2@2"}
+
     def test_refresh_recipes_deletes_and_rebuilds_existing_recipes(self):
         output_object = Object.objects.create(
             aodp_id="TEST_RECIPE_OUTPUT_GENERATION",

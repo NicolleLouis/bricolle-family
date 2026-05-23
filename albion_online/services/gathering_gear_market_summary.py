@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 from albion_online.constants.city import City
 from albion_online.constants.gathering_gear import GATHERING_GEAR_RESOURCE_GROUPS
-from albion_online.constants.object_type import ObjectType
+from albion_online.constants.object_type import ObjectType, RESOURCE_TYPES
 from albion_online.models import Price
 from albion_online.services.market_summary_core import AlbionMarketSummaryCore
 
@@ -73,14 +73,7 @@ class GatheringGearMarketSummaryService(AlbionMarketSummaryCore):
     SALE_TAX_RATE = 0.04
     LISTING_TAX_RATE = 0.025
     SALE_NET_FACTOR = 1 - SALE_TAX_RATE - LISTING_TAX_RATE
-    RESOURCE_INPUT_TYPES = {
-        ObjectType.CLOTH,
-        ObjectType.LEATHER,
-        ObjectType.METALBAR,
-        ObjectType.ORE,
-        ObjectType.PLANKS,
-        ObjectType.STONEBLOCK,
-    }
+    RESOURCE_INPUT_TYPES = RESOURCE_TYPES
 
     def build_rows(self, objects) -> list[dict]:
         return [self._build_row(albion_object, include_details=False) for albion_object in objects]
@@ -90,7 +83,10 @@ class GatheringGearMarketSummaryService(AlbionMarketSummaryCore):
 
     def _build_row(self, albion_object, include_details: bool) -> dict:
         gear_type = self._find_gear_type(albion_object.aodp_id)
-        prices_by_city_and_quality = self._build_latest_price_index(list(albion_object.prices.all()))
+        prices_by_city_and_quality = self._build_latest_price_index(
+            list(albion_object.prices.all()),
+            albion_object.type_code,
+        )
         recipe = albion_object.output_recipes.first()
         recipe_input_prices_by_object = self._build_recipe_input_price_indexes(recipe)
         row = {
@@ -184,7 +180,7 @@ class GatheringGearMarketSummaryService(AlbionMarketSummaryCore):
     def _build_city_detail(self, city, label, prices_by_quality, recipe, recipe_input_prices_by_object) -> CityPriceDetail:
         input_details = self._build_input_details(recipe, city, recipe_input_prices_by_object) if recipe is not None else []
         quality_details = []
-        for quality in range(5):
+        for quality in range(1, 6):
             price = prices_by_quality.get(quality)
             sell_price_freshness = (
                 Price.build_freshness(price.sell_price_min_date) if price is not None else None
@@ -356,7 +352,10 @@ class GatheringGearMarketSummaryService(AlbionMarketSummaryCore):
         if recipe is None:
             return {}
         return {
-            recipe_input.object_id: self._build_latest_price_index(recipe_input.object.prices.all())
+            recipe_input.object_id: self._build_latest_price_index(
+                recipe_input.object.prices.all(),
+                recipe_input.object.type_code,
+            )
             for recipe_input in recipe.inputs.all()
         }
 

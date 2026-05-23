@@ -25,7 +25,7 @@ class Price(models.Model):
         related_name="prices",
     )
     quality = models.PositiveSmallIntegerField(
-        validators=[MinValueValidator(0), MaxValueValidator(4)],
+        validators=[MinValueValidator(1), MaxValueValidator(5)],
         db_index=True,
     )
 

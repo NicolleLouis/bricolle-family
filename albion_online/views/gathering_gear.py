@@ -1,7 +1,6 @@
 from urllib.parse import urlencode
 
 from django.contrib import messages
-from django.core.cache import cache
 from django.db.models import Q
 from django.http import HttpResponse, HttpResponseNotFound, JsonResponse
 from django.shortcuts import redirect, render
@@ -40,13 +39,6 @@ SORT_BY_OPTIONS = (
     {"value": "percentage", "label": "Profit %"},
     {"value": "flat", "label": "Flat amount"},
 )
-CACHE_VERSION_KEY = "albion_online:gathering_gear:version"
-CACHE_PAYLOAD_VERSION = "v3"
-CACHED_GEAR_ROWS_KEY = f"albion_online:gathering_gear:gear_rows:{{version}}:{CACHE_PAYLOAD_VERSION}:{{resource}}"
-CACHED_PROFITABLE_ROWS_KEY = (
-    f"albion_online:gathering_gear:profitable_rows:{{version}}:{CACHE_PAYLOAD_VERSION}:{{resource}}:{{city}}:{{min_percentage}}:{{min_flat}}:{{sort}}:{{done_signature}}"
-)
-CACHED_DETAIL_GROUP_KEY = f"albion_online:gathering_gear:detail_group:{{version}}:{CACHE_PAYLOAD_VERSION}:{{detail_key}}:{{city}}"
 
 
 def _build_gathering_gear_rows(selected_resource_filter):
@@ -73,27 +65,7 @@ def _build_selected_resource_groups(selected_resource_filter):
     return (GATHERING_GEAR_RESOURCE_GROUPS_BY_KEY[GATHERING_GEAR_DEFAULT_RESOURCE_FILTER],)
 
 
-def _get_cache_version():
-    cache_version = cache.get(CACHE_VERSION_KEY)
-    if cache_version is None:
-        cache_version = "initial"
-        cache.set(CACHE_VERSION_KEY, cache_version, None)
-    return cache_version
-
-
-def _get_cached_gathering_gear_rows(selected_resource_filter):
-    if selected_resource_filter == ALL_RESOURCE_FILTER:
-        return _build_gathering_gear_rows(selected_resource_filter)
-    cache_version = _get_cache_version()
-    cache_key = CACHED_GEAR_ROWS_KEY.format(version=cache_version, resource=selected_resource_filter)
-    gear_rows = cache.get(cache_key)
-    if gear_rows is None:
-        gear_rows = _build_gathering_gear_rows(selected_resource_filter)
-        cache.set(cache_key, gear_rows, None)
-    return gear_rows
-
-
-def _get_cached_profitable_rows(
+def _build_profitable_rows(
     gear_rows,
     selected_city_filter,
     selected_resource_filter,
@@ -101,31 +73,16 @@ def _get_cached_profitable_rows(
     minimum_flat_filter,
     selected_sort_by_filter,
     recently_done_keys,
-    done_signature,
 ):
-    cache_version = _get_cache_version()
-    cache_key = CACHED_PROFITABLE_ROWS_KEY.format(
-        version=cache_version,
-        resource=selected_resource_filter,
-        city=selected_city_filter,
-        min_percentage=minimum_percentage_filter,
-        min_flat=minimum_flat_filter,
-        sort=selected_sort_by_filter,
-        done_signature=done_signature,
+    return GatheringGearProfitabilityService().build_rows(
+        gear_rows,
+        selected_city_filter=selected_city_filter,
+        selected_gear_type_filter=selected_resource_filter,
+        minimum_percentage=minimum_percentage_filter,
+        minimum_flat=minimum_flat_filter,
+        sort_by=selected_sort_by_filter,
+        recently_done_keys=recently_done_keys,
     )
-    profitable_rows = cache.get(cache_key)
-    if profitable_rows is None:
-        profitable_rows = GatheringGearProfitabilityService().build_rows(
-            gear_rows,
-            selected_city_filter=selected_city_filter,
-            selected_gear_type_filter=selected_resource_filter,
-            minimum_percentage=minimum_percentage_filter,
-            minimum_flat=minimum_flat_filter,
-            sort_by=selected_sort_by_filter,
-            recently_done_keys=recently_done_keys,
-        )
-        cache.set(cache_key, profitable_rows, None)
-    return profitable_rows
 
 
 def _find_gear_type(aodp_id):
@@ -323,7 +280,7 @@ def gathering_gear(request):
             kind=PriceRefreshJob.Kind.GATHERING_GEAR,
         ).first()
 
-    gear_rows = _get_cached_gathering_gear_rows(selected_resource_filter)
+    gear_rows = _build_gathering_gear_rows(selected_resource_filter)
     return render(
         request,
         "albion_online/gathering_gear.html",
@@ -370,14 +327,14 @@ def gathering_gear_profitability(request):
             sort=selected_sort_by_filter,
         )
 
-    gear_rows = _get_cached_gathering_gear_rows(selected_resource_filter)
+    gear_rows = _build_gathering_gear_rows(selected_resource_filter)
     selected_resource_groups = _build_selected_resource_groups(selected_resource_filter)
     selected_resource_objects = _build_gathering_gear_objects(selected_resource_groups)
-    recently_done_keys, done_signature = CraftProfitabilityDoneService().build_recently_done_state(
+    recently_done_keys, _ = CraftProfitabilityDoneService().build_recently_done_state(
         selected_resource_objects,
         selected_city_filter,
     )
-    profitable_rows = _get_cached_profitable_rows(
+    profitable_rows = _build_profitable_rows(
         gear_rows,
         selected_city_filter,
         selected_resource_filter,
@@ -385,7 +342,6 @@ def gathering_gear_profitability(request):
         minimum_flat_filter,
         selected_sort_by_filter,
         recently_done_keys,
-        done_signature,
     )
     return render(
         request,
@@ -422,18 +378,8 @@ def gathering_gear_detail_panel(request):
     if selected_city_filter != ALL_CITY_FILTER and selected_city_filter not in City.values:
         selected_city_filter = ALL_CITY_FILTER
 
-    cache_version = _get_cache_version()
-    cache_key = CACHED_DETAIL_GROUP_KEY.format(
-        version=cache_version,
-        detail_key=detail_key,
-        city=selected_city_filter,
-    )
-    cached_html = cache.get(cache_key)
-    if cached_html is not None:
-        return HttpResponse(cached_html)
-
     selected_resource_filter = detail_key.split(":", 1)[0]
-    gear_rows = _get_cached_gathering_gear_rows(selected_resource_filter)
+    gear_rows = _build_gathering_gear_rows(selected_resource_filter)
     gear_row = next((row for row in gear_rows if row["detail_key"] == detail_key), None)
     if gear_row is None:
         return HttpResponseNotFound("Detail not found.")
@@ -447,7 +393,6 @@ def gathering_gear_detail_panel(request):
         },
         request=request,
     )
-    cache.set(cache_key, detail_html, None)
     return HttpResponse(detail_html)
 
 

@@ -87,7 +87,7 @@ class TestAlbionOnlineDataPriceFetcher:
         price = Price.objects.get()
         assert price.object == albion_object
         assert price.city == City.BRIDGEWATCH
-        assert price.quality == 1
+        assert price.quality == 2
         assert price.sell_price_min == 4873
         assert price.sell_price_max == 5000
         assert price.buy_price_min == 4300
@@ -276,7 +276,7 @@ class TestAlbionOnlineDataPriceFetcher:
 
         price = Price.objects.get()
         assert price.city == City.BRECILIEN
-        assert price.quality == 4
+        assert price.quality == 5
 
     def test_fetch_current_prices_supports_multiple_objects_in_one_request(self):
         mercenary_jackets = list(

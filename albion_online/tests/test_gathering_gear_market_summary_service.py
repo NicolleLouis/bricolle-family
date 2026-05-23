@@ -32,7 +32,7 @@ class TestGatheringGearMarketSummaryService:
         RecipeInput.objects.create(recipe=recipe, object=metal_bar, quantity=8)
 
         for quality, timestamp, sell_price_min, buy_price_max in [
-            (0, now - timedelta(days=2), 100, 400),
+            (1, now - timedelta(days=2), 100, 400),
             (1, now - timedelta(minutes=30), 200, 500),
             (2, now - timedelta(minutes=30), 300, 600),
         ]:
@@ -82,7 +82,7 @@ class TestGatheringGearMarketSummaryService:
         Price.objects.create(
             object=miner_cap,
             city=City.BRIDGEWATCH,
-            quality=0,
+            quality=1,
             sell_price_min=100,
             sell_price_min_date=now - timedelta(minutes=30),
             buy_price_max=400,
@@ -91,7 +91,7 @@ class TestGatheringGearMarketSummaryService:
         Price.objects.create(
             object=miner_cap,
             city=City.BRIDGEWATCH,
-            quality=1,
+            quality=2,
             sell_price_min=200,
             sell_price_min_date=now - timedelta(minutes=30),
             buy_price_max=500,
@@ -100,7 +100,7 @@ class TestGatheringGearMarketSummaryService:
         Price.objects.create(
             object=miner_cap,
             city=City.BRIDGEWATCH,
-            quality=2,
+            quality=3,
             sell_price_min=300,
             sell_price_min_date=now - timedelta(minutes=30),
             buy_price_max=600,
@@ -109,7 +109,7 @@ class TestGatheringGearMarketSummaryService:
         Price.objects.create(
             object=metal_bar,
             city=City.BRIDGEWATCH,
-            quality=0,
+            quality=1,
             sell_price_min=4,
             sell_price_min_date=now - timedelta(minutes=30),
             buy_price_max=8,
@@ -118,7 +118,7 @@ class TestGatheringGearMarketSummaryService:
         Price.objects.create(
             object=metal_bar,
             city=City.BRIDGEWATCH,
-            quality=1,
+            quality=2,
             sell_price_min=5,
             sell_price_min_date=now - timedelta(minutes=30),
             buy_price_max=9,
@@ -127,7 +127,7 @@ class TestGatheringGearMarketSummaryService:
         Price.objects.create(
             object=metal_bar,
             city=City.BRIDGEWATCH,
-            quality=2,
+            quality=3,
             sell_price_min=6,
             sell_price_min_date=now - timedelta(minutes=30),
             buy_price_max=10,
@@ -142,21 +142,21 @@ class TestGatheringGearMarketSummaryService:
         bridgewatch_detail = next(detail for detail in detail_row["city_details"] if detail.city == City.BRIDGEWATCH)
 
         assert bridgewatch_summary.sell_price == 200
-        assert bridgewatch_summary.craft_cost == 35
-        assert bridgewatch_summary.craft_margin == 152
+        assert bridgewatch_summary.craft_cost == 28
+        assert bridgewatch_summary.craft_margin == 159
         assert bridgewatch_summary.craft_margin_class_name == "bg-success"
-        assert bridgewatch_detail.raw_input_cost == 40
-        assert bridgewatch_detail.input_cost_before_buy_tax == 34
-        assert bridgewatch_detail.resource_return_amount == 6
+        assert bridgewatch_detail.raw_input_cost == 32
+        assert bridgewatch_detail.input_cost_before_buy_tax == 27
+        assert bridgewatch_detail.resource_return_amount == 5
         assert bridgewatch_detail.buy_tax_amount == 1
         assert bridgewatch_detail.sale_fee_amount == 13
         assert bridgewatch_detail.net_sell_price == 187
         assert bridgewatch_detail.sell_price_age_label == "Dernier prix: il y a 1 heure"
-        assert bridgewatch_detail.input_details[0].raw_cost == 40
+        assert bridgewatch_detail.input_details[0].raw_cost == 32
         assert bridgewatch_detail.input_details[0].resource_return_rate == pytest.approx(0.153)
-        assert bridgewatch_detail.input_details[0].resource_return_amount == 6
+        assert bridgewatch_detail.input_details[0].resource_return_amount == 5
         assert bridgewatch_detail.input_details[0].sell_price_age_label == "Dernier prix: il y a 1 heure"
-        assert bridgewatch_detail.input_details[0].total_cost == 34
+        assert bridgewatch_detail.input_details[0].total_cost == 27
         assert [quality_detail.label for quality_detail in bridgewatch_detail.quality_details] == [
             "Normal",
             "Good",

@@ -81,12 +81,12 @@ def _create_ore_gathering_gear_sample():
             (
                 City.BRIDGEWATCH,
                 now - timedelta(minutes=30),
-                [(0, 100, 400), (1, 200, 500), (2, 300, 600)],
+                [(1, 100, 400), (2, 200, 500), (3, 300, 600)],
             ),
             (
                 City.FORT_STERLING,
                 now - timedelta(minutes=30),
-                [(0, 120, 420), (1, 220, 520), (2, 320, 620)],
+                [(1, 120, 420), (2, 220, 520), (3, 320, 620)],
             ),
         ]:
             for quality, sell_price_min, buy_price_max in quality_payloads:
@@ -105,12 +105,12 @@ def _create_ore_gathering_gear_sample():
             (
                 City.BRIDGEWATCH,
                 now - timedelta(minutes=30),
-                [(0, 4, 8), (1, 5, 9), (2, 6, 10)],
+                [(1, 4, 8), (2, 5, 9), (3, 6, 10)],
             ),
             (
                 City.FORT_STERLING,
                 now - timedelta(minutes=30),
-                [(0, 6, 10), (1, 7, 11), (2, 8, 12)],
+                [(1, 6, 10), (2, 7, 11), (3, 8, 12)],
             ),
         ]:
             for quality, sell_price_min, buy_price_max in quality_payloads:
@@ -197,12 +197,12 @@ def _create_fish_gathering_gear_sample():
             (
                 City.BRIDGEWATCH,
                 now - timedelta(minutes=30),
-                [(0, 1000, 1500), (1, 1100, 1600), (2, 1200, 1700)],
+                [(1, 1000, 1500), (2, 1100, 1600), (3, 1200, 1700)],
             ),
             (
                 City.FORT_STERLING,
                 now - timedelta(minutes=30),
-                [(0, 1020, 1520), (1, 1120, 1620), (2, 1220, 1720)],
+                [(1, 1020, 1520), (2, 1120, 1620), (3, 1220, 1720)],
             ),
         ]:
             for quality, sell_price_min, buy_price_max in quality_payloads:
@@ -221,12 +221,12 @@ def _create_fish_gathering_gear_sample():
             (
                 City.BRIDGEWATCH,
                 now - timedelta(minutes=30),
-                [(0, 4, 8), (1, 5, 9), (2, 6, 10)],
+                [(1, 4, 8), (2, 5, 9), (3, 6, 10)],
             ),
             (
                 City.FORT_STERLING,
                 now - timedelta(minutes=30),
-                [(0, 6, 10), (1, 7, 11), (2, 8, 12)],
+                [(1, 6, 10), (2, 7, 11), (3, 8, 12)],
             ),
         ]:
             for quality, sell_price_min, buy_price_max in quality_payloads:

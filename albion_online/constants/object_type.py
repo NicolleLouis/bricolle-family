@@ -88,3 +88,26 @@ class ObjectType(models.TextChoices):
     WOOD = "WOOD", "Wood"
     WORM = "WORM", "Worm"
     YARROW = "YARROW", "Yarrow"
+
+
+RAW_RESOURCE_TYPES = frozenset(
+    {
+        ObjectType.FIBER,
+        ObjectType.HIDE,
+        ObjectType.ORE,
+        ObjectType.ROCK,
+        ObjectType.WOOD,
+    }
+)
+
+REFINED_RESOURCE_TYPES = frozenset(
+    {
+        ObjectType.CLOTH,
+        ObjectType.LEATHER,
+        ObjectType.METALBAR,
+        ObjectType.PLANKS,
+        ObjectType.STONEBLOCK,
+    }
+)
+
+RESOURCE_TYPES = RAW_RESOURCE_TYPES | REFINED_RESOURCE_TYPES
