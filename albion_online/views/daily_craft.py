@@ -1,5 +1,6 @@
 from django.shortcuts import render
 
+from albion_online.forms import DailyCraftForm
 from albion_online.services.daily_craft_draft_service import DailyCraftDraftService
 from albion_online.services.daily_craft_profitability import DailyCraftProfitabilityService
 
@@ -10,23 +11,32 @@ ENCHANTMENT_TIERS = range(5)
 
 def daily_craft(request):
     draft_service = DailyCraftDraftService()
+    form = DailyCraftForm(request.POST or None)
     if request.method == "POST":
-        payload = _normalize_payload(_build_payload_from_request(request))
-        draft_service.purge_expired()
-        draft_service.save_current_draft(request.user, payload)
+        raw_payload = _build_payload_from_request(request)
+        is_valid = form.is_valid()
+        if is_valid:
+            payload = form.cleaned_data["payload"]
+            draft_service.purge_expired()
+            draft_service.save_current_draft(request.user, payload)
+            tier_rows = DailyCraftProfitabilityService().build_rows(payload)
+        else:
+            payload = _normalize_payload(raw_payload)
+            tier_rows = DailyCraftProfitabilityService().build_rows(_build_default_payload())
     else:
         draft = draft_service.get_current_draft(request.user)
         payload = draft.payload if draft is not None else _build_default_payload()
-
-    normalized_payload = _normalize_payload(payload)
-    tier_rows = DailyCraftProfitabilityService().build_rows(normalized_payload)
+        payload = _normalize_payload(payload)
+        tier_rows = DailyCraftProfitabilityService().build_rows(payload)
+        form = DailyCraftForm(initial={"resource_count": payload["resource_count"], "rrr": payload["rrr"]})
     return render(
         request,
         "albion_online/daily_craft.html",
         {
-            "resource_count": normalized_payload["resource_count"],
-            "rrr": normalized_payload["rrr"],
-            "resource_rows": _build_resource_rows(normalized_payload["resources"]),
+            "form": form,
+            "resource_count": payload["resource_count"],
+            "rrr": payload["rrr"],
+            "resource_rows": _build_resource_rows(payload["resources"]),
             "tier_rows": tier_rows,
         },
     )

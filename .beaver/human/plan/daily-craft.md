@@ -237,7 +237,7 @@ Risks:
 
 ### DCR-006 - Add validation and boundary coverage for the daily craft form payload
 
-Status: `not started`
+Status: `ongoing`
 
 Goal:
 - Ensure the daily craft input payload rejects invalid quantities, prices, and RRR values before the calculation runs.

@@ -58,3 +58,24 @@ class TestDailyCraftView:
         assert draft.payload["rrr"] == 0
         assert draft.payload["resources"][0]["quantity"] == 10
         assert draft.payload["resources"][1]["prices_by_enchantment"]["4"] == 280
+
+    def test_post_rejects_invalid_values_without_saving_a_draft(self, authenticated_client):
+        response = authenticated_client.post(
+            reverse("albion_online:daily_craft"),
+            data={
+                "resource_count": 1,
+                "rrr": 120,
+                "resource_0_quantity": -1,
+                "resource_0_price_0": 100,
+                "resource_0_price_1": 120,
+                "resource_0_price_2": 140,
+                "resource_0_price_3": 160,
+                "resource_0_price_4": 180,
+            },
+        )
+
+        assert response.status_code == 200
+        assert b"Please fix the highlighted inputs." in response.content
+        assert b"rrr" in response.content
+        assert b"resource_0_quantity" in response.content
+        assert DailyCraftDraft.objects.count() == 0
