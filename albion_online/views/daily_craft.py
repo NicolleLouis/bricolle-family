@@ -1,0 +1,128 @@
+from django.shortcuts import render
+
+from albion_online.services.daily_craft_draft_service import DailyCraftDraftService
+from albion_online.services.daily_craft_profitability import DailyCraftProfitabilityService
+
+
+DEFAULT_RESOURCE_COUNT = 1
+ENCHANTMENT_TIERS = range(5)
+
+
+def daily_craft(request):
+    draft_service = DailyCraftDraftService()
+    if request.method == "POST":
+        payload = _normalize_payload(_build_payload_from_request(request))
+        draft_service.purge_expired()
+        draft_service.save_current_draft(request.user, payload)
+    else:
+        draft = draft_service.get_current_draft(request.user)
+        payload = draft.payload if draft is not None else _build_default_payload()
+
+    normalized_payload = _normalize_payload(payload)
+    tier_rows = DailyCraftProfitabilityService().build_rows(normalized_payload)
+    return render(
+        request,
+        "albion_online/daily_craft.html",
+        {
+            "resource_count": normalized_payload["resource_count"],
+            "rrr": normalized_payload["rrr"],
+            "resource_rows": _build_resource_rows(normalized_payload["resources"]),
+            "tier_rows": tier_rows,
+        },
+    )
+
+
+def _build_default_payload(resource_count=DEFAULT_RESOURCE_COUNT):
+    return {
+        "resource_count": resource_count,
+        "rrr": 0,
+        "resources": [_build_empty_resource() for _index in range(resource_count)],
+    }
+
+
+def _build_empty_resource():
+    return {
+        "quantity": None,
+        "prices_by_enchantment": {str(tier): None for tier in ENCHANTMENT_TIERS},
+    }
+
+
+def _build_payload_from_request(request):
+    resource_count = _parse_non_negative_int(request.POST.get("resource_count"), DEFAULT_RESOURCE_COUNT)
+    rrr = _parse_non_negative_int(request.POST.get("rrr"), 0)
+    resources = []
+    for resource_index in range(resource_count):
+        prices_by_enchantment = {}
+        for tier in ENCHANTMENT_TIERS:
+            price_key = f"resource_{resource_index}_price_{tier}"
+            prices_by_enchantment[str(tier)] = _parse_optional_int(request.POST.get(price_key))
+        resources.append(
+            {
+                "quantity": _parse_optional_int(request.POST.get(f"resource_{resource_index}_quantity")),
+                "prices_by_enchantment": prices_by_enchantment,
+            }
+        )
+    return {
+        "resource_count": resource_count,
+        "rrr": rrr,
+        "resources": resources,
+    }
+
+
+def _normalize_payload(payload):
+    normalized_resources = []
+    for resource in payload.get("resources") or []:
+        prices_by_enchantment = resource.get("prices_by_enchantment") or {}
+        normalized_resources.append(
+            {
+                "quantity": _parse_optional_int(resource.get("quantity")),
+                "prices_by_enchantment": {
+                    str(tier): _parse_optional_int(prices_by_enchantment.get(str(tier)))
+                    for tier in ENCHANTMENT_TIERS
+                },
+            }
+        )
+
+    if not normalized_resources:
+        return _build_default_payload()
+
+    resource_count = payload.get("resource_count")
+    if not isinstance(resource_count, int) or resource_count < 0:
+        resource_count = len(normalized_resources)
+    if resource_count != len(normalized_resources):
+        resource_count = len(normalized_resources)
+
+    return {
+        "resource_count": resource_count,
+        "rrr": _parse_optional_int(payload.get("rrr"), 0) or 0,
+        "resources": normalized_resources,
+    }
+
+
+def _parse_non_negative_int(value, default):
+    parsed_value = _parse_optional_int(value, default)
+    if parsed_value is None or parsed_value < 0:
+        return default
+    return parsed_value
+
+
+def _parse_optional_int(value, default=None):
+    if value in (None, ""):
+        return default
+    try:
+        return int(str(value).strip())
+    except (TypeError, ValueError):
+        return default
+
+
+def _build_resource_rows(resources):
+    resource_rows = []
+    for resource in resources:
+        prices_by_enchantment = resource.get("prices_by_enchantment") or {}
+        resource_rows.append(
+            {
+                "quantity": resource.get("quantity"),
+                "price_values": [prices_by_enchantment.get(str(tier)) for tier in ENCHANTMENT_TIERS],
+            }
+        )
+    return resource_rows

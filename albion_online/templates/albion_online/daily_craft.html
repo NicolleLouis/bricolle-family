@@ -1,0 +1,138 @@
+{% extends "albion_online/base.html" %}
+
+{% block content %}
+<div class="d-flex flex-column gap-4">
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h1 class="h3 mb-2">Daily Craft</h1>
+            <p class="text-muted mb-0">
+                Enter a manual recipe and compute the minimum sale price per enchantment tier.
+            </p>
+        </div>
+    </div>
+
+    <form method="post" class="card shadow-sm">
+        {% csrf_token %}
+        <div class="card-body d-flex flex-column gap-4">
+            <div class="row g-3 align-items-end">
+                <div class="col-12 col-md-3">
+                    <label for="resourceCount" class="form-label">Distinct resources</label>
+                    <input
+                        id="resourceCount"
+                        type="number"
+                        name="resource_count"
+                        class="form-control"
+                        min="0"
+                        step="1"
+                        value="{{ resource_count }}"
+                    >
+                </div>
+                <div class="col-12 col-md-3">
+                    <label for="rrr" class="form-label">RRR %</label>
+                    <input
+                        id="rrr"
+                        type="number"
+                        name="rrr"
+                        class="form-control"
+                        min="0"
+                        step="1"
+                        value="{{ rrr }}"
+                    >
+                </div>
+                <div class="col-12 col-md-auto">
+                    <button type="submit" class="btn btn-primary">Calculate</button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle">
+                    <thead>
+                        <tr>
+                            <th scope="col">Resource</th>
+                            <th scope="col">Quantity</th>
+                            {% for tier in "01234" %}
+                                <th scope="col" class="text-center">Enchant {{ tier }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for resource_row in resource_rows %}
+                            <tr>
+                                <th scope="row">Resource {{ forloop.counter }}</th>
+                                <td style="min-width: 120px;">
+                                    <input
+                                        type="number"
+                                        name="resource_{{ forloop.counter0 }}_quantity"
+                                        class="form-control"
+                                        min="0"
+                                        step="1"
+                                        value="{{ resource_row.quantity|default_if_none:'' }}"
+                                    >
+                                </td>
+                                {% for price_value in resource_row.price_values %}
+                                    <td style="min-width: 120px;">
+                                        <input
+                                            type="number"
+                                            name="resource_{{ forloop.parentloop.counter0 }}_price_{{ forloop.counter0 }}"
+                                            class="form-control"
+                                            min="0"
+                                            step="1"
+                                            value="{{ price_value|default_if_none:'' }}"
+                                        >
+                                    </td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </form>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h2 class="h4 mb-3">Results</h2>
+            <div class="table-responsive">
+                <table class="table table-striped align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Tier</th>
+                            <th scope="col">Minimum sale price</th>
+                            <th scope="col">Net revenue target</th>
+                            <th scope="col">Total effective cost</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tier_row in tier_rows %}
+                            <tr>
+                                <th scope="row">{{ tier_row.tier }}</th>
+                                <td>
+                                    {% if tier_row.minimum_sale_price is not None %}
+                                        {{ tier_row.minimum_sale_price }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if tier_row.minimum_net_revenue is not None %}
+                                        {{ tier_row.minimum_net_revenue }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if tier_row.total_effective_cost is not None %}
+                                        {{ tier_row.total_effective_cost }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

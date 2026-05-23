@@ -152,7 +152,7 @@ Risks:
 
 ### DCR-004 - Add the daily craft view and route
 
-Status: `not started`
+Status: `done`
 
 Goal:
 - Expose the new `Daily Craft` page through `albion_online` with GET/POST handling.
