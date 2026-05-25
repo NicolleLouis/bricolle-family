@@ -55,7 +55,7 @@ class TestPriceRefreshTask:
 
     def test_refresh_price_job_runs_artifact_salvage_refresh(self, monkeypatch):
         job = PriceRefreshJob.objects.create(kind=PriceRefreshJob.Kind.ARTIFACT_SALVAGE)
-        called = {"refresh": False, "invalidate": False}
+        called = {"refresh": False}
 
         class FakeService:
             def refresh_prices(self):
@@ -63,17 +63,11 @@ class TestPriceRefreshTask:
                 return [object(), object(), object()]
 
         monkeypatch.setattr(tasks, "ArtifactSalvagePriceRefreshService", lambda: FakeService())
-        monkeypatch.setattr(
-            tasks,
-            "invalidate_artifact_salvage_cache",
-            lambda: called.__setitem__("invalidate", True),
-        )
 
         result = tasks.refresh_price_job.run(price_refresh_job_id=job.id, task_id="task-3")
 
         job.refresh_from_db()
         assert called["refresh"] is True
-        assert called["invalidate"] is True
         assert result == {"refreshed_count": 3}
         assert job.status == PriceRefreshJob.Status.SUCCESS
         assert job.refreshed_count == 3

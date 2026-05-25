@@ -6,7 +6,6 @@ class Directories(models.TextChoices):
     ALTERED = "altered", "Altered"
     BACK_TO_THE_DAWN = "bttd", "Back to the Dawn"
     BAZAAR = "bazaar", "The Bazaar"
-    CIVILIZATION7 = "civilization_7", "Civilization 7"
     FINANCE_SIMULATOR = "finance", "Finance Simulator"
     CAPITALISM = "capitalism", "Capitalism"
     RUNETERRA = "runeterra", "Runeterra"

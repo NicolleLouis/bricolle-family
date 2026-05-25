@@ -1,7 +1,6 @@
 from urllib.parse import urlencode
 
 from django.contrib import messages
-from django.core.cache import cache
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -15,15 +14,10 @@ from albion_online.services.artifact_salvage_market_summary import (
 from albion_online.services.artifact_salvage_price_refresh import (
     ArtifactSalvagePriceRefreshService,
 )
-from albion_online.services.price_refresh_cache import ARTIFACT_SALVAGE_CACHE_VERSION_KEY
 from albion_online.tasks import refresh_price_job
 
 
 DEFAULT_CITY_FILTER = City.FORT_STERLING
-CACHE_PAYLOAD_VERSION = "v1"
-CACHED_SECTIONS_KEY = (
-    f"albion_online:artifact_salvage:sections:{{version}}:{CACHE_PAYLOAD_VERSION}:{{city}}"
-)
 
 
 def _build_city_filter_options():
@@ -42,26 +36,8 @@ def _build_query_string(**query_params):
     return urlencode(filtered_query_params)
 
 
-def _get_cache_version():
-    cache_version = cache.get(ARTIFACT_SALVAGE_CACHE_VERSION_KEY)
-    if cache_version is None:
-        cache_version = "initial"
-        cache.set(ARTIFACT_SALVAGE_CACHE_VERSION_KEY, cache_version, None)
-    return cache_version
-
-
 def _build_sections(selected_city_filter):
     return ArtifactSalvageMarketSummaryService().build_sections(selected_city_filter)
-
-
-def _get_cached_sections(selected_city_filter):
-    cache_version = _get_cache_version()
-    cache_key = CACHED_SECTIONS_KEY.format(version=cache_version, city=selected_city_filter)
-    sections = cache.get(cache_key)
-    if sections is None:
-        sections = _build_sections(selected_city_filter)
-        cache.set(cache_key, sections, None)
-    return sections
 
 
 def _queue_price_refresh_job(request, selected_city_filter):
@@ -108,7 +84,7 @@ def artifact_salvage(request):
             kind=PriceRefreshJob.Kind.ARTIFACT_SALVAGE,
         ).first()
 
-    sections = _get_cached_sections(selected_city_filter)
+    sections = _build_sections(selected_city_filter)
     return render(
         request,
         "albion_online/artifact_salvage.html",

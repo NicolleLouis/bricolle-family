@@ -9,11 +9,6 @@ def home(request):
             "color": "#8e44ad",
         },
         {
-            "name": "Civ7",
-            "url": reverse("games_collection:civilization_7"),
-            "color": "#2C3E50",
-        },
-        {
             "name": "Speedrun",
             "url": reverse("games_collection:speedrun"),
             "color": "#E67E22",

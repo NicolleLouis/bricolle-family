@@ -19,7 +19,6 @@ class SummaryView:
             {"name": "Runeterra", "url": "/runeterra/", "color": "#4A7F4C"},
             {"name": "Games Collection", "url": "/games_collection/", "color": "#8e44ad"},
             {"name": "The Bazaar", "url": "/the_bazaar/", "color": "#5DADE2"},
-            {"name": "Civilization 7", "url": "/civilization7/", "color": "#d35400"},
             {"name": "Seven and Half", "url": "/seven_and_half/", "color": "#1f6f8b"},
             {"name": "Slay The Spire 2", "url": "/slay_the_spire2/", "color": "#8b5cf6"},
             {"name": "Albion Online", "url": "/albion_online/", "color": "#8c6d3f"},
@@ -34,6 +33,5 @@ class SummaryView:
             {"name": "Finance Simulator", "url": "/finance_simulator/", "color": "#1abc9c"},
             {"name": "Documents", "url": "/documents/", "color": "#4A7F4C"},
             {"name": "Capitalism", "url": "/capitalism/", "color": "#2ecc71"},
-            {"name": "Chess", "url": "/chess/", "color": "#7f8c8d"},
         ]
         return render(request, "bricolle_family/summary.html", {"modules": modules})
