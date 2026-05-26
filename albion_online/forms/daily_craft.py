@@ -8,6 +8,10 @@ class DailyCraftForm(forms.Form):
 
     ENCHANTMENT_TIERS = range(5)
 
+    def __init__(self, *args, resource_price_suggestions=None, **kwargs):
+        self.resource_price_suggestions = resource_price_suggestions or {}
+        super().__init__(*args, **kwargs)
+
     def clean(self):
         cleaned_data = super().clean()
         resource_count = cleaned_data.get("resource_count")
@@ -18,6 +22,7 @@ class DailyCraftForm(forms.Form):
         resources = []
         has_resource_validation_error = False
         for resource_index in range(resource_count):
+            resource_type = self.data.get(f"resource_{resource_index}_type") or None
             quantity = self._clean_integer_field(
                 field_name=f"resource_{resource_index}_quantity",
                 raw_value=self.data.get(f"resource_{resource_index}_quantity"),
@@ -26,10 +31,14 @@ class DailyCraftForm(forms.Form):
                 has_resource_validation_error = True
 
             prices_by_enchantment = {}
+            resource_price_suggestions = self.resource_price_suggestions.get(resource_type, {})
             for tier in self.ENCHANTMENT_TIERS:
+                raw_price = self.data.get(f"resource_{resource_index}_price_{tier}")
+                if raw_price in (None, ""):
+                    raw_price = resource_price_suggestions.get(str(tier))
                 price = self._clean_integer_field(
                     field_name=f"resource_{resource_index}_price_{tier}",
-                    raw_value=self.data.get(f"resource_{resource_index}_price_{tier}"),
+                    raw_value=raw_price,
                 )
                 if price is None:
                     has_resource_validation_error = True
@@ -37,6 +46,7 @@ class DailyCraftForm(forms.Form):
 
             resources.append(
                 {
+                    **({"resource_type": resource_type} if resource_type is not None else {}),
                     "quantity": quantity,
                     "prices_by_enchantment": prices_by_enchantment,
                 }

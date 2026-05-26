@@ -62,6 +62,7 @@
                     <thead>
                         <tr>
                             <th scope="col">Resource</th>
+                            <th scope="col">Type</th>
                             <th scope="col">Quantity</th>
                             {% for tier in "01234" %}
                                 <th scope="col" class="text-center">Enchant {{ tier }}</th>
@@ -71,7 +72,32 @@
                     <tbody>
                         {% for resource_row in resource_rows %}
                             <tr>
-                                <th scope="row">Resource {{ forloop.counter }}</th>
+                                <th scope="row">
+                                    Resource {{ forloop.counter }}
+                                    {% if resource_row.resource_type_label %}
+                                        <div class="small text-muted">{{ resource_row.resource_type_label }}</div>
+                                    {% endif %}
+                                </th>
+                                <td style="min-width: 180px;">
+                                    <select
+                                        name="resource_{{ forloop.counter0 }}_type"
+                                        class="form-select resource-type-select"
+                                        data-resource-index="{{ forloop.counter0 }}"
+                                        data-suggested-prices="{{ resource_row.suggested_prices_json }}"
+                                    >
+                                        <option value="">Manual</option>
+                                        {% for resource_type_value, resource_type_label in resource_type_options %}
+                                            <option value="{{ resource_type_value }}"{% if resource_row.resource_type == resource_type_value %} selected{% endif %}>{{ resource_type_label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button
+                                        type="button"
+                                        class="btn btn-outline-secondary btn-sm mt-2 resource-fill-suggestions"
+                                        data-resource-index="{{ forloop.counter0 }}"
+                                    >
+                                        Fill suggested prices
+                                    </button>
+                                </td>
                                 <td style="min-width: 120px;">
                                     <input
                                         type="number"
@@ -132,4 +158,47 @@
         </div>
     </div>
 </div>
+<script>
+    (function () {
+        function fillResourcePrices(resourceSelect, overwriteExistingValues) {
+            const suggestedPrices = JSON.parse(resourceSelect.dataset.suggestedPrices || "{}");
+            const resourceIndex = resourceSelect.dataset.resourceIndex;
+            for (let tier = 0; tier < 5; tier += 1) {
+                const input = document.querySelector(
+                    `input[name="resource_${resourceIndex}_price_${tier}"]`
+                );
+                if (!input) {
+                    continue;
+                }
+                const suggestedValue = suggestedPrices[String(tier)];
+                if (suggestedValue === undefined || suggestedValue === null || suggestedValue === "") {
+                    continue;
+                }
+                if (overwriteExistingValues || input.value === "") {
+                    input.value = suggestedValue;
+                }
+            }
+        }
+
+        document.querySelectorAll(".resource-type-select").forEach((resourceSelect) => {
+            resourceSelect.addEventListener("change", () => fillResourcePrices(resourceSelect, true));
+            if (resourceSelect.value) {
+                fillResourcePrices(resourceSelect, false);
+            }
+        });
+
+        document.querySelectorAll(".resource-fill-suggestions").forEach((button) => {
+            button.addEventListener("click", () => {
+                const resourceIndex = button.dataset.resourceIndex;
+                const resourceSelect = document.querySelector(
+                    `.resource-type-select[data-resource-index="${resourceIndex}"]`
+                );
+                if (!resourceSelect || !resourceSelect.value) {
+                    return;
+                }
+                fillResourcePrices(resourceSelect, true);
+            });
+        });
+    })();
+</script>
 {% endblock %}
