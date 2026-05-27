@@ -2,7 +2,7 @@
 {% load price_format %}
 
 {% block content %}
-<div class="d-flex flex-column gap-4">
+<div class="d-flex flex-column gap-4" data-resource-price-suggestions-by-type="{{ resource_price_suggestions_json }}">
     <div class="card shadow-sm">
         <div class="card-body">
             <h1 class="h3 mb-2">Daily Craft</h1>
@@ -83,7 +83,6 @@
                                         name="resource_{{ forloop.counter0 }}_type"
                                         class="form-select resource-type-select"
                                         data-resource-index="{{ forloop.counter0 }}"
-                                        data-suggested-prices="{{ resource_row.suggested_prices_json }}"
                                     >
                                         <option value="">Manual</option>
                                         {% for resource_type_value, resource_type_label in resource_type_options %}
@@ -94,6 +93,7 @@
                                         type="button"
                                         class="btn btn-outline-secondary btn-sm mt-2 resource-fill-suggestions"
                                         data-resource-index="{{ forloop.counter0 }}"
+                                        {% if not resource_row.resource_type %}disabled{% endif %}
                                     >
                                         Fill suggested prices
                                     </button>
@@ -160,8 +160,16 @@
 </div>
 <script>
     (function () {
+        const resourcePriceSuggestionsByType = JSON.parse(
+            document.querySelector('[data-resource-price-suggestions-by-type]').dataset.resourcePriceSuggestionsByType || "{}"
+        );
+
+        function getSuggestedPrices(resourceSelect) {
+            return resourcePriceSuggestionsByType[resourceSelect.value] || {};
+        }
+
         function fillResourcePrices(resourceSelect, overwriteExistingValues) {
-            const suggestedPrices = JSON.parse(resourceSelect.dataset.suggestedPrices || "{}");
+            const suggestedPrices = getSuggestedPrices(resourceSelect);
             const resourceIndex = resourceSelect.dataset.resourceIndex;
             for (let tier = 0; tier < 5; tier += 1) {
                 const input = document.querySelector(
@@ -180,8 +188,23 @@
             }
         }
 
+        function syncResourceButton(button, resourceSelect) {
+            button.disabled = !resourceSelect.value;
+        }
+
         document.querySelectorAll(".resource-type-select").forEach((resourceSelect) => {
-            resourceSelect.addEventListener("change", () => fillResourcePrices(resourceSelect, true));
+            const resourceIndex = resourceSelect.dataset.resourceIndex;
+            const button = document.querySelector(`.resource-fill-suggestions[data-resource-index="${resourceIndex}"]`);
+            if (button) {
+                syncResourceButton(button, resourceSelect);
+            }
+
+            resourceSelect.addEventListener("change", () => {
+                if (button) {
+                    syncResourceButton(button, resourceSelect);
+                }
+                fillResourcePrices(resourceSelect, true);
+            });
             if (resourceSelect.value) {
                 fillResourcePrices(resourceSelect, false);
             }

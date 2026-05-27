@@ -2,6 +2,7 @@ import pytest
 
 from albion_online.models import Object, Recipe, RecipeDefinition
 from albion_online.constants.equipment_category import EquipmentCategory
+from albion_online.constants.potion import POTION_RECIPE_DEFINITION
 from albion_online.constants.object_type import ObjectType
 from albion_online.services.recipe_generation import RecipeGenerationService
 
@@ -353,4 +354,27 @@ class TestRecipeGenerationService:
         assert recipe_inputs == {
             leather: 8,
             griffin_feathers: 1,
+        }
+
+    def test_refresh_recipes_builds_potion_recipe_definition(self):
+        output_object = Object.objects.get(aodp_id="T6_POTION_HEAL")
+        foxglove = Object.objects.get(aodp_id="T6_FOXGLOVE")
+        goose_eggs = Object.objects.get(aodp_id="T5_EGG")
+        potato_schnaps = Object.objects.get(aodp_id="T6_ALCOHOL")
+
+        RecipeDefinition.objects.exclude(key=POTION_RECIPE_DEFINITION["key"]).update(is_active=False)
+
+        recipe = Recipe.objects.get(definition__key=POTION_RECIPE_DEFINITION["key"], output=output_object)
+        recipe.inputs.first().delete()
+        created_recipes = RecipeGenerationService().refresh_recipes()
+
+        recipe_inputs = {recipe_input.object: recipe_input.quantity for recipe_input in recipe.inputs.all()}
+
+        assert created_recipes
+        assert recipe.output_quantity == 5
+        assert recipe.definition.key == POTION_RECIPE_DEFINITION["key"]
+        assert recipe_inputs == {
+            foxglove: 72,
+            goose_eggs: 18,
+            potato_schnaps: 18,
         }

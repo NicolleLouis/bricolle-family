@@ -6,6 +6,7 @@ from albion_online.models import PriceRefreshJob
 from albion_online.services.artifact_salvage_price_refresh import ArtifactSalvagePriceRefreshService
 from albion_online.services.gathering_gear_price_refresh import GatheringGearPriceRefreshService
 from albion_online.services.mercenary_jacket_price_refresh import LeatherJacketPriceRefreshService
+from albion_online.services.potion_price_refresh import PotionPriceRefreshService
 from albion_online.services.price_refresh_cache import (
     invalidate_gathering_gear_cache,
     invalidate_leather_jacket_cache,
@@ -32,6 +33,8 @@ def refresh_price_job(self, price_refresh_job_id: int, task_id: str | None = Non
             invalidate_gathering_gear_cache()
         elif price_refresh_job.kind == PriceRefreshJob.Kind.ARTIFACT_SALVAGE:
             created_prices = ArtifactSalvagePriceRefreshService().refresh_prices()
+        elif price_refresh_job.kind == PriceRefreshJob.Kind.POTION:
+            created_prices = PotionPriceRefreshService().refresh_prices()
         else:
             raise ValueError(f"Unknown price refresh job kind: {price_refresh_job.kind}")
     except Exception as error:

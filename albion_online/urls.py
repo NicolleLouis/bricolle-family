@@ -15,6 +15,7 @@ from albion_online.views.leather_jacket import (
     leather_jacket_detail_panel,
     leather_jacket_profitability,
 )
+from albion_online.views.potion import potion, potion_detail_panel
 from albion_online.views.price_refresh_job import price_refresh_job_status
 from albion_online.views.settings_page import settings_page
 
@@ -38,6 +39,8 @@ urlpatterns = [
     path("leather_jacket/", leather_jacket, name="leather_jacket"),
     path("leather_jacket/detail/", leather_jacket_detail_panel, name="leather_jacket_detail_panel"),
     path("leather_jacket/profitable/", leather_jacket_profitability, name="leather_jacket_profitability"),
+    path("potion/", potion, name="potion"),
+    path("potion/detail/", potion_detail_panel, name="potion_detail_panel"),
     path("price_refresh_jobs/<int:job_id>/status/", price_refresh_job_status, name="price_refresh_job_status"),
     path("settings/", settings_page, name="settings"),
 ]

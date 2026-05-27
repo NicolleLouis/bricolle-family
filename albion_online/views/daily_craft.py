@@ -51,6 +51,7 @@ def daily_craft(request):
             "resource_count": payload["resource_count"],
             "rrr": payload["rrr"],
             "resource_type_options": RESOURCE_TYPE_OPTIONS,
+            "resource_price_suggestions_json": json.dumps(resource_price_suggestions),
             "resource_rows": _build_resource_rows(payload["resources"], resource_price_suggestions),
             "tier_rows": tier_rows,
         },

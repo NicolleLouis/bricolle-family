@@ -8,6 +8,7 @@ class PriceRefreshJob(models.Model):
         LEATHER_JACKET = "leather_jacket", "Leather jacket"
         GATHERING_GEAR = "gathering_gear", "Gathering gear"
         ARTIFACT_SALVAGE = "artifact_salvage", "Artifact salvage"
+        POTION = "potion", "Potion"
 
     class Status(models.TextChoices):
         QUEUED = "queued", "Queued"
