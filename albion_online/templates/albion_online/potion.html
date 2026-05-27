@@ -133,12 +133,10 @@
                                     {% elif city_summary.craft_margin is not None %}
                                         {% if city_summary.craft_margin > 0 %}
                                             <span class="badge bg-success fs-6">+{{ city_summary.craft_margin|compact_price }} {% if city_summary.craft_margin_percent is not None %}({{ city_summary.craft_margin_percent|format_percent }}){% endif %}</span>
+                                        {% elif city_summary.craft_margin < 0 %}
+                                            <span class="badge bg-danger fs-6">{{ city_summary.craft_margin|compact_price }} {% if city_summary.craft_margin_percent is not None %}({{ city_summary.craft_margin_percent|format_percent }}){% endif %}</span>
                                         {% else %}
-                                            <span
-                                                class="d-inline-flex align-items-center justify-content-center border border-danger-subtle rounded-2 text-danger"
-                                                style="width: 1.75rem; min-width: 1.75rem; height: 1.75rem; opacity: 0.45; font-size: 0.85rem; line-height: 1;"
-                                                aria-label="Not profitable"
-                                            >✕</span>
+                                            <span class="badge bg-secondary fs-6">0</span>
                                         {% endif %}
                                     {% else %}
                                         <span class="text-muted">-</span>

@@ -127,35 +127,6 @@
                 </table>
             </div>
 
-            <div class="table-responsive">
-                <table class="table table-sm align-middle">
-                    <thead>
-                        <tr>
-                            <th scope="col">Quality</th>
-                            <th scope="col">Sell</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for quality_detail in city_detail.quality_details %}
-                            <tr>
-                                <th scope="row">{{ quality_detail.label }}</th>
-                                <td>
-                                    {% if quality_detail.sell_price is not None %}
-                                        {% if quality_detail.sell_price_freshness and quality_detail.sell_price_freshness.class_name != "bg-success" %}
-                                            <span class="badge {{ quality_detail.sell_price_freshness.class_name }} fs-6" {% if quality_detail.sell_price_age_label %}title="{{ quality_detail.sell_price_age_label }}"{% endif %}>{{ quality_detail.sell_price|compact_price }}</span>
-                                        {% else %}
-                                            <span class="fw-semibold" {% if quality_detail.sell_price_age_label %}title="{{ quality_detail.sell_price_age_label }}"{% endif %}>{{ quality_detail.sell_price|compact_price }}</span>
-                                        {% endif %}
-                                    {% else %}
-                                        -
-                                    {% endif %}
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
         </section>
     {% endfor %}
 </div>
-
