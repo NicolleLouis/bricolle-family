@@ -7,8 +7,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from albion_online.constants.city import City
-from albion_online.constants.object_type import ObjectType
-from albion_online.models import Object, Price, PriceRefreshJob, Recipe, RecipeInput
+from albion_online.models import Object, Price, PriceRefreshJob, Recipe
 
 
 @pytest.mark.django_db
@@ -64,16 +63,12 @@ class TestPotionView:
     def test_get_returns_page(self, authenticated_client):
         self._load_sample_recipe()
 
-        response = authenticated_client.get(f"{reverse('albion_online:potion')}?city=all")
+        response = authenticated_client.get(reverse("albion_online:potion"))
 
         assert response.status_code == 200
         assert b"Potion" in response.content
         assert b"Major Healing Potion" in response.content
         assert b"Potion header" in response.content
-        assert b"72 Elusive Foxglove" in response.content
-        assert b"18 Goose Eggs" in response.content
-        assert b"18 Potato Schnaps" in response.content
-        assert b"5 Major Healing Potion T6" in response.content
         assert b"Refresh Price" in response.content
         assert b"marketDetailPanel" in response.content
         assert b"data-detail-panel-url" in response.content
@@ -104,11 +99,11 @@ class TestPotionView:
 
         monkeypatch.setattr(potion_view, "refresh_price_job", FakeDelay())
 
-        response = authenticated_client.post(f"{reverse('albion_online:potion')}?city=all")
+        response = authenticated_client.post(reverse("albion_online:potion"))
 
         assert response.status_code == 302
         assert "refresh_job_id=" in response.url
-        assert response.url.startswith(f"{reverse('albion_online:potion')}?city=all")
+        assert response.url.startswith(f"{reverse('albion_online:potion')}?")
         assert called["delay"] is not None
         job = PriceRefreshJob.objects.get()
         assert job.kind == PriceRefreshJob.Kind.POTION

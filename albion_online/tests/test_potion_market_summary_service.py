@@ -63,3 +63,10 @@ class TestPotionMarketSummaryService:
         assert {city_summary.city for city_summary in rows[0]["city_summaries"]} == set(City.values)
         assert {city_detail.city for city_detail in detail_row["city_details"]} == set(City.values)
         assert sorted(recipe_input.quantity for recipe_input in recipe.inputs.all()) == [18, 18, 72]
+
+        fort_sterling_summary = next(
+            city_summary for city_summary in rows[0]["city_summaries"] if city_summary.city == City.FORT_STERLING
+        )
+        assert fort_sterling_summary.sell_price == 550
+        assert fort_sterling_summary.craft_cost == 466
+        assert fort_sterling_summary.craft_margin == 48

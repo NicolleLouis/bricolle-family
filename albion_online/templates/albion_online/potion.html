@@ -11,17 +11,7 @@
                 <p class="text-muted mb-0">Healing Potion T6 market tracker with one-click price refresh.</p>
             </div>
             <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 ms-auto">
-                <form method="get" action="{% url 'albion_online:potion' %}" class="d-flex align-items-center gap-2">
-                    <label for="cityFilter" class="form-label mb-0 text-muted small">City</label>
-                    <select id="cityFilter" name="city" class="form-select form-select-sm" onchange="this.form.submit()">
-                        {% for city_filter_option in city_filter_options %}
-                            <option value="{{ city_filter_option.value }}" {% if city_filter_option.value == selected_city_filter %}selected{% endif %}>
-                                {{ city_filter_option.label }}
-                            </option>
-                        {% endfor %}
-                    </select>
-                </form>
-                <form method="post" action="{% url 'albion_online:potion' %}?city={{ selected_city_filter }}">
+                <form method="post" action="{% url 'albion_online:potion' %}">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-primary">Refresh Price</button>
                 </form>
@@ -29,50 +19,16 @@
         </div>
         <ul class="nav nav-tabs mt-3">
             <li class="nav-item">
-                <a class="nav-link active" aria-current="page" href="{% url 'albion_online:potion' %}?city={{ selected_city_filter }}">Market table</a>
+                <a class="nav-link active" aria-current="page" href="{% url 'albion_online:potion' %}">Market table</a>
             </li>
         </ul>
     </div>
 
     <div class="card shadow-sm border-0 bg-dark text-white overflow-hidden">
         <div class="card-body p-4 p-lg-5 position-relative">
-            <div class="row align-items-end g-4">
-                <div class="col-12 col-lg-7">
-                    <p class="text-uppercase text-white-50 small mb-2">Potion header</p>
-                    <h2 class="display-6 mb-3">Major Healing Potion</h2>
-                    <p class="lead mb-4 text-white-75">
-                        Fixed recipe, no tier or enchant dependency. Use this page to track the T6 potion craft
-                        directly against market prices.
-                    </p>
-                    <div class="d-flex flex-wrap gap-2">
-                        <span class="badge rounded-pill text-bg-light text-dark px-3 py-2">72 Elusive Foxglove</span>
-                        <span class="badge rounded-pill text-bg-light text-dark px-3 py-2">18 Goose Eggs</span>
-                        <span class="badge rounded-pill text-bg-light text-dark px-3 py-2">18 Potato Schnaps</span>
-                        <span class="badge rounded-pill bg-success px-3 py-2">5 Major Healing Potion T6</span>
-                    </div>
-                </div>
-                <div class="col-12 col-lg-5">
-                    <div class="row g-3">
-                        <div class="col-6">
-                            <div class="rounded-3 border border-white border-opacity-10 bg-white bg-opacity-10 p-3">
-                                <div class="text-uppercase text-white-50 small mb-1">Recipe</div>
-                                <div class="fs-4 fw-semibold">{% if potion_row %}{{ potion_row.object.display_name }}{% else %}Unavailable{% endif %}</div>
-                            </div>
-                        </div>
-                        <div class="col-6">
-                            <div class="rounded-3 border border-white border-opacity-10 bg-white bg-opacity-10 p-3">
-                                <div class="text-uppercase text-white-50 small mb-1">Yield</div>
-                                <div class="fs-4 fw-semibold">5</div>
-                            </div>
-                        </div>
-                        <div class="col-12">
-                            <div class="rounded-3 border border-white border-opacity-10 bg-white bg-opacity-10 p-3">
-                                <div class="text-uppercase text-white-50 small mb-1">Dependency</div>
-                                <div class="fw-semibold">No tier or enchant filter</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div>
+                <p class="text-uppercase text-white-50 small mb-2">Potion header</p>
+                <h2 class="display-6 mb-0">Major Healing Potion</h2>
             </div>
         </div>
     </div>

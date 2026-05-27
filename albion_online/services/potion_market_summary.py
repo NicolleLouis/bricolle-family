@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
 from albion_online.constants.city import City
-from albion_online.constants.potion import POTION_DETAIL_KEY
+from albion_online.constants.potion import POTION_DETAIL_KEY, POTION_RECIPE_DEFINITION
 from albion_online.constants.object_type import RESOURCE_TYPES
 from albion_online.models import Price
 from albion_online.services.market_summary_core import AlbionMarketSummaryCore
@@ -74,6 +74,7 @@ class PotionMarketSummaryService(AlbionMarketSummaryCore):
     LISTING_TAX_RATE = 0.025
     SALE_NET_FACTOR = 1 - SALE_TAX_RATE - LISTING_TAX_RATE
     RESOURCE_INPUT_TYPES = RESOURCE_TYPES
+    OUTPUT_QUANTITY = POTION_RECIPE_DEFINITION["config"]["output_quantity"]
 
     def build_rows(self, objects) -> list[dict]:
         return [self._build_row(albion_object, include_details=False) for albion_object in objects]
@@ -129,12 +130,13 @@ class PotionMarketSummaryService(AlbionMarketSummaryCore):
         return city_summaries
 
     def _build_city_summary(self, city, label, prices_by_quality, recipe, recipe_input_prices_by_object) -> CityMarketSummary:
-        sell_price, sell_price_freshness, buy_price_freshness = self._build_city_price_summary(prices_by_quality)
+        unit_sell_price, sell_price_freshness, buy_price_freshness = self._build_city_price_summary(prices_by_quality)
         craft_cost, has_stale_inputs, _, _ = self._build_craft_cost_breakdown(
             recipe,
             city,
             recipe_input_prices_by_object,
         )
+        sell_price = self._build_output_total_sell_price(unit_sell_price)
         is_hidden = (
             self._is_stale_freshness(sell_price_freshness)
             or self._is_stale_freshness(buy_price_freshness)
@@ -223,7 +225,8 @@ class PotionMarketSummaryService(AlbionMarketSummaryCore):
             city,
             recipe_input_prices_by_object,
         )
-        sell_price, _, _ = self._build_city_price_summary(prices_by_quality)
+        unit_sell_price, _, _ = self._build_city_price_summary(prices_by_quality)
+        sell_price = self._build_output_total_sell_price(unit_sell_price)
         sell_price_age_label = self._build_price_age_label(
             self._build_latest_price_timestamp(prices_by_quality, "sell_price_min_date")
         )
@@ -352,3 +355,8 @@ class PotionMarketSummaryService(AlbionMarketSummaryCore):
         if sell_price is None:
             return None
         return int(round((sell_price * 935) / 1000))
+
+    def _build_output_total_sell_price(self, unit_sell_price: int | None) -> int | None:
+        if unit_sell_price is None:
+            return None
+        return unit_sell_price * self.OUTPUT_QUANTITY
