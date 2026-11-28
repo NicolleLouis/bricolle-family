@@ -37,10 +37,23 @@ def test_participants_are_sorted_and_include_only_completed_surveys():
     participants = ResultBoard(Survey(centre.user)).participants()
     assert [participant.response_id for participant in participants] == [left.pk, centre.pk, right.pk]
     assert [participant.score for participant in participants] == [-3, 0, 32]
-    assert [participant.position for participant in participants] == [45.3125, 50.0, 100.0]
+    assert [participant.position for participant in participants] == pytest.approx([0, 100 * 3 / 35, 100])
     assert participants[0].name == "Ariane Dupont"
     assert participants[1].name == "camille"
     assert participants[1].is_current_user
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("participant_count", [1, 2])
+def test_participants_with_a_single_distinct_score_are_centered(participant_count):
+    responses = [
+        SurveyResponse.objects.create(user=UserFactory(), answers=[4, 4, 0, 0, 0, 0, 0, 4, 4, 4])
+        for _ in range(participant_count)
+    ]
+
+    participants = ResultBoard(Survey(responses[0].user)).participants()
+
+    assert [participant.position for participant in participants] == [50.0] * participant_count
 
 
 @pytest.mark.django_db
@@ -93,8 +106,8 @@ def test_results_render_one_axis_and_restrict_global_rating_posts(client):
     assert content.count("data-axis-participant") == 2
     assert "<strong>-3</strong>" not in content
     assert ">0</span>" not in content
-    assert "--axis-position: 45.3125%" in content
-    assert "--axis-position: 50.0%" in content
+    assert "--axis-position: 0.0%" in content
+    assert "--axis-position: 100.0%" in content
     assert 'aria-pressed="true"' in content
     assert "sans valeur d’évaluation individuelle" in content
     assert "Oui <span class=\"ms-1\">(1)</span>" in content

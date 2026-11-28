@@ -7,10 +7,6 @@ from righteous_mind.questions import QUESTIONS
 from righteous_mind.services.moral_score import MoralScore
 
 
-# The score can range from -28 to +32. A symmetric axis puts zero at its centre.
-AXIS_LIMIT = 32
-
-
 @dataclass(frozen=True)
 class RatingOption:
     value: str
@@ -25,10 +21,7 @@ class Participant:
     name: str
     score: int
     is_current_user: bool
-
-    @property
-    def position(self):
-        return 50 * (1 + self.score / AXIS_LIMIT)
+    position: float
 
 
 class ResultBoard:
@@ -40,14 +33,22 @@ class ResultBoard:
             return []
 
         responses = self._completed_responses().select_related("user")
+        scored_responses = [(response, MoralScore.from_answers(response.answers).total) for response in responses]
+        if not scored_responses:
+            return []
+
+        minimum_score = min(score for _, score in scored_responses)
+        maximum_score = max(score for _, score in scored_responses)
+        score_range = maximum_score - minimum_score
         participants = [
             Participant(
                 response_id=response.pk,
                 name=response.user.get_full_name() or response.user.get_username(),
-                score=MoralScore.from_answers(response.answers).total,
+                score=score,
                 is_current_user=response.pk == self.survey.response.pk,
+                position=100 * (score - minimum_score) / score_range if score_range else 50.0,
             )
-            for response in responses
+            for response, score in scored_responses
         ]
         return sorted(participants, key=lambda participant: (
             participant.score, participant.name.casefold(), participant.response_id,
