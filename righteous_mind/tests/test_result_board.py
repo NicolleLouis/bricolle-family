@@ -78,6 +78,31 @@ def test_global_rating_can_be_updated_without_duplicating_votes():
 
 
 @pytest.mark.django_db
+def test_father_slap_rates_group_completed_participants_by_their_answer(client):
+    for name, answer in (("Zoé", 0), ("Ariane", 0), ("Basile", 2), ("Camille", 4)):
+        responses = [1] * 10
+        responses[8] = answer
+        SurveyResponse.objects.create(user=UserFactory(first_name=name), answers=responses)
+
+    draft = SurveyResponse.objects.create(user=UserFactory(first_name="Sacha"), answers=[0] * 9)
+    assert ResultBoard(Survey(draft.user)).father_slap_rates() == ()
+
+    client.force_login(SurveyResponse.objects.get(user__first_name="Ariane").user)
+    page = client.get(reverse("righteous_mind:result"))
+    assert page.context["father_slap_rates"] == (
+        ("0 €", ["Ariane", "Zoé"]),
+        ("100 €", []),
+        ("10\u202f000 €", ["Basile"]),
+        ("1\u202f000\u202f000 €", []),
+        ("Je ne le ferais jamais, quel que soit le montant d’argent", ["Camille"]),
+    )
+    content = page.content.decode()
+    assert content.index('id="appreciation"') < content.index("Argent que papa pourrait nous faire gagner")
+    assert "<dt>0 € par gifle</dt>" in content
+    assert '<dd class="mb-0">Ariane, Zoé</dd>' in content
+
+
+@pytest.mark.django_db
 def test_results_render_one_axis_and_restrict_global_rating_posts(client):
     voter = SurveyResponse.objects.create(user=UserFactory(), answers=[0] * 10)
     SurveyResponse.objects.create(

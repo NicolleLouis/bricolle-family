@@ -71,6 +71,7 @@ class HomeController:
             "survey": survey,
             "participants": board.participants(),
             "rating_options": board.rating_options(),
+            "father_slap_rates": board.father_slap_rates(),
         })
 
     @staticmethod

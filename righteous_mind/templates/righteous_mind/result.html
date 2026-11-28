@@ -63,4 +63,19 @@
     <a href="https://righteousmind.com/wp-content/uploads/2012/08/Figures-for-The-Righteous-Mind.pdf#page=4">
         Retrouver le questionnaire original, figure 7.1 (PDF en anglais)
     </a>
+
+    <section class="card shadow-sm border-warning mt-4" aria-labelledby="father-slap-heading">
+        <div class="card-body p-3 p-md-4">
+            <h2 class="h4" id="father-slap-heading">Argent que papa pourrait nous faire gagner</h2>
+            <p>Le tarif de chacun pour une gifle à papa, dans le sketch où il a donné son accord.</p>
+            <dl class="mb-0">
+                {% for label, names in father_slap_rates %}
+                    <div class="d-flex flex-wrap gap-2 py-2 border-top">
+                        <dt>{{ label }}{% if not forloop.last %} par gifle{% endif %}</dt>
+                        <dd class="mb-0">{{ names|join:", "|default:"—" }}</dd>
+                    </div>
+                {% endfor %}
+            </dl>
+        </div>
+    </section>
 {% endblock %}

@@ -1,9 +1,10 @@
 from dataclasses import dataclass
 
 from django.db.models import Count, Q
+from django.utils.functional import cached_property
 
 from righteous_mind.models import GlobalResultRating, SurveyResponse
-from righteous_mind.questions import QUESTIONS
+from righteous_mind.questions import ANSWER_CHOICES, FATHER_SLAP_SCENARIO, QUESTIONS
 from righteous_mind.services.moral_score import MoralScore
 
 
@@ -32,8 +33,9 @@ class ResultBoard:
         if not self.survey.is_complete:
             return []
 
-        responses = self._completed_responses().select_related("user")
-        scored_responses = [(response, MoralScore.from_answers(response.answers).total) for response in responses]
+        scored_responses = [
+            (response, MoralScore.from_answers(response.answers).total) for response in self._completed_responses
+        ]
         if not scored_responses:
             return []
 
@@ -43,7 +45,7 @@ class ResultBoard:
         participants = [
             Participant(
                 response_id=response.pk,
-                name=response.user.get_full_name() or response.user.get_username(),
+                name=self._participant_name(response),
                 score=score,
                 is_current_user=response.pk == self.survey.response.pk,
                 position=100 * (score - minimum_score) / score_range if score_range else 50.0,
@@ -53,6 +55,20 @@ class ResultBoard:
         return sorted(participants, key=lambda participant: (
             participant.score, participant.name.casefold(), participant.response_id,
         ))
+
+    def father_slap_rates(self):
+        if not self.survey.is_complete:
+            return ()
+
+        question_index = QUESTIONS.index(FATHER_SLAP_SCENARIO)
+        participants_by_answer = {answer: [] for answer, _ in ANSWER_CHOICES}
+        for response in self._completed_responses:
+            participants_by_answer[response.answers[question_index]].append(self._participant_name(response))
+
+        return tuple(
+            (label, sorted(participants_by_answer[answer], key=str.casefold))
+            for answer, label in ANSWER_CHOICES
+        )
 
     def rating_options(self):
         if not self.survey.is_complete:
@@ -76,9 +92,13 @@ class ResultBoard:
         return True
 
     @staticmethod
-    def _completed_responses():
+    def _participant_name(response):
+        return response.user.get_full_name() or response.user.get_username()
+
+    @cached_property
+    def _completed_responses(self):
         question_count = len(QUESTIONS)
-        return SurveyResponse.objects.filter(**{
+        return list(SurveyResponse.objects.filter(**{
             f"answers__{question_count - 1}__isnull": False,
             f"answers__{question_count}__isnull": True,
-        })
+        }).select_related("user"))

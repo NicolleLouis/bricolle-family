@@ -15,6 +15,11 @@ class ScenarioPair:
     score_weight: int
 
 
+FATHER_SLAP_SCENARIO = Scenario(
+    "Une gifle à votre père",
+    "Dans un sketch comique, vous giflez votre père qui a donné son accord.",
+)
+
 # Reformulations françaises de la figure 7.1 de The Righteous Mind.
 SCENARIO_PAIRS = (
     ScenarioPair(
@@ -60,10 +65,7 @@ SCENARIO_PAIRS = (
             "Une gifle à un ami",
             "Dans un sketch comique, vous giflez un ami qui a donné son accord.",
         ),
-        Scenario(
-            "Une gifle à votre père",
-            "Dans un sketch comique, vous giflez votre père qui a donné son accord.",
-        ),
+        FATHER_SLAP_SCENARIO,
         score_weight=1,
     ),
     ScenarioPair(
