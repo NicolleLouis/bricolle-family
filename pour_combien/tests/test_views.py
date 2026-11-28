@@ -77,6 +77,9 @@ def test_family_member_can_create_answer_and_open_results(client, participant, q
     assert 'style="--score-hue: 215;"' in history
     assert "Clivage 1,95" in history
     results = client.get(results_page).content.decode()
+    next_question_link = f'class="btn btn-primary" href="{answer_page}">Nouvelle question</a>'
+    history_link = f'class="btn btn-outline-secondary" href="{history_page}">Historique</a>'
+    assert results.index(next_question_link) < results.index(history_link)
     assert "Échelle logarithmique" not in results
     assert "Réponses des participants" not in results
     assert display_text in results

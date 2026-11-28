@@ -9,8 +9,8 @@
 {% endblock %}
 {% block content %}
     <div class="d-flex flex-wrap gap-2 mb-3">
+        <a class="btn btn-primary" href="{% url 'pour_combien:home' %}">Nouvelle question</a>
         <a class="btn btn-outline-secondary" href="{% url 'pour_combien:history' %}">Historique</a>
-        <a class="btn btn-primary" href="{% url 'pour_combien:create' %}">Nouvelle question</a>
     </div>
     <h1 class="h2 mb-4 text-break">{{ question.display_text|linebreaksbr }}</h1>
     <div class="card shadow-sm">
