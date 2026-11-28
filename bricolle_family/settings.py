@@ -29,7 +29,6 @@ ALLOWED_HOSTS = [
 INSTALLED_APPS = [
     "bootstrap5",
     "core.apps.CoreConfig",
-    "the_bazaar",
     "baby_name",
     "agathe",
     "altered",

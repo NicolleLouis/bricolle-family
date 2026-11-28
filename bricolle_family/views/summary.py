@@ -19,7 +19,6 @@ class SummaryView:
             {"name": "Altered", "url": "/altered/", "color": "#2C3E50"},
             {"name": "Runeterra", "url": "/runeterra/", "color": "#4A7F4C"},
             {"name": "Games Collection", "url": "/games_collection/", "color": "#8e44ad"},
-            {"name": "The Bazaar", "url": "/the_bazaar/", "color": "#5DADE2"},
             {"name": "Seven and Half", "url": "/seven_and_half/", "color": "#1f6f8b"},
             {"name": "Slay The Spire 2", "url": "/slay_the_spire2/", "color": "#8b5cf6"},
             {"name": "Albion Online", "url": "/albion_online/", "color": "#8c6d3f"},

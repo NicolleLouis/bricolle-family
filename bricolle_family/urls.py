@@ -27,7 +27,6 @@ urlpatterns = [
     path("games_collection/", include("games_collection.urls")),
     path("watchlist/", include("watchlist.urls")),
     path("documents/", include("documents.urls")),
-    path("the_bazaar/", include("the_bazaar.urls")),
     path("capitalism/", include("capitalism.urls")),
     path("righteous_mind/", include("righteous_mind.urls")),
     path("seven_and_half/", include("seven_and_half.urls")),
