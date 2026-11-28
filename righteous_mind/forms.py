@@ -18,5 +18,5 @@ class SurveyAnswerForm(forms.Form):
     )
 
 
-class ResultRatingForm(forms.Form):
+class GlobalResultRatingForm(forms.Form):
     choice = forms.ChoiceField(choices=GlobalResultRating.Choice.choices)

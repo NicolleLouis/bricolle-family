@@ -1,0 +1,20 @@
+<table>
+    <thead>
+        <tr>
+            <th scope="col">Fondement</th>
+            <th scope="col">Situation A</th>
+            <th scope="col">Situation B</th>
+            <th scope="col">Contribution au score</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in rows %}
+            <tr>
+                <th scope="row">{{ row.pair.foundation }}</th>
+                <td>{{ row.pair.first.description }}<br><strong>{{ row.first_answer }}</strong></td>
+                <td>{{ row.pair.second.description }}<br><strong>{{ row.second_answer }}</strong></td>
+                <td>{{ row.contribution }}</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>

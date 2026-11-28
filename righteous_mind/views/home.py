@@ -4,7 +4,7 @@ from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
-from righteous_mind.forms import ResultRatingForm, SurveyAnswerForm
+from righteous_mind.forms import GlobalResultRatingForm, SurveyAnswerForm
 from righteous_mind.questions import QUESTIONS
 from righteous_mind.services.result_board import ResultBoard
 from righteous_mind.services.survey import Survey
@@ -61,7 +61,7 @@ class HomeController:
 
         board = ResultBoard(survey)
         if request.method == "POST":
-            form = ResultRatingForm(request.POST)
+            form = GlobalResultRatingForm(request.POST)
             if not form.is_valid():
                 return HttpResponseBadRequest("Appréciation invalide.")
             board.rate(**form.cleaned_data)

@@ -2,7 +2,7 @@ import pytest
 from django.urls import reverse
 
 from baby_name.factories.user import UserFactory
-from righteous_mind.models import GlobalResultRating, ResultRating, SurveyResponse
+from righteous_mind.models import GlobalResultRating, SurveyResponse
 from righteous_mind.services.moral_score import MoralScore
 from righteous_mind.services.result_board import ResultBoard
 from righteous_mind.services.survey import Survey
@@ -44,12 +44,11 @@ def test_participants_are_sorted_and_include_only_completed_surveys():
 
 
 @pytest.mark.django_db
-def test_global_rating_can_be_updated_and_stays_independent_of_old_ratings():
+def test_global_rating_can_be_updated_without_duplicating_votes():
     first = SurveyResponse.objects.create(user=UserFactory(), answers=[0] * 10)
     second = SurveyResponse.objects.create(user=UserFactory(), answers=[0] * 10)
     draft = SurveyResponse.objects.create(user=UserFactory(), answers=[0] * 9)
 
-    ResultRating.objects.create(voter=first, target=second, choice="partly")
     board = ResultBoard(Survey(first.user))
     assert [(option.vote_count, option.selected) for option in board.rating_options()] == [(0, False), (0, False)]
     assert board.rate("true")
@@ -58,7 +57,6 @@ def test_global_rating_can_be_updated_and_stays_independent_of_old_ratings():
     assert [option.vote_count for option in board.rating_options()] == [0, 1]
     assert ResultBoard(Survey(second.user)).rate("true")
     assert not ResultBoard(Survey(draft.user)).rate("false")
-    assert ResultRating.objects.filter(voter=first, target=second, choice="partly").exists()
     assert GlobalResultRating.objects.count() == 2
 
     assert [(option.label, option.vote_count, option.selected) for option in board.rating_options()] == [

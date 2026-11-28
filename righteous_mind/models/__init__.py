@@ -1,4 +1,4 @@
 from .response import SurveyResponse
-from .rating import GlobalResultRating, ResultRating
+from .rating import GlobalResultRating
 
-__all__ = ["GlobalResultRating", "ResultRating", "SurveyResponse"]
+__all__ = ["GlobalResultRating", "SurveyResponse"]
