@@ -34,5 +34,6 @@ class SummaryView:
             {"name": "Finance Simulator", "url": "/finance_simulator/", "color": "#1abc9c"},
             {"name": "Documents", "url": "/documents/", "color": "#4A7F4C"},
             {"name": "Capitalism", "url": "/capitalism/", "color": "#2ecc71"},
+            {"name": "The Righteous Mind", "url": "/righteous_mind/", "color": "#674573"},
         ]
         return render(request, "bricolle_family/summary.html", {"modules": modules})

@@ -1,0 +1,43 @@
+{% extends "righteous_mind/base.html" %}
+{% block title %}Sondage · The Righteous Mind{% endblock %}
+{% block content %}
+    <h1 class="mb-3">Sondage</h1>
+    {% if question_number == 1 %}
+        <p class="mb-4">Pour chaque situation, estimez le montant minimum qu’il faudrait vous payer pour vous
+            convaincre de faire l’action décrite. Supposez que le paiement reste secret et que vous n’aurez
+            à subir aucune conséquence par la suite, qu’elle soit légale, sociale ou simplement désagréable.</p>
+    {% endif %}
+    <p class="text-secondary mb-2">Question {{ question_number }} sur {{ question_count }}</p>
+    <progress class="w-100 mb-4" value="{{ question_number|add:'-1' }}" max="{{ question_count }}"
+              aria-label="Questions auxquelles vous avez répondu"></progress>
+    <form method="post" class="card shadow-sm">
+        {% csrf_token %}
+        {{ form.question_number }}
+        <div class="card-body p-3 p-md-4">
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <h2 class="h4" id="scenario">Combien faudrait-il vous payer ?</h2>
+                    <p class="lead mb-0">{{ question.description }}</p>
+                </div>
+                <div class="col-lg-6">
+                    <fieldset aria-describedby="scenario">
+                        <legend class="h5">{{ form.answer.label }}</legend>
+                        {% if form.answer.errors %}
+                            <div class="text-danger" role="alert">{{ form.answer.errors }}</div>
+                        {% endif %}
+                        {% for option in form.answer %}
+                            <label class="d-flex align-items-center gap-2 rounded border p-3 mb-2"
+                                   for="{{ option.id_for_label }}">
+                                {{ option.tag }}
+                                <span>{{ option.choice_label }}</span>
+                            </label>
+                        {% endfor %}
+                    </fieldset>
+                    <button type="submit" class="btn btn-dark mt-3">
+                        {% if question_number == question_count %}Voir mon résultat{% else %}Question suivante{% endif %}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+{% endblock %}

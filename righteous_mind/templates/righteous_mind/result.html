@@ -1,0 +1,66 @@
+{% extends "righteous_mind/base.html" %}
+{% load l10n static %}
+{% block title %}Résultat · The Righteous Mind{% endblock %}
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'righteous_mind/result.css' %}">
+    <script defer src="{% static 'righteous_mind/result.js' %}"></script>
+{% endblock %}
+{% block content %}
+    <h1 class="mb-3">Résultats du sondage</h1>
+    <aside class="alert alert-warning mb-4" aria-labelledby="result-warning-title">
+        <h2 class="h6 alert-heading" id="result-warning-title">Un exercice pour discuter, sans valeur d’évaluation individuelle</h2>
+        <p class="mb-2">
+            Le graphique s’inspire de la théorie des fondements moraux de Jonathan Haidt. Les études portent
+            sur des tendances moyennes observées dans des groupes. Le barème de ce sondage est une adaptation
+            sans validation scientifique. Les convictions politiques, le parti et le vote d’une personne
+            restent hors du champ de cet exercice.
+        </p>
+        <a class="alert-link" href="https://pubmed.ncbi.nlm.nih.gov/19379034/">Consulter l’étude de Graham, Haidt et Nosek</a>
+    </aside>
+
+    <section class="card shadow-sm mb-4" aria-labelledby="participants-heading">
+        <div class="card-body p-3 p-md-4">
+            <h2 class="h4 mb-4" id="participants-heading">Tendance morale des participants</h2>
+            <figure class="mb-4">
+                <ul class="moral-axis list-unstyled" data-moral-axis
+                    style="--lane-count: {{ participants|length|unlocalize }}"
+                    aria-label="Participants, de la gauche vers la droite">
+                    {% for participant in participants %}
+                        <li class="moral-axis-participant" data-axis-participant
+                            style="--axis-position: {{ participant.position|unlocalize }}%; --lane: {{ forloop.counter|unlocalize }}">
+                            <span class="moral-axis-label {% if participant.is_current_user %}fw-bold{% endif %}"
+                                  title="{{ participant.name }}">
+                                {{ participant.name }}{% if participant.is_current_user %} (vous){% endif %}
+                            </span>
+                            <span class="moral-axis-marker" aria-hidden="true"></span>
+                        </li>
+                    {% endfor %}
+                </ul>
+                <figcaption class="d-flex justify-content-between fw-semibold text-secondary">
+                    <span>Gauche</span>
+                    <span>Droite</span>
+                </figcaption>
+            </figure>
+
+            <form method="post" class="border-top pt-3" id="appreciation">
+                {% csrf_token %}
+                <fieldset>
+                    <legend class="h6">Dans l’ensemble, ce graphique vous semble-t-il juste ?</legend>
+                    <div class="d-flex gap-2">
+                        {% for option in rating_options %}
+                            <button type="submit" name="choice" value="{{ option.value }}"
+                                    class="btn {% if option.selected %}btn-dark{% else %}btn-outline-secondary{% endif %}"
+                                    aria-pressed="{{ option.selected|yesno:'true,false' }}">
+                                {{ option.label }} <span class="ms-1">({{ option.vote_count }})</span>
+                            </button>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+            </form>
+        </div>
+    </section>
+
+    <a href="https://righteousmind.com/wp-content/uploads/2012/08/Figures-for-The-Righteous-Mind.pdf#page=4">
+        Retrouver le questionnaire original, figure 7.1 (PDF en anglais)
+    </a>
+{% endblock %}

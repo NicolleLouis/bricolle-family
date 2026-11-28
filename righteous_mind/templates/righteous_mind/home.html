@@ -1,0 +1,33 @@
+{% extends "righteous_mind/base.html" %}
+{% block content %}
+    <h1 class="display-5 mb-3">The Righteous Mind</h1>
+    <p class="lead mb-4">Explorez vos intuitions morales à partir d’un exercice de Jonathan Haidt.</p>
+    <div class="row row-cols-1 row-cols-md-3 g-3">
+        <div class="col">
+            <a class="card h-100 shadow-sm text-dark text-decoration-none" href="{% url 'righteous_mind:survey' %}">
+                <div class="card-body">
+                    <h2 class="h4">Sondage</h2>
+                    <p class="mb-0">Dix situations. Pour chacune, quel montant demanderiez-vous ?</p>
+                </div>
+            </a>
+        </div>
+        {% if survey.is_complete %}
+            <div class="col">
+                <a class="card h-100 shadow-sm text-dark text-decoration-none" href="{% url 'righteous_mind:result' %}">
+                    <div class="card-body">
+                        <h2 class="h4">Résultat</h2>
+                        <p class="mb-0">Découvrez où chacun se situe sur l’axe gauche–droite.</p>
+                    </div>
+                </a>
+            </div>
+        {% endif %}
+        <div class="col">
+            <a class="card h-100 shadow-sm text-dark text-decoration-none" href="{% url 'righteous_mind:book' %}">
+                <div class="card-body">
+                    <h2 class="h4">Livre</h2>
+                    <p class="mb-0">Découvrez le livre de Jonathan Haidt qui a inspiré le sondage.</p>
+                </div>
+            </a>
+        </div>
+    </div>
+{% endblock %}

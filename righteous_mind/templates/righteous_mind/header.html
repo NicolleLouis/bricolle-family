@@ -1,0 +1,37 @@
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom" aria-label="Navigation principale">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'righteous_mind:home' %}">The Righteous Mind</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#righteousMindNavbar"
+                aria-controls="righteousMindNavbar" aria-expanded="false" aria-label="Afficher le menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="righteousMindNavbar">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'righteous_mind:survey' %}">Sondage</a>
+                </li>
+                {% if survey.is_complete %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'righteous_mind:result' %}">Résultat</a>
+                    </li>
+                {% endif %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'righteous_mind:book' %}">Livre</a>
+                </li>
+            </ul>
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'more' %}">Plus d’apps</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'home' %}">Accueil global</a>
+                </li>
+                {% if request.user.is_staff and perms.righteous_mind.view_surveyresponse %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'admin:app_list' app_label='righteous_mind' %}">Admin</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>

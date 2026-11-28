@@ -9,6 +9,7 @@ EXEMPT_PREFIXES = [
     settings.STATIC_URL,
     settings.MEDIA_URL,
     "/finance_simulator/",
+    "/righteous_mind/",
 ]
 
 EXEMPT_URLS = [

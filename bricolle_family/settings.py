@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "slay_the_spire2",
     "albion_online.apps.AlbionOnlineConfig",
     "capitalism.apps.CapitalismConfig",
+    "righteous_mind.apps.RighteousMindConfig",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
