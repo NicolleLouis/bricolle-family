@@ -5,6 +5,7 @@ class SummaryView:
     def home(request):
         modules = [
             {"name": "À voir & à lire", "url": "/watchlist/", "color": "#7257c5"},
+            {"name": "Pour combien ?", "url": "/pour_combien/", "color": "#674573"},
             {"name": "Agathe", "url": "/agathe/", "color": "#e09cff"},
             {"name": "Flash Cards", "url": "/flash_cards/", "color": "#16a085"},
             {"name": "Corwave", "url": "/corwave/", "color": "#0f766e"},

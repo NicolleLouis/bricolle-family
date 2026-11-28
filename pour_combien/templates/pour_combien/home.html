@@ -1,0 +1,53 @@
+{% extends "pour_combien/base.html" %}
+{% load static widget_tweaks %}
+{% block title %}Réponse · Pour combien ?{% endblock %}
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'pour_combien/answer.css' %}">
+{% endblock %}
+{% block content %}
+    {% if question %}
+        <section class="card shadow-sm">
+            <div class="card-body p-3 p-md-4">
+                <h1 class="h4 mb-4 text-break">{{ question.display_text|linebreaksbr }}</h1>
+                <form method="post" action="{% url 'pour_combien:answer' question.pk %}">
+                    {% csrf_token %}
+                    {% for error in form.choice.errors %}
+                        <p class="text-danger" role="alert">{{ error }}</p>
+                    {% endfor %}
+                    <div class="mb-4">
+                        <div class="d-flex align-items-center gap-2">
+                            <label class="mb-0" for="{{ form.amount.id_for_label }}">{{ form.amount.label }}</label>
+                            {% with WIDGET_ERROR_CLASS="is-invalid" %}
+                                {% render_field form.amount class="form-control" style="min-width: 0; max-width: 14rem;" aria-describedby="amount-errors" %}
+                            {% endwith %}
+                            <button type="submit" class="btn btn-primary flex-shrink-0"
+                                    name="choice" value="custom">Valider</button>
+                        </div>
+                        <div id="amount-errors">
+                            {% for error in form.amount.errors %}
+                                <div class="text-danger mt-1" role="alert">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <fieldset>
+                        <legend class="h6 mb-2">Réponses rapides</legend>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for value, label in form.quick_choices %}
+                                <button type="submit" name="choice" value="{{ value }}"
+                                        class="btn btn-outline-secondary quick-answer" formnovalidate>{{ label }}</button>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+                </form>
+            </div>
+        </section>
+    {% else %}
+        <div class="alert alert-warning" role="status">
+            <p class="mb-2">Plus d’énigme disponible. Vous pouvez consulter les réponses des autres participants ou créer une question.</p>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-outline-dark" href="{% url 'pour_combien:history' %}">Voir les réponses</a>
+                <a class="btn btn-outline-dark" href="{% url 'pour_combien:create' %}">Nouvelle question</a>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

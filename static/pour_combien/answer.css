@@ -1,0 +1,26 @@
+.quick-answer {
+    --answer-hue: 145;
+    --answer-ink: hsl(var(--answer-hue) 75% 25%);
+    color: var(--answer-ink);
+    background-color: hsl(var(--answer-hue) 75% 94%);
+    border-color: var(--answer-ink);
+}
+
+.quick-answer:nth-child(2) { --answer-hue: 105; }
+.quick-answer:nth-child(3) { --answer-hue: 78; }
+.quick-answer:nth-child(4) { --answer-hue: 52; }
+.quick-answer:nth-child(5) { --answer-hue: 35; }
+.quick-answer:nth-child(6) { --answer-hue: 18; }
+.quick-answer:nth-child(7) { --answer-hue: 0; }
+
+.quick-answer:hover,
+.quick-answer:active {
+    color: white;
+    background-color: var(--answer-ink);
+    border-color: var(--answer-ink);
+}
+
+.quick-answer:focus-visible {
+    outline: 2px solid var(--answer-ink);
+    outline-offset: 2px;
+}

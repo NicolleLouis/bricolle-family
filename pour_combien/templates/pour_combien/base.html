@@ -1,0 +1,19 @@
+{% load bootstrap5 static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Pour combien ?{% endblock %} · Bricolle Family</title>
+    <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+    {% bootstrap_css %}
+    {% bootstrap_javascript %}
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-light">
+    {% include "pour_combien/header.html" %}
+    <main class="container py-4 py-md-5">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

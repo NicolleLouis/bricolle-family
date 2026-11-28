@@ -1,0 +1,32 @@
+{% extends "pour_combien/base.html" %}
+{% block title %}Historique · Pour combien ?{% endblock %}
+{% block content %}
+    <h1 class="mb-4">Historique</h1>
+    <form method="get" action="{% url 'pour_combien:history' %}" role="search" class="mb-4">
+        <label class="form-label" for="question-search">Rechercher dans les énoncés</label>
+        <div class="d-sm-flex gap-2">
+            <input class="form-control mb-2 mb-sm-0" type="search" id="question-search" name="q" value="{{ search }}">
+            <button class="btn btn-primary" type="submit">Rechercher</button>
+            {% if search %}
+                <a class="btn btn-outline-secondary" href="{% url 'pour_combien:history' %}">Effacer</a>
+            {% endif %}
+        </div>
+    </form>
+    <ul class="list-group shadow-sm">
+        {% for question in questions %}
+            <li class="list-group-item p-0">
+                <a href="{% url 'pour_combien:results' question.pk %}"
+                   class="list-group-item-action d-flex align-items-center justify-content-between gap-3 px-3 py-3 text-decoration-none">
+                    <span class="text-break">{{ question.display_text }}</span>
+                    <span class="small text-secondary text-nowrap">
+                        {{ question.answer_count }} réponse{{ question.answer_count|pluralize }}
+                    </span>
+                </a>
+            </li>
+        {% empty %}
+            <li class="list-group-item">
+                {% if search %}Aucune question ne correspond à votre recherche.{% else %}Aucune question pour le moment.{% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+{% endblock %}

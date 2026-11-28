@@ -29,6 +29,7 @@ urlpatterns = [
     path("documents/", include("documents.urls")),
     path("capitalism/", include("capitalism.urls")),
     path("righteous_mind/", include("righteous_mind.urls")),
+    path("pour_combien/", include("pour_combien.urls")),
     path("seven_and_half/", include("seven_and_half.urls")),
     path("corwave/", include("corwave.urls")),
     path("slay_the_spire2/", include("slay_the_spire2.urls")),

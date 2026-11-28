@@ -3,7 +3,8 @@
 {% block title %}Résultat · The Righteous Mind{% endblock %}
 {% block extra_head %}
     <link rel="stylesheet" href="{% static 'righteous_mind/result.css' %}">
-    <script defer src="{% static 'righteous_mind/result.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'core/participant-axis.css' %}">
+    <script defer src="{% static 'core/participant-axis.js' %}"></script>
 {% endblock %}
 {% block content %}
     <h1 class="mb-3">Résultats du sondage</h1>
@@ -22,17 +23,17 @@
         <div class="card-body p-3 p-md-4">
             <h2 class="h4 mb-4" id="participants-heading">Tendance morale des participants</h2>
             <figure class="mb-4">
-                <ul class="moral-axis list-unstyled" data-moral-axis
+                <ul class="participant-axis list-unstyled" data-participant-axis data-moral-axis
                     style="--lane-count: {{ participants|length|unlocalize }}"
                     aria-label="Participants, de la gauche vers la droite">
                     {% for participant in participants %}
-                        <li class="moral-axis-participant" data-axis-participant
+                        <li class="participant-axis-participant" data-axis-participant
                             style="--axis-position: {{ participant.position|unlocalize }}%; --lane: {{ forloop.counter|unlocalize }}">
-                            <span class="moral-axis-label {% if participant.is_current_user %}fw-bold{% endif %}"
+                            <span class="participant-axis-label {% if participant.is_current_user %}fw-bold{% endif %}"
                                   title="{{ participant.name }}">
                                 {{ participant.name }}{% if participant.is_current_user %} (vous){% endif %}
                             </span>
-                            <span class="moral-axis-marker" aria-hidden="true"></span>
+                            <span class="participant-axis-marker" aria-hidden="true"></span>
                         </li>
                     {% endfor %}
                 </ul>

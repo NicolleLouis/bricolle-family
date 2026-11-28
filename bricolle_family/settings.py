@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "albion_online.apps.AlbionOnlineConfig",
     "capitalism.apps.CapitalismConfig",
     "righteous_mind.apps.RighteousMindConfig",
+    "pour_combien.apps.PourCombienConfig",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",

@@ -1,7 +1,7 @@
-const chart = document.querySelector("[data-moral-axis]");
+const chart = document.querySelector("[data-participant-axis]");
 const participants = Array.from(chart.querySelectorAll("[data-axis-participant]"), (marker) => ({
     marker,
-    label: marker.querySelector(".moral-axis-label"),
+    label: marker.querySelector(".participant-axis-label"),
 }));
 
 function layoutLabels() {

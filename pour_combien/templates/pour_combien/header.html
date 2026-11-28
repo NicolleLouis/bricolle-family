@@ -1,0 +1,33 @@
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom px-3" aria-label="Navigation Pour combien ?">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="{% url 'pour_combien:home' %}">Pour combien ?</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#pour-combien-nav"
+                aria-controls="pour-combien-nav" aria-expanded="false" aria-label="Afficher le menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="pour-combien-nav">
+            {% with route=request.resolver_match.url_name %}
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a href="{% url 'pour_combien:home' %}" class="nav-link{% if route == 'home' or route == 'answer' %} active{% endif %}"
+                           {% if route == 'home' or route == 'answer' %}aria-current="page"{% endif %}>Réponse</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{% url 'pour_combien:create' %}" class="nav-link{% if route == 'create' %} active{% endif %}"
+                           {% if route == 'create' %}aria-current="page"{% endif %}>Nouvelle question</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{% url 'pour_combien:history' %}" class="nav-link{% if route == 'history' or route == 'results' %} active{% endif %}"
+                           {% if route == 'history' %}aria-current="page"{% endif %}>Historique</a>
+                    </li>
+                </ul>
+            {% endwith %}
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Accueil global</a></li>
+                {% if user.is_staff %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'admin:app_list' app_label='pour_combien' %}">Admin</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
