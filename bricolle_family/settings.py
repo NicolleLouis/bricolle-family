@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     'runeterra',
     "finance_simulator",
     "games_collection",
+    "watchlist.apps.WatchlistConfig",
     "flash_cards",
     "documents",
     "seven_and_half",

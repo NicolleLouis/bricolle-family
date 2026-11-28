@@ -4,6 +4,7 @@ from django.urls import reverse
 
 
 EXEMPT_PREFIXES = [
+    "/watchlist/",
     "/baby_name/",
     settings.STATIC_URL,
     settings.MEDIA_URL,

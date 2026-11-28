@@ -25,6 +25,7 @@ urlpatterns = [
     path("login", Login.user_login, name="login"),
     path("logout", Login.user_logout, name="logout"),
     path("games_collection/", include("games_collection.urls")),
+    path("watchlist/", include("watchlist.urls")),
     path("documents/", include("documents.urls")),
     path("the_bazaar/", include("the_bazaar.urls")),
     path("capitalism/", include("capitalism.urls")),

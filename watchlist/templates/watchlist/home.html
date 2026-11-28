@@ -1,0 +1,66 @@
+{% extends 'watchlist/base.html' %}
+{% block content %}
+<p class="eyebrow mb-2">VOS PROCHAINES DÉCOUVERTES</p>
+<h1 class="display-6 fw-bold">Une envie ? Gardez-la ici.</h1>
+<p class="text-muted mb-4">Films, séries et livres : une seule liste, dans votre ordre de priorité.</p>
+
+<section class="add-card p-3 p-md-4 mb-5" aria-labelledby="add-heading">
+    <h2 id="add-heading" class="h5 mb-3">Ajouter à ma liste</h2>
+    <form method="post" action="{% url 'watchlist:add' %}">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-6">
+                <label class="form-label" for="{{ form.title.id_for_label }}">Titre</label>
+                {{ form.title }}
+                {% for error in form.title.errors %}<div class="text-danger mt-1" role="alert">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="col-7 col-md-3">
+                <label class="form-label" for="{{ form.kind.id_for_label }}">Type</label>
+                {{ form.kind }}
+                {% for error in form.kind.errors %}<div class="text-danger mt-1" role="alert">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="col-5 col-md-3">
+                <button class="btn btn-primary btn-lg w-100" type="submit">+ Ajouter</button>
+            </div>
+        </div>
+    </form>
+</section>
+
+<section aria-labelledby="list-heading">
+    <div class="d-flex align-items-center justify-content-between mb-2">
+        <h2 id="list-heading" class="h4 mb-0">Ma liste</h2>
+        <span class="badge rounded-pill kind-badge">{{ entries|length }} envie{{ entries|length|pluralize }}</span>
+    </div>
+    {% if entries %}
+        <p class="text-muted small mb-3">Utilisez les flèches pour choisir ce qui vient en premier.</p>
+        <ol class="list-unstyled mb-0">
+            {% for entry in entries %}
+                <li class="entry-card p-3 mb-2 d-flex align-items-center flex-wrap gap-3" id="entry-{{ entry.pk }}">
+                    <span class="entry-number" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
+                    <div class="entry-title flex-grow-1">
+                        <span class="badge kind-badge mb-1">{{ entry.get_kind_display }}</span>
+                        <h3 class="h6 mb-0">{{ entry.title }}</h3>
+                    </div>
+                    <div class="entry-actions d-flex gap-2 align-items-center">
+                        <form method="post" action="{% url 'watchlist:move' entry.pk %}" class="d-flex gap-1">
+                            {% csrf_token %}
+                            <button type="submit" name="direction" value="up" class="btn btn-outline-secondary order-button" aria-label="Monter {{ entry.title }}" title="Monter" {% if forloop.first %}disabled{% endif %}>↑</button>
+                            <button type="submit" name="direction" value="down" class="btn btn-outline-secondary order-button" aria-label="Descendre {{ entry.title }}" title="Descendre" {% if forloop.last %}disabled{% endif %}>↓</button>
+                        </form>
+                        <form method="post" action="{% url 'watchlist:delete' entry.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger order-button" aria-label="Supprimer {{ entry.title }}">Supprimer</button>
+                        </form>
+                    </div>
+                </li>
+            {% endfor %}
+        </ol>
+    {% else %}
+        <div class="entry-card text-center p-5 mt-3">
+            <p class="h5">Votre prochaine découverte commence ici.</p>
+            <p class="text-muted mb-0">Ajoutez un premier film, une série ou un livre juste au-dessus.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

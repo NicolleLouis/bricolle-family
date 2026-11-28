@@ -4,6 +4,7 @@ class SummaryView:
     @staticmethod
     def home(request):
         modules = [
+            {"name": "À voir & à lire", "url": "/watchlist/", "color": "#7257c5"},
             {"name": "Agathe", "url": "/agathe/", "color": "#e09cff"},
             {"name": "Flash Cards", "url": "/flash_cards/", "color": "#16a085"},
             {"name": "Corwave", "url": "/corwave/", "color": "#0f766e"},

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+{% load bootstrap5 %}
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>À voir & à lire</title>
+    {% bootstrap_css %}
+    {% bootstrap_javascript %}
+    <style>
+        body { background: #f7f5fc; color: #29243c; }
+        .watchlist-container { max-width: 900px; }
+        .eyebrow { color: #7257c5; letter-spacing: .12em; font-size: .8rem; font-weight: 700; }
+        .entry-card { background: white; border: 1px solid #e6e0f2; border-radius: 16px; }
+        .entry-title { overflow-wrap: anywhere; min-width: 0; }
+        .entry-number { color: #7257c5; font-weight: 700; min-width: 2rem; }
+        .kind-badge { background: #efebf9; color: #584092; font-weight: 500; }
+        .btn-primary { background: #7257c5; border-color: #7257c5; }
+        .btn-primary:hover { background: #5a40a4; border-color: #5a40a4; }
+        .order-button { min-width: 44px; min-height: 44px; }
+        .add-card { background: white; border-radius: 20px; border: 1px solid #e6e0f2; }
+        @media (max-width: 575px) { .entry-actions { width: 100%; justify-content: flex-end; } }
+    </style>
+</head>
+<body>
+{% include 'watchlist/header.html' %}
+<main class="container watchlist-container py-4 py-md-5">
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}" role="status">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+</main>
+</body>
+</html>

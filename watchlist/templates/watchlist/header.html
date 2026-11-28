@@ -1,0 +1,19 @@
+<nav class="navbar navbar-expand-lg navbar-light bg-white px-3 border-bottom">
+    <div class="container-fluid watchlist-container">
+        <a class="navbar-brand fw-bold" href="{% url 'watchlist:home' %}">À voir & à lire</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#watchlistNavbar" aria-controls="watchlistNavbar" aria-expanded="false" aria-label="Ouvrir le menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="watchlistNavbar">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="{% url 'watchlist:home' %}">Ma liste</a></li>
+            </ul>
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Accueil global</a></li>
+                {% if request.user.is_staff %}
+                    <li class="nav-item"><a class="nav-link" href="/admin/watchlist/">Admin</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
