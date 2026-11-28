@@ -15,6 +15,7 @@ class Participant:
 class ResultBoard:
     participants: list[Participant]
     refusals: list[Participant]
+    minimum: Decimal
     maximum: Decimal
 
     @classmethod
@@ -23,22 +24,28 @@ class ResultBoard:
             question.answers.select_related("participant").order_by("amount", "participant_id")
         )
         amounts = [answer.amount for answer in answers if answer.amount is not None]
-        maximum = max(amounts, default=Decimal("0")) or Decimal("1")
-        axis_length = log1p(maximum)
+        minimum = min(amounts, default=Decimal("0"))
+        maximum = max(amounts, default=minimum)
+        scale_origin = 1 + minimum
+        axis_length = log1p((maximum - minimum) / scale_origin)
 
         participants, refusals = [], []
         for answer in answers:
             user = answer.participant
             amount = answer.amount
+            position = None
+            if amount is not None:
+                distance = log1p((amount - minimum) / scale_origin)
+                position = 100 * (distance / axis_length) if axis_length else 0.0
             participant = Participant(
                 name=user.get_full_name() or user.get_username(),
                 amount=amount,
                 is_current_user=user.pk == viewer.pk,
-                position=None if amount is None else 100 * log1p(amount) / axis_length,
+                position=position,
             )
             if amount is None:
                 refusals.append(participant)
             else:
                 participants.append(participant)
 
-        return cls(participants, refusals, maximum)
+        return cls(participants, refusals, minimum, maximum)

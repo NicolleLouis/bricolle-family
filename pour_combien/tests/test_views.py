@@ -74,6 +74,8 @@ def test_family_member_can_create_answer_and_open_results(client, participant, q
     history = client.get(history_page).content.decode()
     assert results_page in history
     assert display_text in history
+    assert 'style="--score-hue: 215;"' in history
+    assert "Clivage 1,95" in history
     results = client.get(results_page).content.decode()
     assert "Échelle logarithmique" not in results
     assert "Réponses des participants" not in results

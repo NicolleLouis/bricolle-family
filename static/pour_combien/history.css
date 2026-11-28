@@ -1,0 +1,4 @@
+.divisiveness-score {
+    color: hsl(var(--score-hue) 75% 26%);
+    background-color: hsl(var(--score-hue) 75% 94%);
+}
