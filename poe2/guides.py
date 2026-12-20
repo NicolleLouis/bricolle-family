@@ -17,4 +17,9 @@ FARMING = {
         "summary": "Une map T15, une Orb of Alchemy et un seul objectif : ouvrir tous les coffres de currency.",
     },
 }
-CRAFT = {}
+CRAFT = {
+    "hysteria-boots": {
+        "title": "Drakeskin Boots · Essence of Hysteria",
+        "summary": "Ajoute 30 % de vitesse de déplacement en visant le remplacement du préfixe le moins utile.",
+    },
+}
