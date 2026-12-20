@@ -83,10 +83,11 @@ def test_grand_expedition(admin_client, market):
     assert "Bénéfice net" not in page and "Résultat" not in page
     assert "table-info" in page and "table-danger" not in page
     assert "Perfect Flux" in page and "The Runefather&#x27;s Alloy" in page
-    assert len(rows) == 23
+    assert len(rows) == 27
+    assert page.count(" Saga<") == 4
     assert "Divine Orb (raw drop)" in page and "Rune of Foundations" in page
     assert [call.kwargs["params"]["type"] for call in market.call_args_list] == [
-        "Currency", "Expedition", "Verisium", "Runes"
+        "Currency", "Expedition", "Verisium", "Ritual", "Runes"
     ]
 
 

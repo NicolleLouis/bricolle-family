@@ -10,6 +10,7 @@ class ExpeditionBudget:
         "Verisium": (
             "Celestial Alloy", "Transcendent Alloy", "Sovereign Alloy", "The Runefather's Alloy",
         ),
+        "Ritual": ("Uhtred's Saga", "Olroth's Saga", "Medved's Saga", "Vorana's Saga"),
         "Runes": (
             "Aldur's Legacy", "Astrid's Creativity", "Serle's Triumph", "Katla's Gloom",
             "Masterwork Rune", "Kolr's Hunt", "Cadigan's Epiphany", "Thrud's Might",

@@ -1,5 +1,6 @@
 from django import template
 from poe2.services.expedition import ExpeditionBudget
+from poe2.services.logbook import LogbookBudget
 
 register = template.Library()
 
@@ -13,3 +14,8 @@ def price(context, resource, quantity=1, unit=None):
 @register.simple_tag(takes_context=True)
 def expedition_budget(context):
     return ExpeditionBudget(context["prices"]).calculate()
+
+
+@register.simple_tag(takes_context=True)
+def logbook_budget(context):
+    return LogbookBudget(context["prices"]).calculate()

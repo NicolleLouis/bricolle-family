@@ -14,6 +14,7 @@ logger = logging.getLogger(__name__)
 class GuidePrices:
     league = "Conquerors of Wraeclast"
     endpoint = "https://poe.ninja/poe2/api/economy/exchange/current/overview"
+    stash_endpoint = "https://poe.ninja/poe2/api/economy/stash/current/item/overview"
     units = ("chaos", "exalted", "divine")
     marker = re.compile(
         r"\[\[(?:(Currency|Essences|Fragments|Expedition):)?([^|:\[\]\n]+)"
@@ -54,21 +55,28 @@ class GuidePrices:
             return snapshot.prices, False
         try:
             response = requests.get(
-                self.endpoint, params={"league": self.league, "type": category}, timeout=4
+                self.stash_endpoint if category == "PrecursorTablets" else self.endpoint,
+                params={"league": self.league, "type": category}, timeout=4
             )
             response.raise_for_status()
-            prices = self._convert(response.json())
+            prices = self._convert(response.json(), category)
         except (requests.RequestException, ValueError, KeyError, TypeError, InvalidOperation):
             logger.warning("Prix poe.ninja indisponibles pour %s", market, exc_info=True)
             return (snapshot.prices if snapshot else {}), True
         MarketSnapshot.objects.update_or_create(pk=market, defaults={"prices": prices})
         return prices, False
 
-    def _convert(self, data):
+    def _convert(self, data, category):
         core = data["core"]
         rates = {**core["rates"], core["primary"]: 1}
         rates = {unit: self._positive(rates[unit]) for unit in self.units}
-        names = {item["id"]: item["name"].casefold() for item in data["items"]}
+        if category == "PrecursorTablets":
+            names = {
+                line["id"]: f'{line["name"]}, {line["variant"]}'.casefold()
+                for line in data["lines"] if line.get("variant")
+            }
+        else:
+            names = {item["id"]: item["name"].casefold() for item in data["items"]}
         values = {
             names[line["id"]]: self._positive(line["primaryValue"])
             for line in data["lines"]

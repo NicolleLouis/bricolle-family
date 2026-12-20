@@ -6,6 +6,7 @@ from django.http import Http404
 
 from poe2 import guides
 from poe2.models import Plan, Reference
+from poe2.services.plans import PersonalPlans
 from poe2.services.prices import GuidePrices
 
 
@@ -46,14 +47,31 @@ class HomeController:
         return render(request, f"poe2/{section}/{slug}.html", context)
 
     @staticmethod
-    def todo(request):
-        form = PlanForm(request.POST if request.method == "POST" else None)
-        if form.is_valid():
-            form.instance.owner = request.user
-            form.save()
-            return redirect("poe2:todo")
+    def todo(request, plan_id=None):
         plans = Plan.objects.filter(owner=request.user).order_by("completed", "-id")
-        return render(request, "poe2/todo.html", {"plans": plans, "form": form})
+        plan = get_object_or_404(plans, pk=plan_id) if plan_id is not None else None
+        form = PlanForm(request.POST if request.method == "POST" else None, instance=plan)
+        if form.is_valid():
+            if plan is None:
+                form.instance.owner = request.user
+                form.save()
+            else:
+                plan.save(update_fields=["title"])
+            return redirect("poe2:todo")
+        return render(request, "poe2/todo.html", {
+            "plans": plans,
+            "form": form,
+            "editing": plan is not None,
+            "completed": plans.filter(completed=True),
+        })
+
+    @staticmethod
+    @require_POST
+    def delete_completed(request):
+        selected_ids = [int(value) for value in request.POST.getlist("plans")
+                        if value.isascii() and value.isdigit() and len(value) <= 18]
+        PersonalPlans.delete_completed(request.user, selected_ids)
+        return redirect("poe2:todo")
 
     @staticmethod
     @require_POST

@@ -1,0 +1,59 @@
+{% extends "poe2/guide.html" %}
+{% load poe2_prices %}
+{% block guide_content %}
+{% logbook_budget as budget %}
+<div class="row g-4">
+    <section class="col-lg-7">
+        <h2 class="h4">Sur chaque map</h2>
+        <p>Prépare chaque map avec une Orb of Alchemy. Pour la variante à 6 mods, prévois aussi
+            deux Exalted Orbs par map. Lance l’expédition et place les explosifs pour couvrir
+            un maximum de <strong>doubles drapeaux</strong> (Runic Monster Markers).</p>
+        <div class="bg-dark text-light rounded p-3">
+            <h2 class="h6">Prix d’un Expedition Logbook</h2>
+            <strong class="h4 text-warning">{% if budget.logbook != None %}≈ {{ budget.logbook|floatformat:1 }} Chaos{% else %}Cours indisponible{% endif %}</strong>
+        </div>
+    </section>
+    <section class="col-lg-5">
+        <div class="card shadow-sm border-0 p-4">
+            <h2 class="h5">Expedition Tablet · 10 utilisations</h2>
+            <ul class="ps-3">
+                <li>Expeditions have <strong>+(30–40)%</strong> Surpassing chance to Duplicate Runic Monsters in Map</li>
+                <li><strong>+15–25 %</strong> de Runic Monster Markers</li>
+                <li><strong>+15–25 %</strong> de quantité de logbooks lâchés par les Runic Monsters</li>
+            </ul>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-outline-primary" target="_blank" rel="noopener" href="https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAAAA6WQzarCMBCFX0XOOpRq_2z2voE7kRDbUQbaJDTJpZfSd7_kim50IbiagfPNcM5Z4IMO0UMusC6wNZDw1MVJXwbCKhB-HUHiMDvqOQGbY5ICxP-phzwtD0ibHgJXHgJNd4F7SDhPsbfZfSgTxwtNyl5V9OTVRKNmw-YGgR89REpWRjaQ21xg1HNa1vW8iuX1M81u4I5DlqyopmnbuqzKGgl-A2zzfVHsm2LXfEHUZd7WVVGVnxDnZ4GdjSa8ZkzJ_gAllFqbhQEAAA">Trade · Cheap ↗</a>
+                <a class="btn btn-outline-primary" target="_blank" rel="noopener" href="https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAAAA72RvWrEMBCEXyVMLQ5f5J-z-nuDdOEQOmsdBLIkLCk4GL17UI6kcYpUqXZhZj-G2R0xqZQjxA4fkvEOApGmvKq7JRSG9BEIAtctkDbV8PRSpQT2dRohXvdvk3IaDLOxidaHYDQEQqSs_ekxpMvLnVbpZ5kjRbnSoowz7g0M78pmqlEW4yDODcOitrqUcitsP5JpC9ZMJp1qFDkM49i3XdsfULwpDNrEmlxDzMpGqsBfIOfmwvll4M_DMVD335S-bca-4137N8rt512Tzy4da6g9fgJhNH318wEAAA">Trade · Plus cher ↗</a>
+            </div>
+        </div>
+    </section>
+</div>
+<section class="mt-4">
+    <h2 class="h4">Coût pour 10 maps</h2>
+    <p><a href="https://poe.ninja/poe2/economy/conquerorsofwraeclast/precursor-tablets">Cours poe.ninja</a>
+        par tablette (Chaos) · {% for rarity, quote in budget.quotes.items %}
+            {{ rarity|title }} <strong>{{ quote|floatformat:1|default:"—" }}</strong>{% if not forloop.last %} · {% endif %}
+        {% endfor %}
+    </p>
+    <p>Les deux budgets supposent que tu as déjà les 10 maps en stock et utilisent la tablette
+        la moins chère sur poe.ninja, sans filtre sur les rolls.</p>
+    {% if budget.rarity %}<p>Tablette retenue · <strong>{{ budget.rarity }} à {{ budget.tablet|floatformat:1 }} Chaos</strong></p>{% endif %}
+    <div class="table-responsive">
+        <table class="table table-light align-middle text-end">
+            <thead class="table-dark"><tr><th class="text-start">Ressource</th><th>Cheap</th><th>6 mods</th></tr></thead>
+            <tbody>
+                <tr><th class="text-start">Maps</th><td>10</td><td>10</td></tr>
+                <tr><th class="text-start">Orb of Alchemy</th><td>10</td><td>10</td></tr>
+                <tr><th class="text-start">Exalted Orb</th><td>0</td><td>20</td></tr>
+                <tr><th class="text-start">Expedition Tablet</th><td>2</td><td>3</td></tr>
+            </tbody>
+            <tfoot class="table-dark"><tr>
+                <th class="text-start">Total estimé (Chaos)</th>
+                <th>{{ budget.cheap|floatformat:1|default:"—" }}</th>
+                <th>{{ budget.six_mods|floatformat:1|default:"—" }}</th>
+            </tr></tfoot>
+        </table>
+    </div>
+    {% if budget.stale %}<p class="alert alert-warning">Certains cours poe.ninja sont anciens ou indisponibles.</p>{% endif %}
+</section>
+{% endblock %}
