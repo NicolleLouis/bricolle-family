@@ -1,4 +1,6 @@
 from django import template
+
+from poe2.services.aberration import AberrationBudget
 from poe2.services.expedition import ExpeditionBudget
 from poe2.services.logbook import LogbookBudget
 
@@ -19,3 +21,8 @@ def expedition_budget(context):
 @register.simple_tag(takes_context=True)
 def logbook_budget(context):
     return LogbookBudget(context["prices"]).calculate()
+
+
+@register.simple_tag(takes_context=True)
+def aberration_budget(context):
+    return AberrationBudget(context["prices"]).calculate()

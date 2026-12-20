@@ -50,12 +50,15 @@ class GuidePrices:
 
     def _load(self, category):
         market = f"{self.league}:{category}"
+        if category.startswith("Unique"):
+            market += ":variants"
         snapshot = MarketSnapshot.objects.filter(pk=market).first()
         if snapshot and snapshot.fetched_at > timezone.now() - timedelta(hours=1):
             return snapshot.prices, False
         try:
+            use_stash = category == "PrecursorTablets" or category.startswith("Unique")
             response = requests.get(
-                self.stash_endpoint if category == "PrecursorTablets" else self.endpoint,
+                self.stash_endpoint if use_stash else self.endpoint,
                 params={"league": self.league, "type": category}, timeout=4
             )
             response.raise_for_status()
@@ -70,7 +73,16 @@ class GuidePrices:
         core = data["core"]
         rates = {**core["rates"], core["primary"]: 1}
         rates = {unit: self._positive(rates[unit]) for unit in self.units}
-        if category == "PrecursorTablets":
+        if category.startswith("Unique"):
+            names = {}
+            for line in data["lines"]:
+                if line.get("corrupted"):
+                    continue
+                name = line["name"].casefold()
+                if (line.get("baseType") or "").startswith("Runemastered "):
+                    name = f"runemastered {name}"
+                names[line["id"]] = name
+        elif category == "PrecursorTablets":
             names = {
                 line["id"]: f'{line["name"]}, {line["variant"]}'.casefold()
                 for line in data["lines"] if line.get("variant")

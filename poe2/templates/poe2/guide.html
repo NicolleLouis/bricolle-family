@@ -1,6 +1,6 @@
 {% extends "poe2/base.html" %}
 {% block content %}
-<a href="{% url index_route %}">← {{ heading }}</a>
+<a href="{% url index_route %}">← {% if guide.language == 'en' %}Farming guides{% else %}{{ heading }}{% endif %}</a>
 <article class="my-4">
     <header class="bg-dark text-light rounded p-4 mb-4">
         <h1 class="h2">{{ guide.title }}</h1>
