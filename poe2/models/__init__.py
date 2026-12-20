@@ -3,6 +3,13 @@ from django.contrib import admin
 from django.db import models
 
 
+PRICE_HELP = (
+    "Prix poe.ninja : [[Orb of Alchemy]] ou [[Orb of Alchemy|10|chaos]] "
+    "(quantité, puis chaos, exalted ou divine). Par défaut, les trois équivalents. "
+    "Hors Currency : [[Essences:Essence of Battle]] ou [[Fragments:An Audience with the King]]."
+)
+
+
 class TitledEntry(models.Model):
     title = models.CharField("Titre", max_length=200)
 
@@ -20,6 +27,7 @@ class Reference(TitledEntry):
         BUILD = "build", "Build guides"
         TRADE = "trade", "Trade links"
 
+    description = models.TextField("Description", blank=True)
     category = models.CharField("Catégorie", max_length=10, choices=Category.choices)
     url = models.URLField(max_length=2000)
 
@@ -31,7 +39,7 @@ class ReferenceAdmin(admin.ModelAdmin):
 
 
 class FarmingGuide(TitledEntry):
-    description = models.TextField("Idée de farm")
+    description = models.TextField("Idée de farm", help_text=PRICE_HELP)
 
 
 @admin.register(FarmingGuide)
@@ -40,17 +48,17 @@ class FarmingGuideAdmin(admin.ModelAdmin):
 
 
 class CraftGuide(TitledEntry):
-    base = models.TextField("Base")
+    base = models.TextField("Base", help_text=PRICE_HELP)
     base_url = models.URLField("Trade de la base", max_length=2000, blank=True)
-    target = models.TextField("Objet cible")
+    target = models.TextField("Objet cible", help_text=PRICE_HELP)
     target_url = models.URLField("Trade de la cible", max_length=2000, blank=True)
 
 
 class CraftStep(models.Model):
     guide = models.ForeignKey(CraftGuide, related_name="steps", on_delete=models.CASCADE)
     position = models.PositiveIntegerField("Ordre")
-    instruction = models.TextField("Étape")
-    cost = models.CharField("Coût en ressources", max_length=250)
+    instruction = models.TextField("Étape", help_text=PRICE_HELP)
+    cost = models.CharField("Coût en ressources", max_length=250, help_text=PRICE_HELP)
 
     class Meta:
         ordering = ["position"]
@@ -83,3 +91,18 @@ class Plan(TitledEntry):
 @admin.register(Plan)
 class PlanAdmin(admin.ModelAdmin):
     list_display = ("title", "owner", "completed")
+
+
+class MarketSnapshot(models.Model):
+    market = models.CharField(max_length=150, primary_key=True)
+    prices = models.JSONField()
+    fetched_at = models.DateTimeField(auto_now=True)
+
+
+@admin.register(MarketSnapshot)
+class MarketSnapshotAdmin(admin.ModelAdmin):
+    list_display = ("market", "fetched_at")
+    readonly_fields = ("market", "prices", "fetched_at")
+
+    def has_add_permission(self, request):
+        return False

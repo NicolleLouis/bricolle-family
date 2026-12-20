@@ -3,6 +3,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from poe2.models import CraftGuide, FarmingGuide, Plan, Reference
+from poe2.services.prices import GuidePrices
 
 
 PlanForm = modelform_factory(Plan, fields=["title"])
@@ -25,11 +26,19 @@ class HomeController:
     @staticmethod
     def farm(request, guide_id):
         guide = get_object_or_404(FarmingGuide, pk=guide_id)
+        guide.description = GuidePrices().render(guide.description)
         return render(request, "poe2/farm.html", {"guide": guide})
 
     @staticmethod
     def craft(request):
         guides = CraftGuide.objects.prefetch_related("steps")
+        prices = GuidePrices()
+        for guide in guides:
+            guide.base = prices.render(guide.base)
+            guide.target = prices.render(guide.target)
+            for step in guide.steps.all():
+                step.instruction = prices.render(step.instruction)
+                step.cost = prices.render(step.cost)
         return render(request, "poe2/craft.html", {"guides": guides})
 
     @staticmethod

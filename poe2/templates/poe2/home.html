@@ -8,6 +8,7 @@
             <h2 class="h5">{{ category.label }}</h2>
             {% for link in links %}
                 <a href="{{ link.url }}" target="_blank" rel="noopener">{{ link.title }} ↗</a>
+                {% if link.description %}<p class="small text-muted">{{ link.description }}</p>{% endif %}
             {% empty %}
                 <p class="text-muted">Aucun lien pour le moment.</p>
             {% endfor %}
