@@ -2,7 +2,10 @@ from django.forms import modelform_factory
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from poe2.models import CraftGuide, FarmingGuide, Plan, Reference
+from django.http import Http404
+
+from poe2 import guides
+from poe2.models import Plan, Reference
 from poe2.services.prices import GuidePrices
 
 
@@ -20,26 +23,27 @@ class HomeController:
         return render(request, "poe2/home.html", {"groups": groups})
 
     @staticmethod
-    def farming(request):
-        return render(request, "poe2/farming.html", {"guides": FarmingGuide.objects.all()})
+    def farming(request, slug=None):
+        return HomeController._guide(request, "farming", guides.FARMING, slug)
 
     @staticmethod
-    def farm(request, guide_id):
-        guide = get_object_or_404(FarmingGuide, pk=guide_id)
-        guide.description = GuidePrices().render(guide.description)
-        return render(request, "poe2/farm.html", {"guide": guide})
+    def craft(request, slug=None):
+        return HomeController._guide(request, "craft", guides.CRAFT, slug)
 
     @staticmethod
-    def craft(request):
-        guides = CraftGuide.objects.prefetch_related("steps")
-        prices = GuidePrices()
-        for guide in guides:
-            guide.base = prices.render(guide.base)
-            guide.target = prices.render(guide.target)
-            for step in guide.steps.all():
-                step.instruction = prices.render(step.instruction)
-                step.cost = prices.render(step.cost)
-        return render(request, "poe2/craft.html", {"guides": guides})
+    def _guide(request, section, catalog, slug):
+        context = {
+            "section": section,
+            "index_route": f"poe2:{section}",
+            "detail_route": f"poe2:{section}_detail",
+            "heading": "Idées de farm" if section == "farming" else "Guides de craft",
+        }
+        if slug is None:
+            return render(request, "poe2/guides.html", {**context, "catalog": catalog})
+        if slug not in catalog:
+            raise Http404
+        context.update(guide=catalog[slug], prices=GuidePrices())
+        return render(request, f"poe2/{section}/{slug}.html", context)
 
     @staticmethod
     def todo(request):

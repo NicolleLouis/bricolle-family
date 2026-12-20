@@ -1,0 +1,65 @@
+{% extends "poe2/guide.html" %}
+{% load poe2_prices %}
+{% block guide_content %}
+{% expedition_budget as budget %}
+{% if budget.stale %}
+    <p class="alert alert-warning">Certains cours sont anciens. Les estimations peuvent avoir changé.</p>
+{% endif %}
+<div class="row g-4">
+    <aside class="col-lg-5">
+        <section class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h5">Budget par expédition</h2>
+                {% for name, cost in budget.costs.items %}
+                    <div class="d-flex justify-content-between gap-2 border-bottom py-2">
+                        <span>{{ name }}</span>
+                        <strong class="text-nowrap">{{ cost|floatformat:1|default:"—" }} Chaos</strong>
+                    </div>
+                {% endfor %}
+                <section class="bg-dark text-white rounded p-3 mt-3">
+                    <h3 class="h6">Coût global</h3>
+                    <strong class="h4 text-warning">
+                        {% if budget.total != None %}{{ budget.total|floatformat:1 }} Chaos{% else %}Indisponible{% endif %}
+                    </strong>
+                </section>
+                <a class="small d-inline-block mt-2" href="https://poe.ninja/poe2/economy/conquerorsofwraeclast/expedition">
+                    Cours poe.ninja · Conquerors of Wraeclast ↗
+                </a>
+            </div>
+        </section>
+    </aside>
+    <section class="col-lg-7">
+        <h2 class="h4">Le parcours</h2>
+        <ol class="ps-4">
+            <li class="mb-3"><strong>Prépare la T15.</strong> Applique une seule Orb of Alchemy
+                sur une map normale, puis lance la grande expédition avec ton Expedition Logbook.</li>
+            <li class="mb-3"><strong>Repère tous les coffres de currency.</strong>
+                Trace le parcours de tes explosifs pour en couvrir le maximum.</li>
+            <li><strong>Vérifie les remnants avant de déclencher.</strong>
+                Lis rapidement leurs bonus. Si tu repères un gros jackpot, ajuste ton trajet
+                pour le prendre tout en gardant les coffres de currency en priorité.</li>
+        </ol>
+    </section>
+</div>
+<section class="mt-5">
+    <h2 class="h4 mb-3">Butin à surveiller</h2>
+    <div class="table-responsive rounded shadow-sm">
+        <table class="table align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Butin</th>
+                    <th class="text-end">Revente (Chaos)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in budget.rows %}
+                    <tr class="table-{{ row.color }}">
+                        <th scope="row">{{ row.name }}{% if row.name == 'Divine Orb' %} (raw drop){% endif %}</th>
+                        <td class="text-end">{{ row.value|floatformat:1|default:"—" }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

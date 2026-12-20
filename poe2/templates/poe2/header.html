@@ -8,8 +8,8 @@
             {% with page=request.resolver_match.url_name %}
             <div class="navbar-nav me-auto">
                 <a class="nav-link {% if page == 'home' %}active{% endif %}" href="{% url 'poe2:home' %}">Références</a>
-                <a class="nav-link {% if page == 'farming' or page == 'farm' %}active{% endif %}" href="{% url 'poe2:farming' %}">Farming guide</a>
-                <a class="nav-link {% if page == 'craft' %}active{% endif %}" href="{% url 'poe2:craft' %}">Craft guide</a>
+                <a class="nav-link {% if page == 'farming' or page == 'farming_detail' %}active{% endif %}" href="{% url 'poe2:farming' %}">Farming guide</a>
+                <a class="nav-link {% if page == 'craft' or page == 'craft_detail' %}active{% endif %}" href="{% url 'poe2:craft' %}">Craft guide</a>
                 <a class="nav-link {% if page == 'todo' %}active{% endif %}" href="{% url 'poe2:todo' %}">Todo list</a>
             </div>
             {% endwith %}

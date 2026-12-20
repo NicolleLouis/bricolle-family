@@ -16,7 +16,7 @@ class GuidePrices:
     endpoint = "https://poe.ninja/poe2/api/economy/exchange/current/overview"
     units = ("chaos", "exalted", "divine")
     marker = re.compile(
-        r"\[\[(?:(Currency|Essences|Fragments):)?([^|:\[\]\n]+)"
+        r"\[\[(?:(Currency|Essences|Fragments|Expedition):)?([^|:\[\]\n]+)"
         r"(?:\|([1-9][0-9]{0,8}))?(?:\|(chaos|exalted|divine))?\]\]"
     )
 
@@ -26,12 +26,14 @@ class GuidePrices:
     def render(self, text):
         return self.marker.sub(self._quote, text)
 
-    def _quote(self, match):
-        category, name, quantity, unit = match.groups()
-        category = category or "Currency"
+    def market(self, category):
         if category not in self.markets:
             self.markets[category] = self._load(category)
-        prices, stale = self.markets[category]
+        return self.markets[category]
+
+    def _quote(self, match):
+        category, name, quantity, unit = match.groups()
+        prices, stale = self.market(category or "Currency")
         name = name.strip()
         label = f"{quantity} × {name}" if quantity else name
         values = prices.get(name.casefold())

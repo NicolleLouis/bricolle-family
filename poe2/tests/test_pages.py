@@ -1,6 +1,6 @@
 import pytest
 
-from poe2.models import CraftGuide, CraftStep, FarmingGuide, Plan, Reference
+from poe2.models import Plan, Reference
 
 
 pytestmark = pytest.mark.django_db
@@ -12,16 +12,14 @@ def test_empty_pages(admin_client):
         assert admin_client.get(f"/poe2/{path}").status_code == 200
 
 
-def test_guides_and_links(admin_client):
+def test_links(admin_client):
     Reference.objects.create(title="Market", category="trade", url="https://example.org")
     assert "https://example.org" in admin_client.get("/poe2/").content.decode()
-    farm = FarmingGuide.objects.create(title="Maps", description="Farm strategy")
-    assert b"Farm strategy" in admin_client.get(f"/poe2/farming/{farm.pk}/").content
-    guide = CraftGuide.objects.create(title="Bow", base="Wood", target="Rare")
-    for position in [2, 1]:
-        CraftStep.objects.create(guide=guide, position=position, instruction="Roll", cost=f"Cost {position}")
-    page = admin_client.get("/poe2/craft/").content
-    assert page.index(b"Cost 1") < page.index(b"Cost 2")
+
+
+@pytest.mark.parametrize("section", ["craft", "farming"])
+def test_unlisted_templates_are_private(admin_client, section):
+    assert admin_client.get(f"/poe2/{section}/example/").status_code == 404
 
 
 def test_personal_plans(admin_client, django_user_model):

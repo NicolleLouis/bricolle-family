@@ -1,0 +1,15 @@
+from django import template
+from poe2.services.expedition import ExpeditionBudget
+
+register = template.Library()
+
+
+@register.simple_tag(takes_context=True)
+def price(context, resource, quantity=1, unit=None):
+    suffix = f"|{unit}" if unit else ""
+    return context["prices"].render(f"[[{resource}|{quantity}{suffix}]]")
+
+
+@register.simple_tag(takes_context=True)
+def expedition_budget(context):
+    return ExpeditionBudget(context["prices"]).calculate()

@@ -5,7 +5,9 @@ import pytest
 import requests
 from django.utils import timezone
 
-from poe2.models import CraftGuide, CraftStep, FarmingGuide, MarketSnapshot
+from poe2 import guides
+from poe2.models import MarketSnapshot
+from poe2.services.expedition import ExpeditionBudget
 from poe2.services.prices import GuidePrices
 
 
@@ -23,15 +25,14 @@ def market():
         yield fetch
 
 
-def test_guides_share_prices(admin_client, market):
-    farm = FarmingGuide.objects.create(title="Maps", description="[[Orb of Alchemy|2]]")
-    page = admin_client.get(f"/poe2/farming/{farm.pk}/").content.decode()
+def test_guides_share_prices(admin_client, market, monkeypatch):
+    for section, catalog in (("farming", guides.FARMING), ("craft", guides.CRAFT)):
+        monkeypatch.setitem(catalog, "example", {"title": "Maps", "summary": "Example"})
+        index = admin_client.get(f"/poe2/{section}/").content.decode()
+        assert f"/poe2/{section}/example/" in index
+    page = admin_client.get("/poe2/farming/example/").content.decode()
     assert "5 Chaos Orb / 50 Exalted Orb / 0.25 Divine Orb" in page
-    guide = CraftGuide.objects.create(title="Bow", base="Wood", target="Rare")
-    CraftStep.objects.create(
-        guide=guide, position=1, instruction="Roll", cost="[[Orb of Alchemy|4|chaos]]"
-    )
-    assert b"10 Chaos Orb" in admin_client.get("/poe2/craft/").content
+    assert b"10 Chaos Orb" in admin_client.get("/poe2/craft/example/").content
     assert market.call_count == 1
 
 
@@ -56,3 +57,40 @@ def test_only_fetch_requested_markets(market):
     assert market.call_args.kwargs["params"]["type"] == "Essences"
     market.side_effect = requests.Timeout
     assert "indisponible" in prices.render("[[Fragments:Unknown]]")
+
+
+def test_grand_expedition(admin_client, market):
+    data = market.return_value.json.return_value
+    for name, value in (
+        ("Expedition Logbook", 0.125),
+        ("Perfect Flux", 10.01),
+        ("Celestial Alloy", 10),
+        ("Void Flux", 0.25),
+        ("Chilling Flux", 0.249),
+    ):
+        data["items"].append({"id": name, "name": name})
+        data["lines"].append({"id": name, "primaryValue": value})
+    budget = ExpeditionBudget(GuidePrices()).calculate()
+    assert budget["total"] == 5
+    rows = budget["rows"]
+    assert [row["color"] for row in rows[:6]] == [
+        "warning", "success", "success", "success", "info", "light"
+    ]
+    path = "/poe2/farming/grand-expedition/"
+    assert path in admin_client.get("/poe2/farming/").content.decode()
+    page = admin_client.get(path).content.decode().replace(",", ".")
+    assert "5.0 Chaos" in page and "200.0" in page
+    assert "Bénéfice net" not in page and "Résultat" not in page
+    assert "table-info" in page and "table-danger" not in page
+    assert "Perfect Flux" in page and "The Runefather&#x27;s Alloy" in page
+    assert len(rows) == 23
+    assert "Divine Orb (raw drop)" in page and "Rune of Foundations" in page
+    assert [call.kwargs["params"]["type"] for call in market.call_args_list] == [
+        "Currency", "Expedition", "Verisium", "Runes"
+    ]
+
+
+def test_missing_logbook_does_not_underestimate_cost(market):
+    budget = ExpeditionBudget(GuidePrices()).calculate()
+    assert budget["total"] is None
+    assert all(row["color"] == "light" for row in budget["rows"])

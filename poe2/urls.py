@@ -6,8 +6,9 @@ app_name = "poe2"
 urlpatterns = [
     path("", HomeController.home, name="home"),
     path("farming/", HomeController.farming, name="farming"),
-    path("farming/<int:guide_id>/", HomeController.farm, name="farm"),
+    path("farming/<slug:slug>/", HomeController.farming, name="farming_detail"),
     path("craft/", HomeController.craft, name="craft"),
+    path("craft/<slug:slug>/", HomeController.craft, name="craft_detail"),
     path("todo/", HomeController.todo, name="todo"),
     path("todo/<int:plan_id>/toggle/", HomeController.toggle, name="toggle"),
 ]

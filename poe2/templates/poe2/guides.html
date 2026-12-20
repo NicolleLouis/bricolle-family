@@ -1,0 +1,20 @@
+{% extends "poe2/base.html" %}
+{% block content %}
+<h1 class="h3 mb-4">{{ heading }}</h1>
+<div class="row g-3">
+    {% for slug, guide in catalog.items %}
+        <div class="col-md-6 col-lg-4">
+            <article class="card h-100 shadow-sm border-0">
+                <div class="card-body">
+                    <h2 class="h5">
+                        <a class="stretched-link text-dark" href="{% url detail_route slug %}">{{ guide.title }}</a>
+                    </h2>
+                    <p class="text-muted mb-0">{{ guide.summary }}</p>
+                </div>
+            </article>
+        </div>
+    {% empty %}
+        <p class="text-muted">Aucun guide pour le moment.</p>
+    {% endfor %}
+</div>
+{% endblock %}
