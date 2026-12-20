@@ -6,7 +6,6 @@ class SummaryView:
         modules = [
             {"name": "À voir & à lire", "url": "/watchlist/", "color": "#7257c5"},
             {"name": "Pour combien ?", "url": "/pour_combien/", "color": "#674573"},
-            {"name": "Agathe", "url": "/agathe/", "color": "#e09cff"},
             {"name": "Flash Cards", "url": "/flash_cards/", "color": "#16a085"},
             {"name": "Corwave", "url": "/corwave/", "color": "#0f766e"},
             {"name": "Games", "url": "/games", "color": "#ffbe5c"},
@@ -33,7 +32,6 @@ class SummaryView:
             {"name": "Baby Name", "url": "/baby_name/", "color": "#ff6b6b"},
             {"name": "Finance Simulator", "url": "/finance_simulator/", "color": "#1abc9c"},
             {"name": "Documents", "url": "/documents/", "color": "#4A7F4C"},
-            {"name": "Capitalism", "url": "/capitalism/", "color": "#2ecc71"},
             {"name": "The Righteous Mind", "url": "/righteous_mind/", "color": "#674573"},
         ]
         return render(request, "bricolle_family/summary.html", {"modules": modules})
