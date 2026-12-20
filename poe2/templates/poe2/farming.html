@@ -1,0 +1,12 @@
+{% extends "poe2/base.html" %}
+{% block content %}
+<h1 class="h3">Idées de farm</h1>
+<div class="list-group my-3">
+    {% for guide in guides %}
+        <a class="list-group-item list-group-item-action" href="{% url 'poe2:farm' guide.pk %}">{{ guide.title }}</a>
+    {% empty %}
+        <p class="text-muted">Aucun guide de farming pour le moment.</p>
+    {% endfor %}
+</div>
+<a href="{% url 'admin:poe2_farmingguide_add' %}">Ajouter un guide</a>
+{% endblock %}

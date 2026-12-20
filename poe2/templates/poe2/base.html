@@ -1,0 +1,17 @@
+{% load bootstrap5 %}
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>POE2 · Path of Exile 2</title>
+    {% bootstrap_css %}
+    {% bootstrap_javascript %}
+</head>
+<body class="bg-light">
+{% include "poe2/header.html" %}
+<main class="container py-4">
+    {% block content %}{% endblock %}
+</main>
+</body>
+</html>

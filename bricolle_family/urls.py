@@ -17,6 +17,7 @@ urlpatterns = [
 
     path("admin/", admin.site.urls),
     path("altered/", include("altered.urls")),
+    path("poe2/", include("poe2.urls")),
     path("baby_name/", include("baby_name.urls")),
     path("finance_simulator/", include("finance_simulator.urls")),
     path("runeterra/", include("runeterra.urls")),

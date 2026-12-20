@@ -1,0 +1,19 @@
+{% extends "poe2/base.html" %}
+{% block content %}
+<h1 class="h3 mb-4">Path of Exile 2 · Références</h1>
+<div class="row g-3">
+    {% for category, links in groups %}
+    <section class="col-md-4">
+        <div class="card card-body h-100">
+            <h2 class="h5">{{ category.label }}</h2>
+            {% for link in links %}
+                <a href="{{ link.url }}" target="_blank" rel="noopener">{{ link.title }} ↗</a>
+            {% empty %}
+                <p class="text-muted">Aucun lien pour le moment.</p>
+            {% endfor %}
+            <a class="mt-auto" href="{% url 'admin:poe2_reference_add' %}?category={{ category.value }}">Ajouter un lien</a>
+        </div>
+    </section>
+    {% endfor %}
+</div>
+{% endblock %}

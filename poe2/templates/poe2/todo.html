@@ -1,0 +1,19 @@
+{% extends "poe2/base.html" %}
+{% load bootstrap5 %}
+{% block content %}
+<h1 class="h3">Mes plans</h1>
+<form method="post" class="d-flex gap-2 align-items-start my-3">
+    {% csrf_token %}
+    <div class="flex-grow-1">{% bootstrap_field form.title show_label=False placeholder="Nouveau plan" %}</div>
+    <button class="btn btn-primary">Ajouter</button>
+</form>
+{% for plan in plans %}
+<form method="post" action="{% url 'poe2:toggle' plan.pk %}" class="d-flex align-items-center gap-3 mb-2">
+    {% csrf_token %}
+    <button class="btn btn-outline-success btn-sm">{% if plan.completed %}Rouvrir{% else %}Terminer{% endif %}</button>
+    <span class="{% if plan.completed %}text-decoration-line-through text-muted{% endif %}">{{ plan.title }}</span>
+</form>
+{% empty %}
+<p class="text-muted">Aucun plan pour le moment.</p>
+{% endfor %}
+{% endblock %}

@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     "core.apps.CoreConfig",
     "baby_name",
     "altered",
+    "poe2",
     'runeterra',
     "finance_simulator",
     "games_collection",

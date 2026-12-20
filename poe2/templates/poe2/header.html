@@ -1,0 +1,22 @@
+<nav class="navbar navbar-dark bg-dark navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand text-warning" href="{% url 'poe2:home' %}">POE2</a>
+        <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navigation" aria-label="Menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navigation">
+            {% with page=request.resolver_match.url_name %}
+            <div class="navbar-nav me-auto">
+                <a class="nav-link {% if page == 'home' %}active{% endif %}" href="{% url 'poe2:home' %}">Références</a>
+                <a class="nav-link {% if page == 'farming' or page == 'farm' %}active{% endif %}" href="{% url 'poe2:farming' %}">Farming guide</a>
+                <a class="nav-link {% if page == 'craft' %}active{% endif %}" href="{% url 'poe2:craft' %}">Craft guide</a>
+                <a class="nav-link {% if page == 'todo' %}active{% endif %}" href="{% url 'poe2:todo' %}">Todo list</a>
+            </div>
+            {% endwith %}
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="{% url 'home' %}">Accueil global</a>
+                <a class="nav-link" href="/admin/poe2/">Admin</a>
+            </div>
+        </div>
+    </div>
+</nav>
