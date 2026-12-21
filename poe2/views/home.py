@@ -8,6 +8,7 @@ from poe2 import guides
 from poe2.models import Plan, Reference
 from poe2.services.essence_reroll import EssenceReroll
 from poe2.services.hysteria import HysteriaBoots
+from poe2.services.magic_rings import MagicRings
 from poe2.services.plans import PersonalPlans
 from poe2.services.prices import GuidePrices
 
@@ -46,6 +47,8 @@ class HomeController:
         if slug not in catalog:
             raise Http404
         context.update(guide=catalog[slug], prices=GuidePrices())
+        if section == "craft" and slug == "magic-rings":
+            context.update(MagicRings.calculate(context["prices"]))
         if section == "craft" and slug == "hysteria-boots":
             context.update(HysteriaBoots.calculate(context["prices"], request.GET))
         if section == "craft" and slug == "essence-reroll":

@@ -10,12 +10,13 @@ from poe2.services.essence_reroll import EssenceReroll
 from poe2.services.prices import GuidePrices
 
 
-def test_rank_profit_and_break_even():
+def test_rank_profit_and_break_even(monkeypatch):
+    monkeypatch.setattr(EssenceReroll, "outcome_weights", {"ice": 1, "flames": 1})
     prices = GuidePrices()
     prices.markets["Essences"] = ({
         "greater essence of ice": {"chaos": "1"},
         "greater essence of flames": {"chaos": "11"},
-        "perfect essence of the body": {"chaos": "2"},
+        "perfect essence of flames": {"chaos": "2"},
         "perfect essence of ice": {"chaos": "10"},
         "essence of hysteria": {"chaos": "500"},
     }, False)
@@ -26,7 +27,7 @@ def test_rank_profit_and_break_even():
     assert reroll[0]["gain"] == 3
     assert reroll[0]["yield_percent"] == 100
     assert len(sell) == 3
-    assert sell[-1]["name"] == "Perfect Essence of the Body"
+    assert sell[-1]["name"] == "Perfect Essence of Flames"
     assert sell[-1]["gain"] == 0
 
 
@@ -43,7 +44,7 @@ def test_shared_essence_snapshot_and_separate_ranks(admin_client):
         }
         admin_client.get("/poe2/craft/hysteria-boots/")
         page = admin_client.get(path, {"pool": "mixed"})
-        assert [group["expected"] for group in page.context["averages"]] == [1, 9]
+        assert [group["expected"] for group in page.context["averages"]] == [Decimal(579) / 9998, Decimal(5211) / 9998]
         assert "mixte" not in page.content.decode()
         assert "Greater Essence of Ice" in page.content.decode()
         assert fetch.call_count == 1
@@ -59,6 +60,7 @@ def test_filters_and_colors_use_unrounded_quotes(admin_client, monkeypatch):
         "ice": "0.2", "flames": "0.15", "haste": "0.1", "battle": "0.201",
         "ruin": "0.499", "command": "0.5", "sorcery": "5.8",
     }
+    monkeypatch.setattr(EssenceReroll, "outcome_weights", dict.fromkeys(quotes, 1))
     market = {f"greater essence of {name}": {"chaos": price} for name, price in quotes.items()}
     monkeypatch.setattr(GuidePrices, "market", lambda self, category: (market, False))
     page = admin_client.get("/poe2/craft/essence-reroll/")
@@ -85,6 +87,7 @@ def test_sale_colors_by_unit_price(admin_client, monkeypatch):
 
 @pytest.mark.django_db
 def test_only_reroll_purchases_use_exalted(admin_client, monkeypatch):
+    monkeypatch.setattr(EssenceReroll, "outcome_weights", {"ice": 1, "flames": 1})
     market = {
         "exalted orb": {"chaos": "0.0249"},
         "greater essence of ice": {"chaos": "0.031"},
@@ -112,5 +115,25 @@ def test_unsold_results_keep_their_probability_and_purchase_cost():
         "perfect essence of haste": {"chaos": "0.01"},
     }, False)
     result = EssenceReroll.calculate(prices)
-    assert [group["expected"] for group in result["averages"]] == [Decimal("0.25"), 0]
+    assert [group["expected"] for group in result["averages"]] == [Decimal(268) / 9998, 0]
     assert result["sections"][0][1] == []
+
+
+def test_observed_frequencies_exclude_infinite_but_allow_it_as_input():
+    prices = GuidePrices()
+    market = {}
+    for rank in ("greater", "perfect"):
+        for outcome, price in {
+            "enhancement": "1", "the mind": "2", "the body": "3",
+            "opulence": "4", "ruin": "5", "ice": "0.499", "the infinite": "0.01",
+        }.items():
+            market[f"{rank} essence of {outcome}"] = {"chaos": price}
+    prices.markets["Essences"] = (market, False)
+    result = EssenceReroll.calculate(prices)
+    expected = Decimal(1052 + 944 * 2 + 923 * 3 + 236 * 4 + 193 * 5) / 9998
+    assert [group["expected"] for group in result["averages"]] == [expected, expected]
+    rerolls = result["sections"][0][1]
+    assert len(rerolls) == 2
+    for row in rerolls:
+        assert row["name"].endswith("of the Infinite")
+        assert row["gain"] == expected - Decimal("0.03")

@@ -2,15 +2,15 @@
 {% block guide_content %}
 <p>À la <a href="https://www.poe2wiki.net/wiki/Reforging_Bench">Reforging Bench</a>,
 trois essences identiques donnent une essence aléatoire du même rang (Greater ou Perfect).
-Chaque résultat possible est supposé équiprobable.
-Les essences obtenues sous {{ minimum_sale_price|floatformat:"1" }} chaos sont considérées comme invendues et rapportent 0 chaos.</p>
+Les deux rangs utilisent les mêmes fréquences observées sur 18 résultats, hors Infinite recyclées.
+Les essences sans cours ou cotées sous {{ minimum_sale_price|floatformat:"1" }} chaos sont considérées comme invendues et rapportent 0 chaos.</p>
 {% if averages %}
     {% if stale %}<p class="alert alert-warning">poe.ninja est indisponible. Calcul basé sur les derniers cours enregistrés.</p>{% endif %}
     <div class="row g-2 mb-3">
         {% for average in averages %}
         <div class="col-md">
             <div class="card card-body">
-                <h2 class="h5">{{ average.rank }} · {{ average.count }} essences</h2>
+                <h2 class="h5">{{ average.rank }} · {{ average.count }} essences cotées</h2>
                 <span>Valeur moyenne obtenue <strong>{{ average.expected|floatformat:"1" }} chaos</strong></span>
             </div>
         </div>

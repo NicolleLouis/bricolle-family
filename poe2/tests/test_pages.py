@@ -14,7 +14,10 @@ def test_empty_pages(admin_client):
 
 def test_links(admin_client):
     Reference.objects.create(title="Market", category="trade", url="https://example.org")
-    assert "https://example.org" in admin_client.get("/poe2/").content.decode()
+    page = admin_client.get("/poe2/").content.decode()
+    assert "https://example.org" in page
+    assert "https://guides-factory.com/games/path-of-exile-2/craft" in page
+    assert "https://maxroll.gg/poe2/currency" in page
 
 
 @pytest.mark.parametrize("section", ["craft", "farming"])

@@ -19,6 +19,10 @@ FARMING = {
     },
 }
 CRAFT = {
+    "magic-rings": {
+        "title": "Anneaux magiques · Transmutation et augmentation",
+        "summary": "Compare neuf combinaisons d’orbes sur trois familles de bases et prépare tes lots.",
+    },
     "essence-reroll": {
         "title": "Essence reroll",
         "summary": "Compare le gain moyen d’un reroll à la vente de trois essences identiques.",

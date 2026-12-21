@@ -1,9 +1,39 @@
 from decimal import Decimal
-from statistics import mean
 
 
 class EssenceReroll:
     minimum_sale_price = Decimal("0.5")
+
+    # Observed frequencies in basis points, excluding recycled Infinite outcomes.
+    outcome_weights = {
+        "enhancement": 1052,
+        "the mind": 944,
+        "the body": 923,
+        "electricity": 730,
+        "grounding": 622,
+        "abrasion": 622,
+        "ice": 579,
+        "alacrity": 579,
+        "sorcery": 579,
+        "battle": 536,
+        "flames": 536,
+        "insulation": 472,
+        "seeking": 408,
+        "haste": 343,
+        "thawing": 322,
+        "command": 322,
+        "opulence": 236,
+        "ruin": 193,
+    }
+
+    @classmethod
+    def _expected_revenue(cls, rank, quotes):
+        revenue = Decimal(0)
+        for outcome, weight in cls.outcome_weights.items():
+            price = quotes.get(f"{rank.lower()} essence of {outcome}", Decimal(0))
+            if price >= cls.minimum_sale_price:
+                revenue += price * weight
+        return revenue / sum(cls.outcome_weights.values())
 
     @classmethod
     def calculate(cls, prices):
@@ -17,7 +47,7 @@ class EssenceReroll:
 
         reroll, sell, averages = [], [], []
         for rank, quotes in sorted(groups.items()):
-            expected = mean(price if price >= cls.minimum_sale_price else Decimal(0) for price in quotes.values())
+            expected = cls._expected_revenue(rank, quotes)
             averages.append({"rank": rank, "count": len(quotes), "expected": expected})
             for name, price in quotes.items():
                 cost = 3 * price
