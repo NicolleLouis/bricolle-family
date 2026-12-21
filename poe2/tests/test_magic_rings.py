@@ -17,16 +17,16 @@ def test_ring_weights_and_level_breakpoints():
     assert result["rates"] == [None] * 7 + ["3"]
     levels = result["levels"]
     assert [pool["weights"] for pool in levels[75]] == [
-        [2800, 69500, 4050, 82855],
-        [2800, 30500, 4050, 32752],
-        [2800, 8400, 4050, 14951],
+        [4000, 69500, 4050, 82855],
+        [4000, 30500, 4050, 32752],
+        [4000, 8400, 4050, 14951],
     ]
     assert levels[78] == levels[75]
     assert levels[79][0]["weights"][-1] == 83855
-    assert levels[81][0]["weights"] == [2800, 69500, 4300, 84105]
+    assert levels[81][0]["weights"] == [4000, 69500, 4300, 84105]
     assert levels[81][2] == levels[75][2]
     perfect = levels[75][2]
-    assert perfect["addPrefix"] == pytest.approx(1 / 3)
+    assert perfect["addPrefix"] == pytest.approx(4000 / 8400)
     assert perfect["suffix"] == pytest.approx(4050 / 23351)
 
 
@@ -37,12 +37,17 @@ def test_ring_trade_filters():
         for link, rarity in [(buy, "normal"), (life, "magic"), (no_life, "magic")]:
             token = link.split("/")[-1]
             query = json.loads(gzip.decompress(base64.urlsafe_b64decode(token + "===")))
+            if link == no_life:
+                thresholds = {item["id"]: item["value"]["min"] for item in query["stats"][1]["filters"]}
+                assert thresholds["explicit.stat_736967255"] == 35
+                assert thresholds["explicit.stat_3962278098"] == 35
+                assert thresholds["explicit.stat_4067062424"] == 26.5
             filters = query["filters"]["type_filters"]["filters"]
             assert filters["rarity"]["option"] == rarity
             assert filters["ilvl"] == {"min": 75, "max": 81}
             assert len(query["stats"][0]["filters"]) == count
             assert [len(group["filters"]) for group in query["stats"][1:]] == (
-                [1 if link == life else 4, 5] if rarity == "magic" else []
+                [1 if link == life else 7, 5] if rarity == "magic" else []
             )
 
 
@@ -53,6 +58,9 @@ def test_magic_rings_page_without_market(admin_client, monkeypatch):
     page = admin_client.get("/poe2/craft/magic-rings/")
     assert page.status_code == 200
     assert b"magic-rings.js" in page.content
+    assert b"increased Chaos Damage" in page.content
+    assert b"increased Fire Damage" in page.content
+    assert b"Cold Damage to Attacks" in page.content
     assert b"ring-rates" in page.content
     assert b"Cours poe.ninja en chaos" not in page.content
     assert page.content.count(b"trade2/search") == 10
@@ -73,7 +81,7 @@ def test_sale_groups_match_weighted_targets():
     context = MagicRings.calculate(prices)
     for pools in context["levels"].values():
         for pool in pools:
-            assert pool["lifeShare"] == pytest.approx(1000 / 2800)
+            assert pool["lifeShare"] == pytest.approx(1000 / 4000)
 
     def explicit_groups(url):
         token = url.split("/")[-1]
@@ -82,6 +90,6 @@ def test_sale_groups_match_weighted_targets():
 
     for _, _, life, no_life in context["bases"]:
         prefixes, suffixes = explicit_groups(no_life)
-        assert len(prefixes) == 4 and len(suffixes) == 5
+        assert len(prefixes) == 7 and len(suffixes) == 5
         assert "explicit.stat_3299347043" not in prefixes
         assert explicit_groups(life) == [["explicit.stat_3299347043"], suffixes]

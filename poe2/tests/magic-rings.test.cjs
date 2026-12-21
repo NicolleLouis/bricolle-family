@@ -93,3 +93,16 @@ test("shopping subtotals match the expected cost for every orb pair", () => {
         assert.ok(Math.abs(total - batch.cost) < 1e-10);
     }
 });
+
+test("cards convert small net amounts only when an exalt quote is available", () => {
+    assert.equal(RingCalculator.profitLabel(0.0712, 0.02), "3,56 exalt");
+    assert.equal(RingCalculator.profitLabel(-0.5, 0.02), "-25 exalt");
+    assert.equal(RingCalculator.profitLabel(1, 0.02), "1 chaos");
+    assert.equal(RingCalculator.profitLabel(0.5, NaN), "0,5 chaos");
+});
+
+test("net return compares profit to average investment", () => {
+    assert.equal(RingCalculator.returnOnCost({profit: 1, cost: 4}), 0.25);
+    assert.equal(RingCalculator.returnOnCost({profit: -1, cost: 2}), -0.5);
+    assert.ok(Number.isNaN(RingCalculator.returnOnCost({profit: 1, cost: 0})));
+});

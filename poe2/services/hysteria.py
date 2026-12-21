@@ -19,6 +19,7 @@ class BootsPrices(forms.Form):
                 )
         for field in self.fields.values():
             field.widget.attrs["class"] = "form-control"
+            field.widget.attrs["max"] = "99999999.99999999"
 
 
 class HysteriaBoots:

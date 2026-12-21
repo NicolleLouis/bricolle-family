@@ -106,12 +106,22 @@ class RingCalculator {
         return profit >= 0 ? 1 - tail : tail;
     }
 
+    static returnOnCost({profit, cost}) {
+        return cost > 0 ? profit / cost : NaN;
+    }
+
+    static profitLabel(profit, exaltRate) {
+        const useExalt = Math.abs(profit) < 1 && Number.isFinite(exaltRate) && exaltRate > 0;
+        const amount = useExalt ? profit / exaltRate : profit;
+        return amount.toLocaleString("fr-FR", {maximumFractionDigits: 4}) + (useExalt ? " exalt" : " chaos");
+    }
+
     static batch(strategy, count) {
         return {
             augmentations: count * strategy.advance,
             cost: count * strategy.cost,
             profit: count * strategy.profit,
-            returnOnCost: strategy.cost > 0 ? strategy.profit / strategy.cost : NaN,
+            returnOnCost: RingCalculator.returnOnCost(strategy),
             sales: count * strategy.success,
             profitChance: RingCalculator.profitChance(strategy, count),
         };
@@ -225,7 +235,8 @@ function initializeRingGuide() {
             const best = strategies.every(strategy => Number.isFinite(strategy.profit))
                 ? strategies.reduce((left, right) => left.profit >= right.profit ? left : right) : null;
             card.querySelector("output").innerHTML = best
-                ? `<strong class="fs-4 ${tone(best.profit)}">${format(best.profit)} chaos</strong> / base<br>
+                ? `<strong class="fs-4 ${tone(best.profit)}">${RingCalculator.profitLabel(best.profit, rates[0])}</strong> / base<br>
+                    Rendement net <strong class="${tone(best.profit)}">${percent(RingCalculator.returnOnCost(best))}</strong><br>
                     Transmutation → augmentation<br><strong>${pair(best)}</strong><br>
                     Réussite ${percent(best.success)}`
                 : missing;

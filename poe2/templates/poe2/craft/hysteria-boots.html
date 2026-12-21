@@ -1,4 +1,5 @@
 {% extends "poe2/guide.html" %}
+{% load static %}
 {% block guide_content %}
 <div class="row g-4 mb-4">
     <section class="col-md-6">
@@ -27,7 +28,7 @@
             Essence of Hysteria · <strong>{% if essence %}{{ essence|floatformat:0 }} chaos{% else %}prix à saisir{% endif %}</strong>
             · 1 divine = <strong>{% if rate %}{{ rate|floatformat:1 }} chaos{% else %}taux à saisir{% endif %}</strong>
         </p>
-        <form method="get" class="row g-3 align-items-end">
+        <form id="boots-prices" method="get" class="row g-3 align-items-end">
             {% for field in form %}
                 <div class="col-sm">
                     {{ field.label_tag }} {{ field }}
@@ -36,6 +37,8 @@
             {% endfor %}
             <div class="col-sm-auto"><button class="btn btn-primary" type="submit">Compute</button></div>
         </form>
+        <small id="boots-saved" class="d-block mt-2 text-muted"></small>
+        <script src="{% static 'poe2/hysteria-boots.js' %}" data-owner="{{ request.user.pk }}" defer></script>
         {% if profit != None %}
             <dl lang="en" class="row g-3 mx-0 mt-4 pb-3 mb-0 rounded text-center text-dark{% if not tone %} bg-light{% endif %}"
                 {% if tone %}style="background-color: rgba({% if tone == "danger" %}220, 53, 69{% else %}25, 135, 84{% endif %}, {{ intensity }}%)"{% endif %}>

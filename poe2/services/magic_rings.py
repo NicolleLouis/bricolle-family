@@ -120,13 +120,16 @@ SUFFIXES = {
     ],
 }
 
-# Family, accepted tiers, Trade stat ID and minimum from the supplied search.
+# Family, accepted tiers, Trade stat ID and Trade minimum.
 TARGETS = {
     "IncreasedLife": (1, 3299347043, 120),
     "PhysicalDamage": (1, 3032590688, 21),
     "ItemFoundRarityIncreasePrefix": (1, 3917489142, 16),
     "LightningDamage": (1, 1754445556, 32),
     "FireDamage": (1, 1573130764, 30),
+    "IncreasedChaosDamage": (1, 736967255, 35),
+    "FireDamagePercentage": (1, 3962278098, 35),
+    "ColdDamage": (1, 4067062424, 26.5),  # Minimum average of the T1 endpoints (21 and 32).
     "LightningResistance": (2, 1671376347, 36),
     "FireResistance": (2, 3372524247, 36),
     "ColdResistance": (2, 4220027924, 36),

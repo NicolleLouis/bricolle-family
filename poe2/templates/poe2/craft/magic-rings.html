@@ -4,7 +4,7 @@
 <div class="row g-3 mb-4">
     <section class="col-md-4">
         <h2 class="h5">1 · Acheter une base normale</h2>
-        <p>Trie les anneaux par ilvl de 75 à 81. Le pool change à 79 (régénération de mana) et 81 (résistance au chaos).</p>
+        <p>Trie les anneaux par ilvl de 75 à 81. Le pool change à 79 (Mana Regeneration Rate) et 81 (Chaos Resistance).</p>
         <p><a href="https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAAAA32Q4YrDIBCE32V-S4nGxOirHKV41iuC0aKmEILvXrzjSgqX21877DfL7mzIRZclQ22I9-JigEK2Zkn601tU8j3PUB8bynq3UNDhCoIv54tNbXCuZNvJDe4KBTffvTOunJr_whnrOiYk42j0HwSTHZXTKIbuiKCjoL0Yey6OiL4XbGCc_UNIKvgkKWfHd7CeTyMbJOqZ_P5s4hIKCB7aL7ZlNbsARWtDXq__JHTZ6V1rdLG3mNa3oLUxNueY1lNy4dbSdv7hX_vFUAmSTq6820JMs_aorZ5T4MxNwQEAAA" target="_blank" rel="noopener">Toutes les bases normales · ilvl 75+ ↗</a><br>
             <small>Cette recherche inclut les niveaux 82 et plus. Écarte-les pour ce craft.</small></p>
         <label for="level">Niveau d’objet du lot</label>
@@ -12,15 +12,47 @@
     </section>
     <section class="col-md-4">
         <h2 class="h5">2 · Transmuter</h2>
-        <p>Garde un préfixe ou suffixe cible. Sinon, abandonne la base.</p>
-        <strong>Préfixes T1</strong> · Vie maximale, rareté des objets trouvés ou dégâts physiques, de feu ou de foudre ajoutés aux attaques.
+        <p>Compare le premier affixe explicite à la liste ci-dessous. Ignore l’implicite de la base.</p>
     </section>
     <section class="col-md-4">
         <h2 class="h5">3 · Augmenter</h2>
-        <p>Vise le côté manquant. Vends si les deux affixes conviennent. Tout échec vaut zéro.</p>
-        <strong>Suffixes</strong> · Feu, froid, foudre (36 %+) ou chaos (20 %+) en T1/T2, ou toutes résistances élémentaires T1 (15 %+).
+        <p>Vends si tu obtiens un préfixe et un suffixe de la liste. Le calcul valorise tout échec à zéro.</p>
     </section>
 </div>
+<section class="card mb-4" aria-labelledby="augment-title">
+    <div class="card-header bg-success text-white">
+        <h2 id="augment-title" class="h5 mb-0">Augmente si tu vois un seul de ces affixes au tier indiqué</h2>
+    </div>
+    <div class="card-body row g-3">
+        <div class="col-lg-7">
+            <h3 class="h6">Prefixes <span class="badge bg-success">T1</span></h3>
+            <ul class="list-unstyled mb-0">
+                <li><strong>35–40%</strong> increased Chaos Damage</li>
+                <li><strong>35–40%</strong> increased Fire Damage</li>
+                <li>Adds <strong>21–24</strong> to <strong>32–37</strong> Cold Damage to Attacks</li>
+                <li>Adds <strong>25–29</strong> to <strong>37–45</strong> Fire Damage to Attacks</li>
+                <li>Adds <strong>1–4</strong> to <strong>60–71</strong> Lightning Damage to Attacks</li>
+                <li>Adds <strong>12–19</strong> to <strong>22–32</strong> Physical Damage to Attacks</li>
+                <li><strong>+120–139</strong> to maximum Life</li>
+                <li><strong>16–19%</strong> increased Rarity of Items found <small>(prefix uniquement)</small></li>
+            </ul>
+        </div>
+        <div class="col-lg-5">
+            <h3 class="h6">Suffixes <span class="badge bg-success">T1 ou T2</span></h3>
+            <ul class="list-unstyled">
+                <li><strong>+36%</strong> ou plus · Fire Resistance</li>
+                <li><strong>+36%</strong> ou plus · Cold Resistance</li>
+                <li><strong>+36%</strong> ou plus · Lightning Resistance</li>
+                <li><strong>+20%</strong> ou plus · Chaos Resistance</li>
+            </ul>
+            <h3 class="h6">Suffix <span class="badge bg-success">T1 uniquement</span></h3>
+            <strong>+15%</strong> ou plus · all Elemental Resistances
+        </div>
+    </div>
+    <div class="card-footer text-danger">
+        <strong>Ne dépense pas d’Augment</strong> si l’affixe est absent de la liste, de tier inférieur ou si l’anneau a déjà deux affixes.
+    </div>
+</section>
 <details class="card p-3 mb-3">
     <summary class="fw-bold">Probabilités par orbe et poids des affixes</summary>
     <div class="table-responsive"><table class="table text-nowrap">
