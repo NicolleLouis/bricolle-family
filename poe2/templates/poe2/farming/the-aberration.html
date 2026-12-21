@@ -2,8 +2,16 @@
 {% load poe2_prices %}
 {% block guide_content %}
 {% aberration_budget as budget %}
-<p>Prices in Chaos Orbs from <a href="https://poe.ninja/poe2/economy/conquerorsofwraeclast/">poe.ninja · Conquerors of Wraeclast</a>.
-    Estimates assume you defeat both bosses.</p>
+<nav class="nav nav-pills mb-3" aria-label="Farming mode">
+    <a href="?mode=full" class="nav-link{% if not budget.only_pinnacle %} active{% endif %}">Full</a>
+    <a href="?mode=only-pinnacle" class="nav-link{% if budget.only_pinnacle %} active{% endif %}">Only pinnacle</a>
+</nav>
+{% if budget.only_pinnacle %}
+    <p>Buy The Triskelion Reforged and defeat The Aberration. Only its drops count toward the result.</p>
+{% else %}
+    <p>{{ guide.full_summary }}</p>
+{% endif %}
+<p>Prices in Chaos Orbs from <a href="https://poe.ninja/poe2/economy/conquerorsofwraeclast/">poe.ninja · Conquerors of Wraeclast</a>.</p>
 {% if budget.stale %}<p class="alert alert-warning">Some prices are outdated or unavailable.</p>{% endif %}
 {% if budget.missing %}<p class="alert alert-warning">Partial estimate · {{ budget.missing }} drop{{ budget.missing|pluralize }} excluded due to missing prices.</p>{% endif %}
 <div class="row g-3 mb-4">

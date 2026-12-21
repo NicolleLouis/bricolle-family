@@ -87,3 +87,29 @@ def test_profit_gradient(admin_client, gross, color):
         page = admin_client.get("/poe2/farming/the-aberration/").content.decode()
     assert f'bg-gradient text-white rounded h-100 p-3 {color}"' in page
     assert ">Result<" in page and "71 runs" not in page
+
+
+def test_only_pinnacle_uses_fragment_and_final_boss_only(prices):
+    market, _ = prices.market.return_value
+    prices.market.side_effect = lambda category: (
+        {"the triskelion reforged": {"chaos": "2.2"}} if category == "Fragments" else market,
+        category in ("Ritual", "Expedition"),
+    )
+    budget = AberrationBudget(prices).calculate(only_pinnacle=True)
+    assert budget["costs"] == {"The Triskelion Reforged": Decimal("2.2")}
+    assert [boss["name"] for boss in budget["bosses"]] == ["The Aberration"]
+    assert budget["gross"] == Decimal("4.4")
+    assert budget["net"] == Decimal("2.2")
+    assert budget["return_percent"] == 100
+    assert budget["missing"] == 9 and not budget["stale"]
+
+
+@pytest.mark.django_db
+def test_only_pinnacle_guide_without_fragment_price(admin_client, prices):
+    with patch.object(GuidePrices, "market", prices.market):
+        page = admin_client.get("/poe2/farming/the-aberration/?mode=only-pinnacle").content.decode()
+    assert "1 × The Triskelion Reforged" in page and "Price unavailable" in page
+    assert "wiki/The_Aberration" in page and "wiki/Olroth" not in page
+    assert "Expedition Logbook" not in page and "Saga" not in page
+    assert "Shattered Triskelion" not in page and "Uhtred" not in page
+    assert 'href="?mode=full"' in page

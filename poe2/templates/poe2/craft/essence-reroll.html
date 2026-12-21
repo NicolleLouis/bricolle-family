@@ -1,0 +1,81 @@
+{% extends "poe2/guide.html" %}
+{% block guide_content %}
+<p>À la <a href="https://www.poe2wiki.net/wiki/Reforging_Bench">Reforging Bench</a>,
+trois essences identiques donnent une essence aléatoire du même rang (Greater ou Perfect).
+Chaque résultat possible est supposé équiprobable.
+Les essences obtenues sous {{ minimum_sale_price|floatformat:"1" }} chaos sont considérées comme invendues et rapportent 0 chaos.</p>
+{% if averages %}
+    {% if stale %}<p class="alert alert-warning">poe.ninja est indisponible. Calcul basé sur les derniers cours enregistrés.</p>{% endif %}
+    <div class="row g-2 mb-3">
+        {% for average in averages %}
+        <div class="col-md">
+            <div class="card card-body">
+                <h2 class="h5">{{ average.rank }} · {{ average.count }} essences</h2>
+                <span>Valeur moyenne obtenue <strong>{{ average.expected|floatformat:"1" }} chaos</strong></span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% if exalted_per_chaos %}
+    <p><strong>1 chaos = {{ exalted_per_chaos|floatformat:"1" }} exalted</strong></p>
+    {% else %}
+    <p class="text-muted">Taux indisponible. Tous les prix sont en chaos.</p>
+    {% endif %}
+    {% for title, rows in sections %}
+    <section class="mb-4">
+        <h2 class="h4">{{ title }} <span class="badge {% if forloop.first %}bg-success{% else %}bg-secondary{% endif %}">{{ rows|length }}</span></h2>
+        {% if forloop.first %}
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <span class="badge bg-warning text-dark">Semi-intéressant · 50 à &lt; 100 %</span>
+            <span class="badge bg-primary">Intéressant · 100 à &lt; 200 %</span>
+            <span class="badge bg-success">Très intéressant · ≥ 200 %</span>
+        </div>
+        {% else %}
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <span class="badge bg-warning text-dark">0,5 à &lt; 1 chaos</span>
+            <span class="badge bg-primary">1 à 2 chaos</span>
+            <span class="badge bg-success">&gt; 2 chaos</span>
+        </div>
+        {% endif %}
+        {% if rows %}
+        <div class="table-responsive">
+            <table class="table table-hover text-end align-middle">
+                <thead><tr>
+                    <th class="text-start">Essence</th>
+                    {% if not forloop.first %}
+                    <th>Unité (chaos)</th>
+                    {% elif exalted_per_chaos %}
+                    <th>Achat unitaire (exalted)</th><th>Lot de 3 (exalted)</th>
+                    {% else %}
+                    <th>Unité (chaos)</th><th>Lot de 3 (chaos)</th>
+                    {% endif %}
+                    {% if forloop.first %}
+                    <th>Gain moyen net par reroll (chaos)</th><th>Rendement</th>
+                    {% endif %}
+                </tr></thead>
+                <tbody>
+                {% for row in rows %}
+                    {% if forloop.parentloop.first %}
+                    <tr class="table-{% if row.yield_percent >= 200 %}success{% elif row.yield_percent >= 100 %}primary{% else %}warning{% endif %}">
+                    {% else %}
+                    <tr class="table-{% if row.price > 2 %}success{% elif row.price >= 1 %}primary{% else %}warning{% endif %}">
+                    {% endif %}
+                        <th scope="row" class="text-start">{{ row.name }}</th>
+                        <td>{{ row.price|floatformat:"1" }}</td>
+                        {% if forloop.parentloop.first %}
+                        <td>{{ row.cost|floatformat:"1" }}</td>
+                        <td class="{% if row.gain > 0 %}fw-bold{% endif %}">{{ row.gain|floatformat:"1" }}</td>
+                        <td class="text-nowrap">{{ row.yield_percent|floatformat:"-2" }} %</td>
+                        {% endif %}
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}<p>Aucune essence dans cette catégorie.</p>{% endif %}
+    </section>
+    {% endfor %}
+{% else %}
+    <p class="alert alert-warning">Aucun cours disponible pour les essences Greater et Perfect.</p>
+{% endif %}
+{% endblock %}

@@ -25,4 +25,5 @@ def logbook_budget(context):
 
 @register.simple_tag(takes_context=True)
 def aberration_budget(context):
-    return AberrationBudget(context["prices"]).calculate()
+    only_pinnacle = context["request"].GET.get("mode") == "only-pinnacle"
+    return AberrationBudget(context["prices"]).calculate(only_pinnacle=only_pinnacle)

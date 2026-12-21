@@ -6,6 +6,7 @@ from django.http import Http404
 
 from poe2 import guides
 from poe2.models import Plan, Reference
+from poe2.services.essence_reroll import EssenceReroll
 from poe2.services.hysteria import HysteriaBoots
 from poe2.services.plans import PersonalPlans
 from poe2.services.prices import GuidePrices
@@ -47,6 +48,8 @@ class HomeController:
         context.update(guide=catalog[slug], prices=GuidePrices())
         if section == "craft" and slug == "hysteria-boots":
             context.update(HysteriaBoots.calculate(context["prices"], request.GET))
+        if section == "craft" and slug == "essence-reroll":
+            context.update(EssenceReroll.calculate(context["prices"]))
         return render(request, f"poe2/{section}/{slug}.html", context)
 
     @staticmethod

@@ -3,7 +3,8 @@ FARMING = {
     "the-aberration": {
         "title": "The Aberration · Expedition",
         "language": "en",
-        "summary": (
+        "summary": "Fight both bosses or buy The Triskelion Reforged to go straight to The Aberration.",
+        "full_summary": (
             "Use Olroth’s Saga with an Expedition Logbook to start a Grand Expedition. "
             "Defeat Olroth on difficulty 3, reforge the Shattered Triskelion, then defeat The Aberration."
         ),
@@ -18,6 +19,10 @@ FARMING = {
     },
 }
 CRAFT = {
+    "essence-reroll": {
+        "title": "Essence reroll",
+        "summary": "Compare le gain moyen d’un reroll à la vente de trois essences identiques.",
+    },
     "hysteria-boots": {
         "title": "Drakeskin Boots · Essence of Hysteria",
         "summary": "Ajoute 30 % de vitesse de déplacement en visant le remplacement du préfixe le moins utile.",

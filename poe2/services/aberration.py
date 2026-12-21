@@ -44,15 +44,20 @@ class AberrationBudget:
     def __init__(self, prices):
         self.prices = prices
 
-    def calculate(self):
+    def calculate(self, *, only_pinnacle=False):
         self.stale = False
-        costs = {
-            "Expedition Logbook": self._price("Expedition", "Expedition Logbook"),
-            "Olroth's Saga": self._price("Ritual", "Olroth's Saga"),
-        }
+        if only_pinnacle:
+            costs = {"The Triskelion Reforged": self._price("Fragments", "The Triskelion Reforged")}
+            encounters = self.bosses[-1:]
+        else:
+            costs = {
+                "Expedition Logbook": self._price("Expedition", "Expedition Logbook"),
+                "Olroth's Saga": self._price("Ritual", "Olroth's Saga"),
+            }
+            encounters = self.bosses
         cost = sum(costs.values()) if None not in costs.values() else None
         bosses = []
-        for name, wiki, guaranteed, additional in self.bosses:
+        for name, wiki, guaranteed, additional in encounters:
             rows = [self._drop(*drop) for drop in guaranteed + additional]
             values = [row["expected"] for row in rows if row["expected"] is not None]
             bosses.append({
@@ -62,6 +67,7 @@ class AberrationBudget:
         gross = sum(boss["total"] or 0 for boss in bosses) or None
         net = gross - cost if gross is not None and cost is not None else None
         return {
+            "only_pinnacle": only_pinnacle,
             "costs": costs, "cost": cost, "bosses": bosses, "gross": gross, "net": net,
             "multiple": gross / cost if gross is not None and cost else None,
             "return_percent": net * 100 / cost if net is not None and cost else None,
