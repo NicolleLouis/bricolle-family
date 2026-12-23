@@ -3,13 +3,13 @@
 {% block guide_content %}
 {% expedition_budget as budget %}
 {% if budget.stale %}
-    <p class="alert alert-warning">Certains cours sont anciens. Les estimations peuvent avoir changé.</p>
+    <p class="alert alert-warning">Some prices are stale. Estimates may have changed.</p>
 {% endif %}
 <div class="row g-4">
     <aside class="col-lg-5">
         <section class="card border-0 shadow-sm">
             <div class="card-body p-4">
-                <h2 class="h5">Budget par expédition</h2>
+                <h2 class="h5">Budget per Expedition</h2>
                 {% for name, cost in budget.costs.items %}
                     <div class="d-flex justify-content-between gap-2 border-bottom py-2">
                         <span>{{ name }}</span>
@@ -17,37 +17,35 @@
                     </div>
                 {% endfor %}
                 <section class="bg-dark text-white rounded p-3 mt-3">
-                    <h3 class="h6">Coût global</h3>
+                    <h3 class="h6">Total cost</h3>
                     <strong class="h4 text-warning">
-                        {% if budget.total != None %}{{ budget.total|floatformat:1 }} Chaos{% else %}Indisponible{% endif %}
+                        {% if budget.total != None %}{{ budget.total|floatformat:1 }} Chaos{% else %}Unavailable{% endif %}
                     </strong>
                 </section>
             </div>
         </section>
     </aside>
     <section class="col-lg-7">
-        <h2 class="h4">Le parcours</h2>
+        <h2 class="h4">Route</h2>
         <ol class="ps-4">
-            <li class="mb-3"><strong>Prépare la T15.</strong> Applique une seule Orb of Alchemy
-                sur une map normale, puis lance la grande expédition avec ton Expedition Logbook.</li>
-            <li class="mb-3"><strong>Repère tous les coffres de currency.</strong>
-                Trace le parcours de tes explosifs pour en couvrir le maximum.</li>
-            <li><strong>Vérifie les remnants avant de déclencher.</strong>
-                Lis rapidement leurs bonus. Si tu repères un gros jackpot, ajuste ton trajet
-                pour le prendre tout en gardant les coffres de currency en priorité.</li>
+            <li class="mb-3"><strong>Prepare the T15 map.</strong> Use one Orb of Alchemy on a normal map, then start the Grand Expedition with your Expedition Logbook.</li>
+            <li class="mb-3"><strong>Locate all currency chests.</strong>
+                Plan your explosive chain to cover as many as possible.</li>
+            <li><strong>Check Remnants before detonating.</strong>
+                Read the bonuses. Adjust your route for exceptional rewards while prioritizing currency chests.</li>
         </ol>
         <a href="https://conquestcapped.com/guides/path-of-exile-2/expedition-logbooks/?utm_source=chatgpt.com"
-           target="_blank" rel="noopener">Guide des Expedition Logbooks sur ConquestCapped ↗</a>
+           target="_blank" rel="noopener">Expedition Logbook guide on ConquestCapped ↗</a>
     </section>
 </div>
 <section class="mt-5">
-    <h2 class="h4 mb-3">Butin à surveiller</h2>
+    <h2 class="h4 mb-3">Loot to watch for</h2>
     <div class="table-responsive rounded shadow-sm">
         <table class="table align-middle mb-0">
             <thead class="table-dark">
                 <tr>
-                    <th>Butin</th>
-                    <th class="text-end">Revente (Chaos)</th>
+                    <th>Loot</th>
+                    <th class="text-end">Resale price (chaos)</th>
                 </tr>
             </thead>
             <tbody>

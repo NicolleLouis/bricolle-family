@@ -49,3 +49,9 @@ Secrets load through `python-decouple`; define `.env` keys such as `SECRET_KEY`,
 development uses SQLite (`db.sqlite3`); production expects PostgreSQL via `DATABASE_URL`. Static files rely on
 WhiteNoise in production, so run `make collectstatic` before deploying. Use
 `docker compose exec web python manage.py <command>` for admin tasks inside containers.
+
+## Path of Exile 2
+
+Use English for all POE2 interface copy, guides, calculators, help text and messages,
+including JavaScript in `static/poe2/`. Match the English game client’s wording and
+capitalization for affixes, orbs, currencies, items and skills. Preserve user-entered content.

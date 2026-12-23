@@ -113,7 +113,7 @@ class RingCalculator {
     static profitLabel(profit, exaltRate) {
         const useExalt = Math.abs(profit) < 1 && Number.isFinite(exaltRate) && exaltRate > 0;
         const amount = useExalt ? profit / exaltRate : profit;
-        return amount.toLocaleString("fr-FR", {maximumFractionDigits: 4}) + (useExalt ? " exalt" : " chaos");
+        return amount.toLocaleString("en-GB", {maximumFractionDigits: 4}) + (useExalt ? " Exalted Orbs" : " chaos");
     }
 
     static batch(strategy, count) {
@@ -136,15 +136,15 @@ function initializeRingGuide() {
     const cards = [...document.querySelectorAll(".base")];
     const fields = [...document.querySelectorAll("article input, article select")];
     const format = value => Number.isFinite(value)
-        ? value.toLocaleString("fr-FR", {maximumFractionDigits: 4}) : "—";
+        ? value.toLocaleString("en-GB", {maximumFractionDigits: 4}) : "—";
     const percent = value => Number.isFinite(value) ? format(100 * value) + " %" : "—";
     const tone = profit => profit > 0 ? "text-success" : "text-danger";
     const pair = strategy => names[strategy.transmutation] + " → " + names[strategy.augmentation];
     const rates = JSON.parse(element("ring-rates").textContent).map(value =>
         Number(value) > 0 ? Number(value) : NaN);
     const missing = rates.slice(2).some(Number.isNaN)
-        ? "Cours d’orbe indisponible sur poe.ninja."
-        : "Complète les prix d’achat et de vente ou utilise les chaos si le taux est indisponible.";
+        ? "Orb price unavailable on poe.ninja."
+        : "Enter purchase and sale prices or use chaos if the exchange rate is unavailable.";
     const rows = values => values.map(cells =>
         "<tr>" + cells.map(cell => "<td>" + cell + "</td>").join("") + "</tr>").join("");
 
@@ -156,24 +156,24 @@ function initializeRingGuide() {
         const batches = element("batches").valueAsNumber;
         const count = size * batches;
         if (![size, batches].every(value => Number.isInteger(value) && value >= 1 && value <= 100000)) {
-            return "Choisis deux entiers entre 1 et 100 000.";
+            return "Enter two whole numbers from 1 to 100,000.";
         }
         if (!strategy || !Number.isFinite(strategy.profit)) return missing;
         const result = RingCalculator.batch(strategy, count);
         const perBatch = batches === 1 ? result.profitChance : RingCalculator.profitChance(strategy, size);
         const combined = batches === 1 ? "" :
-            ` · Sur les ${format(batches)} lots cumulés <strong>${percent(result.profitChance)}</strong>`;
-        const note = count > 100000 ? " Approximation normale pour le cumul au-delà de 100 000 bases." : "";
+            ` · Across all ${format(batches)} batches <strong>${percent(result.profitChance)}</strong>`;
+        const note = count > 100000 ? " Totals above 100,000 bases use a normal approximation." : "";
         const items = [
-            ["Bases normales", count, strategy.purchase],
+            ["Normal bases", count, strategy.purchase],
             ["Transmutations · " + names[strategy.transmutation], count, strategy.transmutationPrice],
-            ["Augmentations · " + names[strategy.augmentation] + " (moyenne)", result.augmentations, strategy.extra],
+            ["Augmentations · " + names[strategy.augmentation] + " (average)", result.augmentations, strategy.extra],
         ];
-        return `<h2 class="h5">Liste de courses · ${element("tier").selectedOptions[0].text}</h2>
+        return `<h2 class="h5">Shopping list · ${element("tier").selectedOptions[0].text}</h2>
             <div class="table-responsive">
                 <table class="table table-sm text-end text-nowrap mb-2">
-                    <thead><tr><th class="text-start">Article</th><th>Quantité</th>
-                        <th>Prix unitaire (chaos)</th><th>Sous-total (chaos)</th></tr></thead>
+                    <thead><tr><th class="text-start">Item</th><th>Quantity</th>
+                        <th>Unit price (chaos)</th><th>Subtotal (chaos)</th></tr></thead>
                     <tbody>${items.map(([label, quantity, price]) => `<tr>
                         <th scope="row" class="text-start fw-normal">${label}</th>
                         <td>${format(quantity)}</td><td>${format(price)}</td>
@@ -182,33 +182,33 @@ function initializeRingGuide() {
                         <th>${format(result.cost)} chaos</th></tr></tfoot>
                 </table>
             </div>
-            <p class="small text-muted">Augmentations consommées en moyenne · prévoir environ
-                ${format(Math.ceil(result.augmentations))} orbes, jusqu’à ${format(count)}.</p>
-            Net moyen total
+            <p class="small text-muted">Expected consumption · plan for about
+                ${format(Math.ceil(result.augmentations))} orbs, up to ${format(count)}.</p>
+            Expected total net profit
             <strong class="${tone(result.profit)}">${format(result.profit)} chaos (${percent(result.returnOnCost)})</strong><br>
-            ${format(result.sales)} réussites attendues au total.<br>
-            Probabilité de bénéfice net sur un lot de ${format(size)} bases
+            ${format(result.sales)} expected successes in total.<br>
+            Chance of net profit for a batch of ${format(size)} bases
             <strong>${percent(perBatch)}</strong>${combined}<br>
-            <small>Les ventes doivent dépasser le coût des bases, des transmutations et des augmentations utilisées.${note}</small>`;
+            <small>Sales must exceed the combined cost of bases and orbs used.${note}</small>`;
     }
 
     function showDistribution(strategy) {
         element("pricing").hidden = !strategy;
         if (!strategy) return;
-        element("distribution-title").textContent = "Résultats · " + pair(strategy);
+        element("distribution-title").textContent = "Results · " + pair(strategy);
         const outcomes = strategy.distribution.map(({label, price, chance}) =>
             [label, percent(chance), format(price), format(price * chance)]);
-        outcomes.push(["Échec", percent(1 - strategy.success), "0", "0"]);
+        outcomes.push(["Failure", percent(1 - strategy.success), "0", "0"]);
         element("distribution").innerHTML = rows(outcomes);
-        element("hit-shares").textContent = "Parmi les réussites uniquement, "
-            + strategy.distribution.map(item => percent(item.chance / strategy.success) + " " + item.label).join(" et ") + ".";
+        element("hit-shares").textContent = "Among successful crafts, "
+            + strategy.distribution.map(item => percent(item.chance / strategy.success) + " " + item.label).join(" and ") + ".";
         const metrics = [
-            ["Vente moyenne par réussite", format(strategy.revenue / strategy.success)],
-            ["Coût moyen par base", format(strategy.cost)],
-            ["Net moyen par base", format(strategy.profit)],
-            ["Proba de réussite", percent(strategy.success)],
-            ["Proba de gain net", percent(strategy.gain)],
-            ["Bases par réussite en moyenne", format(1 / strategy.success)],
+            ["Average sale price per success", format(strategy.revenue / strategy.success)],
+            ["Average cost per base", format(strategy.cost)],
+            ["Average profit per base", format(strategy.profit)],
+            ["Success chance", percent(strategy.success)],
+            ["Chance of net profit", percent(strategy.gain)],
+            ["Average bases per success", format(1 / strategy.success)],
         ];
         element("weighted").innerHTML = metrics.map(([label, value]) =>
             `<div class="col-6 col-lg-4"><div class="bg-light rounded p-2">
@@ -236,9 +236,9 @@ function initializeRingGuide() {
                 ? strategies.reduce((left, right) => left.profit >= right.profit ? left : right) : null;
             card.querySelector("output").innerHTML = best
                 ? `<strong class="fs-4 ${tone(best.profit)}">${RingCalculator.profitLabel(best.profit, rates[0])}</strong> / base<br>
-                    Rendement net <strong class="${tone(best.profit)}">${percent(RingCalculator.returnOnCost(best))}</strong><br>
+                    Net return <strong class="${tone(best.profit)}">${percent(RingCalculator.returnOnCost(best))}</strong><br>
                     Transmutation → augmentation<br><strong>${pair(best)}</strong><br>
-                    Réussite ${percent(best.success)}`
+                    Success chance ${percent(best.success)}`
                 : missing;
             if (index !== element("tier").selectedIndex) return;
             element("strategies").innerHTML = rows(strategies.map(strategy => [
@@ -255,12 +255,12 @@ function initializeRingGuide() {
 
     function timestamp(date) {
         element("saved").textContent = date
-            ? "Dernière saisie de prix · " + new Date(date).toLocaleString("fr-FR")
-            : "Aucun prix saisi";
+            ? "Last price update · " + new Date(date).toLocaleString("en-GB")
+            : "No prices entered";
     }
 
 
-    const unavailable = () => element("saved").textContent = "Sauvegarde locale indisponible";
+    const unavailable = () => element("saved").textContent = "Local storage unavailable";
     try {
         saved = JSON.parse(localStorage.getItem(key) || "{}");
         // Preserve the old fallback price for either group without an explicit quote.
@@ -284,7 +284,7 @@ function initializeRingGuide() {
     const status = element("status");
     fields.forEach(field => field.addEventListener("input", () => {
         if (field.closest(".base")) {
-            status.textContent = "Prix modifiés · les résultats utilisent les derniers prix enregistrés.";
+            status.textContent = "Prices changed · results still use the last saved prices.";
         } else {
             render();
         }
@@ -299,7 +299,7 @@ function initializeRingGuide() {
             for (const input of inputs) {
                 input.required = active;
                 if (!input.reportValidity()) {
-                    status.textContent = "Complète les trois montants de la famille T" + (index + 1) + ".";
+                    status.textContent = "Enter all three prices for family T" + (index + 1) + ".";
                     return;
                 }
             }
@@ -312,10 +312,10 @@ function initializeRingGuide() {
         try {
             localStorage.setItem(key, JSON.stringify(saved));
             timestamp(saved.updated);
-            status.textContent = firstFamily < 0 ? "Prix effacés." : "Prix enregistrés · résultats actualisés.";
+            status.textContent = firstFamily < 0 ? "Prices cleared." : "Prices saved · results updated.";
         } catch {
             unavailable();
-            status.textContent = "Calcul effectué sans sauvegarde.";
+            status.textContent = "Calculated without saving.";
         }
         render();
     };

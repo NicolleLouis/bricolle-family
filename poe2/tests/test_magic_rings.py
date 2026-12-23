@@ -62,7 +62,7 @@ def test_magic_rings_page_without_market(admin_client, monkeypatch):
     assert b"increased Fire Damage" in page.content
     assert b"Cold Damage to Attacks" in page.content
     assert b"ring-rates" in page.content
-    assert b"Cours poe.ninja en chaos" not in page.content
+    assert b"poe.ninja prices in chaos" not in page.content
     assert page.content.count(b"trade2/search") == 10
     assert b'id="save"' in page.content
     assert b'No Life' in page.content

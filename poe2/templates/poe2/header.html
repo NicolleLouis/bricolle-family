@@ -7,14 +7,14 @@
         <div class="collapse navbar-collapse" id="navigation">
             {% with page=request.resolver_match.url_name %}
             <div class="navbar-nav me-auto">
-                <a class="nav-link {% if page == 'home' %}active{% endif %}" href="{% url 'poe2:home' %}">{% if guide.language == 'en' %}References{% else %}Références{% endif %}</a>
+                <a class="nav-link {% if page == 'home' %}active{% endif %}" href="{% url 'poe2:home' %}">References</a>
                 <a class="nav-link {% if page == 'farming' or page == 'farming_detail' %}active{% endif %}" href="{% url 'poe2:farming' %}">Farming guide</a>
                 <a class="nav-link {% if page == 'craft' or page == 'craft_detail' %}active{% endif %}" href="{% url 'poe2:craft' %}">Craft guide</a>
                 <a class="nav-link {% if page == 'todo' %}active{% endif %}" href="{% url 'poe2:todo' %}">Todo list</a>
             </div>
             {% endwith %}
             <div class="navbar-nav ms-auto">
-                <a class="nav-link" href="{% url 'home' %}">{% if guide.language == 'en' %}Site home{% else %}Accueil global{% endif %}</a>
+                <a class="nav-link" href="{% url 'home' %}">Site home</a>
                 <a class="nav-link" href="/admin/poe2/">Admin</a>
             </div>
         </div>

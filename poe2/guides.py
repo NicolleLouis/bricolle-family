@@ -1,5 +1,9 @@
 # Each key maps to templates/poe2/<section>/<slug>.html.
 FARMING = {
+    "ritual": {
+        "title": "Ritual · The King in the Mists and The Bodach",
+        "summary": "Compare six routes to decide where to start and when to sell your fragments.",
+    },
     "the-aberration": {
         "title": "The Aberration · Expedition",
         "language": "en",
@@ -11,24 +15,28 @@ FARMING = {
     },
     "expedition-logbook": {
         "title": "Expedition Logbook",
-        "summary": "Vise les doubles drapeaux et compare le coût de 10 maps en alch and go ou à 6 mods.",
+        "summary": "Target double flags and compare the cost of 10 alch-and-go maps with 10 six-mod maps.",
     },
     "grand-expedition": {
         "title": "Grand Expedition · Alch and go",
-        "summary": "Une map T15, une Orb of Alchemy et un seul objectif : ouvrir tous les coffres de currency.",
+        "summary": "Use one Orb of Alchemy on a T15 map and open every currency chest.",
     },
 }
 CRAFT = {
+    "massive-mitts": {
+        "title": "Massive Mitts · Master at Arms",
+        "summary": "Roll +2 to Level of all Melee Skills or pair a premium T1 prefix with T1 Armour against Elemental Damage or T2 Elemental Resistance.",
+    },
     "magic-rings": {
-        "title": "Anneaux magiques · Transmutation et augmentation",
-        "summary": "Compare neuf combinaisons d’orbes sur trois familles de bases et prépare tes lots.",
+        "title": "Magic Rings · Transmutation and Augmentation",
+        "summary": "Compare nine orb pairs across three ring families and plan your batches.",
     },
     "essence-reroll": {
         "title": "Essence reroll",
-        "summary": "Compare le gain moyen d’un reroll à la vente de trois essences identiques.",
+        "summary": "Compare the expected value of a reroll with selling three identical essences.",
     },
     "hysteria-boots": {
         "title": "Drakeskin Boots · Essence of Hysteria",
-        "summary": "Ajoute 30 % de vitesse de déplacement en visant le remplacement du préfixe le moins utile.",
+        "summary": "Aim to replace the least useful prefix with 30% increased Movement Speed.",
     },
 }

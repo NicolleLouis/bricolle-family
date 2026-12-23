@@ -7,8 +7,8 @@
     try {
         const saved = JSON.parse(localStorage.getItem(key));
         status.textContent = saved?.updated
-            ? "Dernière saisie de prix · " + new Date(saved.updated).toLocaleString("fr-FR")
-            : "Aucun prix saisi";
+            ? "Last price update · " + new Date(saved.updated).toLocaleString("en-GB")
+            : "No prices entered";
         // Keep submitted values aligned with the server-rendered result or errors.
         if (saved && !location.search) {
             for (const field of fields) {
@@ -16,7 +16,7 @@
             }
         }
     } catch {
-        status.textContent = "Sauvegarde locale indisponible";
+        status.textContent = "Local storage unavailable";
     }
 
     form.addEventListener("submit", () => {
@@ -25,7 +25,7 @@
         try {
             localStorage.setItem(key, JSON.stringify(prices));
         } catch {
-            status.textContent = "Sauvegarde locale indisponible";
+            status.textContent = "Local storage unavailable";
         }
     });
 })();

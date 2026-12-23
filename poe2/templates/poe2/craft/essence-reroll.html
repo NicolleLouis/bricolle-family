@@ -1,17 +1,14 @@
 {% extends "poe2/guide.html" %}
 {% block guide_content %}
-<p>À la <a href="https://www.poe2wiki.net/wiki/Reforging_Bench">Reforging Bench</a>,
-trois essences identiques donnent une essence aléatoire du même rang (Greater ou Perfect).
-Les deux rangs utilisent les mêmes fréquences observées sur 18 résultats, hors Infinite recyclées.
-Les essences sans cours ou cotées sous {{ minimum_sale_price|floatformat:"1" }} chaos sont considérées comme invendues et rapportent 0 chaos.</p>
+<p>At the <a href="https://www.poe2wiki.net/wiki/Reforging_Bench">Reforging Bench</a>, combine three identical essences to roll a random essence of the same tier (Greater or Perfect). Both tiers use frequencies from 18 observed outcomes, excluding recycled Infinite Essences. Essences without a quote or worth less than {{ minimum_sale_price|floatformat:"1" }} chaos count as unsold and contribute zero revenue.</p>
 {% if averages %}
-    {% if stale %}<p class="alert alert-warning">poe.ninja est indisponible. Calcul basé sur les derniers cours enregistrés.</p>{% endif %}
+    {% if stale %}<p class="alert alert-warning">poe.ninja is unavailable. Using the last saved prices.</p>{% endif %}
     <div class="row g-2 mb-3">
         {% for average in averages %}
         <div class="col-md">
             <div class="card card-body">
-                <h2 class="h5">{{ average.rank }} · {{ average.count }} essences cotées</h2>
-                <span>Valeur moyenne obtenue <strong>{{ average.expected|floatformat:"1" }} chaos</strong></span>
+                <h2 class="h5">{{ average.rank }} · {{ average.count }} priced essences</h2>
+                <span>Average outcome value <strong>{{ average.expected|floatformat:"1" }} chaos</strong></span>
             </div>
         </div>
         {% endfor %}
@@ -19,21 +16,21 @@ Les essences sans cours ou cotées sous {{ minimum_sale_price|floatformat:"1" }}
     {% if exalted_per_chaos %}
     <p><strong>1 chaos = {{ exalted_per_chaos|floatformat:"1" }} exalted</strong></p>
     {% else %}
-    <p class="text-muted">Taux indisponible. Tous les prix sont en chaos.</p>
+    <p class="text-muted">Exchange rate unavailable. All prices are in chaos.</p>
     {% endif %}
     {% for title, rows in sections %}
     <section class="mb-4">
         <h2 class="h4">{{ title }} <span class="badge {% if forloop.first %}bg-success{% else %}bg-secondary{% endif %}">{{ rows|length }}</span></h2>
         {% if forloop.first %}
         <div class="d-flex flex-wrap gap-2 mb-3">
-            <span class="badge bg-warning text-dark">Semi-intéressant · 50 à &lt; 100 %</span>
-            <span class="badge bg-primary">Intéressant · 100 à &lt; 200 %</span>
-            <span class="badge bg-success">Très intéressant · ≥ 200 %</span>
+            <span class="badge bg-warning text-dark">Moderate · 50 to &lt; 100%</span>
+            <span class="badge bg-primary">Good · 100 to &lt; 200%</span>
+            <span class="badge bg-success">Excellent · ≥ 200%</span>
         </div>
         {% else %}
         <div class="d-flex flex-wrap gap-2 mb-3">
-            <span class="badge bg-warning text-dark">0,5 à &lt; 1 chaos</span>
-            <span class="badge bg-primary">1 à 2 chaos</span>
+            <span class="badge bg-warning text-dark">0.5 to &lt; 1 chaos</span>
+            <span class="badge bg-primary">1 to 2 chaos</span>
             <span class="badge bg-success">&gt; 2 chaos</span>
         </div>
         {% endif %}
@@ -43,14 +40,14 @@ Les essences sans cours ou cotées sous {{ minimum_sale_price|floatformat:"1" }}
                 <thead><tr>
                     <th class="text-start">Essence</th>
                     {% if not forloop.first %}
-                    <th>Unité (chaos)</th>
+                    <th>Unit price (chaos)</th>
                     {% elif exalted_per_chaos %}
-                    <th>Achat unitaire (exalted)</th><th>Lot de 3 (exalted)</th>
+                    <th>Buy price (exalted)</th><th>Set of 3 (exalted)</th>
                     {% else %}
-                    <th>Unité (chaos)</th><th>Lot de 3 (chaos)</th>
+                    <th>Unit price (chaos)</th><th>Set of 3 (chaos)</th>
                     {% endif %}
                     {% if forloop.first %}
-                    <th>Gain moyen net par reroll (chaos)</th><th>Rendement</th>
+                    <th>Average net profit per reroll (chaos)</th><th>Return</th>
                     {% endif %}
                 </tr></thead>
                 <tbody>
@@ -72,10 +69,10 @@ Les essences sans cours ou cotées sous {{ minimum_sale_price|floatformat:"1" }}
                 </tbody>
             </table>
         </div>
-        {% else %}<p>Aucune essence dans cette catégorie.</p>{% endif %}
+        {% else %}<p>No essences in this category.</p>{% endif %}
     </section>
     {% endfor %}
 {% else %}
-    <p class="alert alert-warning">Aucun cours disponible pour les essences Greater et Perfect.</p>
+    <p class="alert alert-warning">No prices available for Greater or Perfect Essences.</p>
 {% endif %}
 {% endblock %}

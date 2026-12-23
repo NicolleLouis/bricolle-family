@@ -4,7 +4,7 @@ from django.db import models
 
 
 class TitledEntry(models.Model):
-    title = models.CharField("Titre", max_length=200)
+    title = models.CharField("Title", max_length=200)
 
     class Meta:
         abstract = True
@@ -16,12 +16,12 @@ class TitledEntry(models.Model):
 
 class Reference(TitledEntry):
     class Category(models.TextChoices):
-        GENERAL = "general", "Général"
+        GENERAL = "general", "General"
         BUILD = "build", "Build guides"
         TRADE = "trade", "Trade links"
 
     description = models.TextField("Description", blank=True)
-    category = models.CharField("Catégorie", max_length=10, choices=Category.choices)
+    category = models.CharField("Category", max_length=10, choices=Category.choices)
     url = models.URLField(max_length=2000)
 
 
@@ -54,3 +54,24 @@ class MarketSnapshotAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request):
         return False
+
+
+class MassiveMittsPrices(models.Model):
+    owner = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    item_level = models.PositiveSmallIntegerField("Item level", default=80)
+    base = models.DecimalField("Base", max_digits=12, decimal_places=4)
+    sale = models.DecimalField("+2 Melee Skills sale price", max_digits=12, decimal_places=4)
+    armour_sale = models.PositiveIntegerField("T1 Armour combo sale price", null=True, blank=True)
+    currencies = (("chaos", "Chaos"), ("exalted", "Exalted"), ("divine", "Divine"))
+    base_currency = models.CharField("Purchase currency", max_length=7, choices=currencies, default="chaos")
+    resistance_sale = models.PositiveIntegerField("T2 Resistance combo sale price", default=4)
+    resistance_currency = models.CharField("Resistance combo currency", max_length=7, choices=currencies, default="chaos")
+    armour_currency = models.CharField("Armour combo currency", max_length=7, choices=currencies, default="chaos")
+    sale_currency = models.CharField("Sale currency", max_length=7, choices=currencies, default="chaos")
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+@admin.register(MassiveMittsPrices)
+class MassiveMittsPricesAdmin(admin.ModelAdmin):
+    list_display = ("owner", "item_level", "base", "base_currency", "sale", "sale_currency", "armour_sale", "armour_currency",
+                    "resistance_sale", "resistance_currency", "updated_at")

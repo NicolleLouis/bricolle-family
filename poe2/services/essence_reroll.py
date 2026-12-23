@@ -75,5 +75,5 @@ class EssenceReroll:
             "minimum_sale_price": cls.minimum_sale_price,
             "exalted_per_chaos": 1 / chaos_per_exalted if chaos_per_exalted else None,
             "averages": averages,
-            "sections": [("À reroll", reroll), ("À vendre", sell)],
+            "sections": [("Reroll", reroll), ("Sell", sell)],
         }

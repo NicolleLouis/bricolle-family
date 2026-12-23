@@ -3,25 +3,25 @@
 {% block guide_content %}
 <div class="row g-3 mb-4">
     <section class="col-md-4">
-        <h2 class="h5">1 · Acheter une base normale</h2>
-        <p>Trie les anneaux par ilvl de 75 à 81. Le pool change à 79 (Mana Regeneration Rate) et 81 (Chaos Resistance).</p>
-        <p><a href="https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAAAA32Q4YrDIBCE32V-S4nGxOirHKV41iuC0aKmEILvXrzjSgqX21877DfL7mzIRZclQ22I9-JigEK2Zkn601tU8j3PUB8bynq3UNDhCoIv54tNbXCuZNvJDe4KBTffvTOunJr_whnrOiYk42j0HwSTHZXTKIbuiKCjoL0Yey6OiL4XbGCc_UNIKvgkKWfHd7CeTyMbJOqZ_P5s4hIKCB7aL7ZlNbsARWtDXq__JHTZ6V1rdLG3mNa3oLUxNueY1lNy4dbSdv7hX_vFUAmSTq6820JMs_aorZ5T4MxNwQEAAA" target="_blank" rel="noopener">Toutes les bases normales · ilvl 75+ ↗</a><br>
-            <small>Cette recherche inclut les niveaux 82 et plus. Écarte-les pour ce craft.</small></p>
-        <label for="level">Niveau d’objet du lot</label>
+        <h2 class="h5">1 · Buy a normal base</h2>
+        <p>Sort rings by item level from 75 to 81. The modifier pool changes at 79 (Mana Regeneration Rate) and 81 (Chaos Resistance).</p>
+        <p><a href="https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAAAA32Q4YrDIBCE32V-S4nGxOirHKV41iuC0aKmEILvXrzjSgqX21877DfL7mzIRZclQ22I9-JigEK2Zkn601tU8j3PUB8bynq3UNDhCoIv54tNbXCuZNvJDe4KBTffvTOunJr_whnrOiYk42j0HwSTHZXTKIbuiKCjoL0Yey6OiL4XbGCc_UNIKvgkKWfHd7CeTyMbJOqZ_P5s4hIKCB7aL7ZlNbsARWtDXq__JHTZ6V1rdLG3mNa3oLUxNueY1lNy4dbSdv7hX_vFUAmSTq6820JMs_aorZ5T4MxNwQEAAA" target="_blank" rel="noopener">All normal bases · ilvl 75+ ↗</a><br>
+            <small>This search includes item levels 82 and above. Skip those rings for this craft.</small></p>
+        <label for="level">Batch item level</label>
         <select id="level" class="form-select">{% for level in levels %}<option>{{ level }}</option>{% endfor %}</select>
     </section>
     <section class="col-md-4">
-        <h2 class="h5">2 · Transmuter</h2>
-        <p>Compare le premier affixe explicite à la liste ci-dessous. Ignore l’implicite de la base.</p>
+        <h2 class="h5">2 · Use an Orb of Transmutation</h2>
+        <p>Check the first explicit modifier against the list below. Ignore the base implicit.</p>
     </section>
     <section class="col-md-4">
-        <h2 class="h5">3 · Augmenter</h2>
-        <p>Vends si tu obtiens un préfixe et un suffixe de la liste. Le calcul valorise tout échec à zéro.</p>
+        <h2 class="h5">3 · Use an Orb of Augmentation</h2>
+        <p>Sell rings with both a listed prefix and a listed suffix. Failed crafts have zero resale value.</p>
     </section>
 </div>
 <section class="card mb-4" aria-labelledby="augment-title">
     <div class="card-header bg-success text-white">
-        <h2 id="augment-title" class="h5 mb-0">Augmente si tu vois un seul de ces affixes au tier indiqué</h2>
+        <h2 id="augment-title" class="h5 mb-0">Augment only if the ring has one of these modifiers at the indicated tier</h2>
     </div>
     <div class="card-body row g-3">
         <div class="col-lg-7">
@@ -34,57 +34,54 @@
                 <li>Adds <strong>1–4</strong> to <strong>60–71</strong> Lightning Damage to Attacks</li>
                 <li>Adds <strong>12–19</strong> to <strong>22–32</strong> Physical Damage to Attacks</li>
                 <li><strong>+120–139</strong> to maximum Life</li>
-                <li><strong>16–19%</strong> increased Rarity of Items found <small>(prefix uniquement)</small></li>
+                <li><strong>16–19%</strong> increased Rarity of Items found <small>(prefix only)</small></li>
             </ul>
         </div>
         <div class="col-lg-5">
-            <h3 class="h6">Suffixes <span class="badge bg-success">T1 ou T2</span></h3>
+            <h3 class="h6">Suffixes <span class="badge bg-success">T1 or T2</span></h3>
             <ul class="list-unstyled">
-                <li><strong>+36%</strong> ou plus · Fire Resistance</li>
-                <li><strong>+36%</strong> ou plus · Cold Resistance</li>
-                <li><strong>+36%</strong> ou plus · Lightning Resistance</li>
-                <li><strong>+20%</strong> ou plus · Chaos Resistance</li>
+                <li><strong>+36%</strong> or more · Fire Resistance</li>
+                <li><strong>+36%</strong> or more · Cold Resistance</li>
+                <li><strong>+36%</strong> or more · Lightning Resistance</li>
+                <li><strong>+20%</strong> or more · Chaos Resistance</li>
             </ul>
-            <h3 class="h6">Suffix <span class="badge bg-success">T1 uniquement</span></h3>
-            <strong>+15%</strong> ou plus · all Elemental Resistances
+            <h3 class="h6">Suffix <span class="badge bg-success">T1 only</span></h3>
+            <strong>+15%</strong> or more · all Elemental Resistances
         </div>
     </div>
     <div class="card-footer text-danger">
-        <strong>Ne dépense pas d’Augment</strong> si l’affixe est absent de la liste, de tier inférieur ou si l’anneau a déjà deux affixes.
+        <strong>Save your Orb of Augmentation</strong> if the modifier is missing from this list, below the required tier or the ring already has two modifiers.
     </div>
 </section>
 <details class="card p-3 mb-3">
-    <summary class="fw-bold">Probabilités par orbe et poids des affixes</summary>
+    <summary class="fw-bold">Orb probabilities and modifier weights</summary>
     <div class="table-responsive"><table class="table text-nowrap">
-        <thead><tr><th>Orbe</th><th>Préfixes visés / total</th><th>Suffixes visés / total</th><th>Transmutation</th><th>Ajout préfixe</th><th>Ajout suffixe</th></tr></thead>
+        <thead><tr><th>Orb</th><th>Target prefixes / total</th><th>Target suffixes / total</th><th>Transmutation</th><th>Add prefix</th><th>Add suffix</th></tr></thead>
         <tbody id="odds"></tbody>
     </table></div>
-    <p>Estimation par poids de <a href="https://poe2db.tw/us/Rings#ModifiersCalc">PoE2DB</a> au 21/12/2026.
-        La transmutation combine les deux pools. L’augmentation utilise uniquement le pool opposé.
-        <a href="https://poe2db.tw/us/Minimum_Modifier_Level">Niveaux minimums</a> de 1, 44 et 70.
-        Si une famille disparaît, son meilleur tier disponible reste éligible.</p>
-    <p class="mb-0">Cibles inspirées du build populaire sur <a href="https://poe.ninja/poe2/builds">poe.ninja</a>.
-        Les filtres Trade portent sur les valeurs, pas les tiers. Vérifie notamment les plages de dégâts et la rareté en préfixe.</p>
+    <p>Estimated using weights from <a href="https://poe2db.tw/us/Rings#ModifiersCalc">PoE2DB</a> as of 21 December 2026. Transmutation draws from both pools. Augmentation draws only from the opposite pool.
+        <a href="https://poe2db.tw/us/Minimum_Modifier_Level">Minimum modifier levels</a> are 1, 44 and 70. If a family would be excluded, its highest available tier remains eligible.</p>
+    <p class="mb-0">Targets inspired by a popular build on <a href="https://poe.ninja/poe2/builds">poe.ninja</a>. Trade filters use values rather than tiers. Check damage ranges and the Item Rarity prefix carefully.</p>
 </details>
 {{ rates|json_script:"ring-rates" }}
-{% if stale %}<p class="small text-warning-emphasis">Cours poe.ninja anciens ou indisponibles.</p>{% endif %}
+{% if stale %}<p class="small text-warning-emphasis">poe.ninja prices are stale or unavailable.</p>{% endif %}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <nav class="nav nav-pills">
-        <button class="nav-link active" id="compare">Rentabilité</button>
-        <button class="nav-link" id="plan">Préparer un lot</button>
+        <button class="nav-link active" id="compare">Profitability</button>
+        <button class="nav-link" id="plan">Plan a batch</button>
     </nav>
     <small id="saved" class="text-muted"></small>
 </div>
 <section id="comparison">
-    <p>Pour chaque famille choisie, saisis le coût de la base et les deux prix de vente. Indique 0 pour un invendu.</p>
+    <p>Enter the base cost and both sale prices for each selected family. Use 0 for an unsold item.</p>
     <div class="row g-3">
     {% for name, buy, life, no_life in bases %}
         <div class="col-lg-4"><div class="card shadow-sm h-100 p-3 base">
             <h2 class="h6">T{{ forloop.counter }} · {{ name }}</h2>
             <div class="input-group mb-2">
                 <a class="btn btn-outline-primary" href="{{ buy }}" target="_blank" rel="noopener">Base ↗</a>
-                <input class="form-control" aria-label="Achat T{{ forloop.counter }}" type="number" step="any" min="0" id="buy{{ forloop.counter }}">
-                <select class="form-select" aria-label="Devise achat T{{ forloop.counter }}" id="cost{{ forloop.counter }}"><option>Chaos</option><option>Exalt</option><option>Divine</option></select>
+                <input class="form-control" aria-label="Purchase price T{{ forloop.counter }}" type="number" step="any" min="0" id="buy{{ forloop.counter }}">
+                <select class="form-select" aria-label="Purchase currency T{{ forloop.counter }}" id="cost{{ forloop.counter }}"><option>Chaos</option><option value="Exalt">Exalted</option><option>Divine</option></select>
             </div>
             {% include "poe2/craft/_ring-price.html" with link=life label="Life" family=forloop.counter prefix="0" %}
             {% include "poe2/craft/_ring-price.html" with link=no_life label="No Life" family=forloop.counter prefix="other" %}
@@ -94,10 +91,10 @@
     </div>
     <div class="d-flex align-items-center gap-3 mt-3">
         <button id="save" class="btn btn-primary" type="button">Save</button>
-        <span id="status" role="status">Enregistre les prix dans ce navigateur et calcule le meilleur duo par famille.</span>
+        <span id="status" role="status">Save prices in this browser and calculate the best orb pair for each family.</span>
     </div>
 </section>
-<label class="mt-2 fw-bold" for="tier">Famille pour les résultats et les lots</label>
+<label class="mt-2 fw-bold" for="tier">Ring family for results and batches</label>
 <select id="tier" class="form-select my-2">
     {% for name, buy, life, no_life in bases %}<option value="{{ forloop.counter0 }}">T{{ forloop.counter }} · {{ name }}</option>{% endfor %}
 </select>
@@ -105,29 +102,28 @@
     <h2 class="h5" id="distribution-title"></h2>
     <div id="weighted" class="row g-2 mb-3"></div>
     <div class="table-responsive"><table class="table table-sm text-nowrap">
-        <thead><tr><th>Résultat</th><th>Proba par base</th><th>Vente (chaos)</th><th>Recette / base</th></tr></thead>
+        <thead><tr><th>Outcome</th><th>Chance per base</th><th>Sale price (chaos)</th><th>Revenue / base</th></tr></thead>
         <tbody id="distribution"></tbody>
         <tfoot><tr><th>Total</th><th>100 %</th><td colspan="2"></td></tr></tfoot>
     </table></div>
     <p class="mb-1" id="hit-shares"></p>
-    <small>Montants en chaos. La recette par base pondère chaque prix par sa probabilité.</small>
+    <small>Amounts in chaos. Revenue per base weights each sale price by its probability.</small>
 </section>
 <section class="card p-3 shadow-sm mb-3" id="planner" hidden>
     <div class="row g-2">
-        <label class="col-md-4">Duo d’orbes<select class="form-select" id="pair"><option value="">Meilleure espérance</option></select></label>
-        <label class="col-md-4">Bases par lot<input class="form-control" id="size" type="number" min="1" max="100000" value="50"></label>
-        <label class="col-md-4">Nombre de lots<input class="form-control" id="batches" type="number" min="1" max="100000" value="1"></label>
+        <label class="col-md-4">Orb pair<select class="form-select" id="pair"><option value="">Highest expected profit</option></select></label>
+        <label class="col-md-4">Bases per batch<input class="form-control" id="size" type="number" min="1" max="100000" value="50"></label>
+        <label class="col-md-4">Number of batches<input class="form-control" id="batches" type="number" min="1" max="100000" value="1"></label>
     </div>
     <output id="shopping" class="mt-3"></output>
 </section>
 <div class="table-responsive">
     <table class="table table-hover bg-white text-nowrap">
-        <thead><tr><th>Transmutation</th><th>Augmentation</th><th>Réussite finale</th><th>Coût moyen</th><th>Net moyen</th></tr></thead>
+        <thead><tr><th>Transmutation</th><th>Augmentation</th><th>Final success chance</th><th>Average cost</th><th>Average net profit</th></tr></thead>
         <tbody id="strategies"></tbody>
     </table>
 </div>
-<p class="small">Montants en chaos par base. Coût moyen = achat + transmutation + probabilité de passer la première étape × augmentation.
-    Net moyen = somme des probabilités de chaque résultat × son prix de vente, moins le coût moyen.</p>
+<p class="small">Amounts in chaos per base. Average cost includes the base, transmutation and the chance of passing the first step multiplied by the augmentation cost. Average net profit equals probability-weighted revenue minus average cost.</p>
 {{ levels|json_script:"ring-levels" }}
 {{ qualities|json_script:"ring-qualities" }}
 <script src="{% static 'poe2/magic-rings.js' %}" data-owner="{{ request.user.pk }}" defer></script>

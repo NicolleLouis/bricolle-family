@@ -30,7 +30,7 @@ test("Compute saves prices per user and reload preserves the timestamp and submi
     const saved = [...storage.values()][0];
     const restored = visit(1);
     assert.deepEqual(restored.fields.map(field => field.value), ["0", "1.5"]);
-    assert.ok(restored.status.textContent.includes(new Date(JSON.parse(saved).updated).toLocaleString("fr-FR")));
+    assert.ok(restored.status.textContent.includes(new Date(JSON.parse(saved).updated).toLocaleString("en-GB")));
     assert.equal(visit(1, "?base=9").fields[0].value, "");
     assert.equal(visit(2).fields[1].value, "");
     assert.deepEqual([...storage.values()], [saved]);

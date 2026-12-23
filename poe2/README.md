@@ -1,26 +1,24 @@
-# Guides POE2
+# POE2 guides
 
-Copier `templates/poe2/craft/example.html` ou `templates/poe2/farming/example.html`
-sous un nom court, par exemple `arc-rare.html`. Les exemples restent hors catalogue.
+Write all guides and interface text in English. Use the English game client's names
+for affixes, orbs, currencies, items and skills.
 
-Dans `guides.py`, ajouter la clé correspondant au nom du fichier dans
-`CRAFT` ou `FARMING`.
+Copy `templates/poe2/craft/example.html` or `templates/poe2/farming/example.html`
+to a short filename such as `rare-bow.html`. Keep examples out of the catalogue.
+Add a matching key to `CRAFT` or `FARMING` in `guides.py`.
 
 ```python
 CRAFT = {
-    "arc-rare": {"title": "Arc rare", "summary": "Préparer la base et estimer le budget."},
+    "rare-bow": {"title": "Rare Bow", "summary": "Prepare the base and estimate the budget."},
 }
 ```
 
-Lancer `make start` puis ouvrir `/poe2/craft/arc-rare/` avec un compte staff.
-Pour le farming, utiliser `/poe2/farming/<slug>/`. Remplacer les liens Trade
-par les recherches pertinentes et versionner le catalogue avec le template.
+Run `make start` and open `/poe2/craft/rare-bow/` or `/poe2/farming/<slug>/` as staff.
+Replace the Trade links with relevant searches and commit the template and catalogue together.
 
-Le bloc `guide_content` accepte du HTML libre. Charger `{% load poe2_prices %}`
-dans chaque template qui utilise des prix. Exemples pour Conquerors of Wraeclast :
+Use HTML in the `guide_content` block. Load `{% load poe2_prices %}` in templates
+that display prices. Use English poe.ninja names and chaos, exalted or divine units.
 
-- `{% price "Orb of Alchemy" %}` affiche les trois équivalents.
-- `{% price "Essences:Essence of Battle" 5 "exalted" %}` estime le lot.
-- `{% price "Fragments:An Audience with the King" 1 "divine" %}` affiche le prix en Divine.
-
-Utiliser les noms anglais de poe.ninja et les unités chaos, exalted ou divine.
+- `{% price "Orb of Alchemy" %}` shows all three currency equivalents.
+- `{% price "Essences:Essence of Battle" 5 "exalted" %}` estimates a batch price.
+- `{% price "Fragments:An Audience with the King" 1 "divine" %}` shows the price in Divine Orbs.

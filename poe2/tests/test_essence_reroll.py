@@ -45,12 +45,12 @@ def test_shared_essence_snapshot_and_separate_ranks(admin_client):
         admin_client.get("/poe2/craft/hysteria-boots/")
         page = admin_client.get(path, {"pool": "mixed"})
         assert [group["expected"] for group in page.context["averages"]] == [Decimal(579) / 9998, Decimal(5211) / 9998]
-        assert "mixte" not in page.content.decode()
+        assert "mixed" not in page.content.decode()
         assert "Greater Essence of Ice" in page.content.decode()
         assert fetch.call_count == 1
         MarketSnapshot.objects.update(fetched_at=timezone.now() - timedelta(minutes=61))
         fetch.side_effect = ValueError
-        assert "derniers cours" in admin_client.get(path).content.decode()
+        assert "last saved prices" in admin_client.get(path).content.decode()
         assert fetch.call_count == 2
 
 
@@ -97,12 +97,12 @@ def test_only_reroll_purchases_use_exalted(admin_client, monkeypatch):
     page = admin_client.get("/poe2/craft/essence-reroll/")
     html = page.content.decode().replace(",", ".")
     assert "1 chaos = 40.2 exalted" in html
-    purchases, sales = html.split("À vendre")
-    assert "Achat unitaire (exalted)" in purchases
+    purchases, sales = html.split("Sell")
+    assert "Buy price (exalted)" in purchases
     assert "<td>1.2</td>" in purchases and "<td>3.7</td>" in purchases
-    assert "Unité (chaos)" in sales and "<td>1.0</td>" in sales
+    assert "Unit price (chaos)" in sales and "<td>1.0</td>" in sales
     assert str(page.context["sections"][0][1][0]["gain"]) == "0.3915"
-    for heading in ("Lot de 3", "Gain moyen", "Rendement"):
+    for heading in ("Set of 3", "Average net profit", "Return"):
         assert heading in purchases and heading not in sales
     assert sales.split("</table>")[0].count("<td") == 1
 

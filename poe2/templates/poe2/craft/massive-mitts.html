@@ -1,0 +1,166 @@
+{% extends "poe2/guide.html" %}
+{% block guide_content %}
+<div class="row g-3 mb-4">
+    <section class="col-md-6">
+        <h2 class="h5">1. Buy normal Massive Mitts</h2>
+        <p>At item level 75, added Physical, Fire, Cold and Lightning Damage to Attacks can roll T1. Enter the actual item level below.</p>
+    </section>
+    <section class="col-md-6">
+        <h2 class="h5">2. Use an Orb of Transmutation and check the modifier</h2>
+        <p>Sell immediately if you roll <strong>+2 to Level of all Melee Skills</strong>.</p>
+        <p>Otherwise, follow the first-roll table for your chosen strategy. It tells you which Orb of Augmentation to use or when to discard the pair.</p>
+    </section>
+</div>
+<section class="card card-body shadow-sm mb-4">
+    <h2 class="h5">My trade prices</h2>
+    <form method="post" class="row g-3">
+        {% csrf_token %}
+        {% include "poe2/craft/_mitts-price.html" with trade_url="https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAAAA1VOQQoCMRD7iuTcqwj9w75AFhl1hIFuu8zMLiylf5cqQs0pIQlJhTn5ZogVZXUpGRHGj03pnhgtwI-VETGRmex8msTdED41Q7zWX4DyEwEvSc7ajbnNg_zGboMeqJKKH38XctGFUt-XtKduLZIRL-fW8QY98_6CtgAAAA" amount=form.base currency=form.base_currency converted=base_chaos description="Normal bases · ilvl 75+" %}
+        {% include "poe2/craft/_mitts-price.html" with trade_url="https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAAAA1WPXQrCMBCEryLzHASLoM0degIpZW1SWUh_yG6LpeTuEotQ52mX2dmP2SBKOgvshnFSHgdYiG_nSM_gkQx0nTwsKhLhxZ8qVhWYb0xgH9vvgAYHg46D-rgb7GDh31PglvWcA015ud-uZQGDhcLsM7XnAbZIBo4lMx1sR0F8qlN9-LdzmsN-GCNF1vWvQ08vbpGyPqPdavHkAAAA" amount=form.sale currency=form.sale_currency converted=sale_chaos description="Sale price with or without a prefix" %}
+        {% include "poe2/craft/_mitts-price.html" with trade_url=trades.armour amount=form.armour_sale currency=form.armour_currency converted=armour_chaos optional=True description="38–43% of Armour also applies to Elemental Damage" %}
+        {% include "poe2/craft/_mitts-price.html" with trade_url=trades.resistance amount=form.resistance_sale currency=form.resistance_currency converted=resistance_chaos optional=True description="+36–40% to Fire, Cold or Lightning Resistance" %}
+        <p class="small text-muted mb-0">Premium T1 prefixes include maximum Life, flat Armour and increased Armour. Enter 0 to disable either combo.</p>
+        <div class="col-sm-6 col-lg-3">{{ form.item_level.label_tag }} {{ form.item_level }} {{ form.item_level.errors }}</div>
+        <div class="col-sm-auto align-self-end"><button class="btn btn-primary">Save and calculate</button></div>
+    </form>
+    {% if form.instance.pk and not form.errors %}
+        <small class="mt-2 text-muted">Last saved on {{ form.instance.updated_at|date:"d M Y, H:i" }}
+            ({{ form.instance.updated_at|timesince }} ago)</small>
+        {% if base_chaos == None or sale_chaos == None or armour_chaos == None or resistance_chaos == None %}
+            <p class="text-warning mb-0">Exchange rate unavailable. Your prices are still saved.</p>
+        {% endif %}
+    {% endif %}
+</section>
+<h2 class="h4">Profit per attempt · chaos</h2>
+<p>poe.ninja prices · Conquerors of Wraeclast
+    {% if stale %}<span class="badge bg-warning text-dark">Stale or unavailable prices</span>{% endif %}
+</p>
+{% if not complete and form.instance.pk %}<p class="alert alert-warning">Some prices are missing. Only priced strategies can be recommended.</p>{% endif %}
+{% if leaders %}
+<div class="row g-3 mb-4">
+    {% for strategy in leaders %}
+    <div class="col-12{% if leaders|length > 1 %} col-lg-6{% endif %}">
+    <section class="card card-body h-100 {% if strategy == best %}border-success{% else %}border-primary{% endif %}">
+        <h3 class="h5">
+            {% if strategy == best %}Highest net profit per attempt{% endif %}
+            {% if strategy == best_roi and strategy == best %} · {% endif %}
+            {% if strategy == best_roi %}Highest percentage return{% endif %}
+        </h3>
+
+        <p class="fs-5">
+            <span{% if strategy == best %} class="fw-bold text-success"{% endif %}>+{{ strategy.profit|floatformat:4 }} chaos / attempt</span>
+            · <span{% if strategy == best_roi %} class="fw-bold text-primary"{% endif %}>+{{ strategy.roi|floatformat:2 }} %</span>
+        </p>
+        <h4 class="h6 bg-dark text-white rounded p-2">Start with {% if strategy.quality != "Normal" %}{{ strategy.quality }} {% endif %}Orb of Transmutation</h4>
+        <table class="table table-sm align-middle">
+            <thead><tr><th>First roll</th><th>Action</th><th>Sell if you add</th></tr></thead>
+            <tbody>
+                <tr><td>+2 to Level of all Melee Skills</td><td><span class="badge bg-success">Sell now</span></td><td>—</td></tr>
+                <tr>
+                    <td>Premium T1 prefix<small class="d-block text-muted">+140–159 to maximum Life<br>+160–190 to Armour<br>92–100% increased Armour</small></td>
+                    {% if strategy.augmentation %}
+                    <td><span class="badge bg-primary">Augment · {{ strategy.augmentation }}</span></td>
+                    <td>+2 Melee Skills{% if armour_chaos %}<br>or T1 Armour below{% endif %}{% if resistance_chaos %}<br>or T2 Resistance below{% endif %}</td>
+                    {% else %}<td class="text-danger">Discard</td><td>—</td>{% endif %}
+                </tr>
+                <tr><td>T1 Armour<small class="d-block text-muted">38–43% of Armour also applies to Elemental Damage</small></td>
+                    {% if strategy.armour_orb %}<td><span class="badge bg-primary">Augment · {{ strategy.armour_orb }}</span></td><td>Premium T1 prefix</td>
+                    {% else %}<td class="text-danger">Discard</td><td>—</td>{% endif %}
+                </tr>
+                <tr><td>T2 Resistance<small class="d-block text-muted">+36–40% to Fire, Cold or Lightning Resistance</small></td>
+                    {% if strategy.resistance_orb %}<td><span class="badge bg-primary">Augment · {{ strategy.resistance_orb }}</span></td><td>Premium T1 prefix</td>
+                    {% else %}<td class="text-danger">Discard</td><td>—</td>{% endif %}
+                </tr>
+                <tr><td>Any other roll</td><td class="text-danger">Discard</td><td>—</td></tr>
+            </tbody>
+        </table>
+        <p class="small">Blue labels indicate which Orb of Augmentation to use. Augment once, then discard any miss. Hybrid prefixes do not qualify.</p>
+        <p class="small text-muted">Sale chances per base · +2 {{ strategy.chance|floatformat:3 }}% · Armour {{ strategy.armour_chance|floatformat:3 }}% · Resistance {{ strategy.resistance_chance|floatformat:3 }}%</p>
+        {% with batch=strategy.batch %}
+        {% if batch %}
+        <h4 class="h5">{{ batch.size }} attempts · {{ batch.probability|floatformat:3 }} % chance of profit</h4>
+        <p>{% if batch.simulated %}Estimate based on 100,000 validation batches with a 0.4 percentage point margin above 75%.{% else %}First batch above a 75% chance of profit for this strategy.{% endif %}</p>
+        <ul class="mb-2">
+            <li>{{ batch.size }} normal Massive Mitts</li>
+            <li>{{ batch.size }} × {% if strategy.quality != "Normal" %}{{ strategy.quality }} {% endif %}Orb of Transmutation</li>
+            {% for tier, quantity in batch.quantities.items %}
+                <li>{{ quantity }} × {% if tier != "Normal" %}{{ tier }} {% endif %}Orb of Augmentation</li>
+            {% endfor %}
+        </ul>
+        <strong>Estimated purchase budget · {{ batch.budget|floatformat:2 }} chaos + {{ batch.gold|floatformat:"0g" }} gold</strong>
+        {% if batch.quantities %}
+            <small>Average cost of materials used · {{ batch.average|floatformat:2 }} chaos. The shopping list rounds the average number of Orbs of Augmentation up. You may need more. Profit only accounts for orbs used.</small>
+        {% endif %}
+        {% else %}
+        <p>No batch confirmed above a 75% chance of profit within {{ batch_limit }} attempts.</p>
+        {% endif %}
+        {% endwith %}
+    </section>
+    </div>
+    {% endfor %}
+</div>
+{% elif complete %}
+    <p class="alert alert-warning">No strategy has a positive expected profit at these prices.</p>
+{% endif %}
+<details class="mb-3">
+    <summary>Compare single-tier strategies</summary>
+    <p>These reference rows use one augmentation tier for all eligible rolls. The recommendations above can mix tiers or skip individual rolls to maximize profit or return.</p>
+<div class="table-responsive">
+    <table class="table text-end align-middle">
+        <thead><tr><th class="text-start">Transmutation</th><th>Augmentation</th>
+            <th>Augmented</th><th>+2 total</th><th>T1 Armour</th><th>T2 Elemental Resistance</th><th>Attempts / sale</th>
+            <th>Cost / attempt</th><th>Break-even +2 price</th><th>Net / attempt</th><th>Return</th><th>Verdict</th></tr></thead>
+        <tbody>
+        {% for row in rows %}
+            <tr{% if row == best %} class="table-success"{% elif row == best_roi %} class="table-primary"{% endif %}>
+                <th class="text-start">{{ row.quality }}<small class="d-block fw-normal">{{ row.price|floatformat:5|default:"Unavailable" }}</small></th>
+                <td>{% if row.augmentation %}{{ row.augmentation }}<small class="d-block">{{ row.extra_price|floatformat:5|default:"Unavailable" }}</small>{% else %}None{% endif %}</td>
+                <td>{{ row.eligible|floatformat:2 }} %</td>
+                <td>{{ row.chance|floatformat:3 }} %<small class="d-block text-muted">including {{ row.direct|floatformat:3 }} % direct</small></td>
+                <td>{{ row.armour_chance|floatformat:3 }} %</td>
+                <td>{{ row.resistance_chance|floatformat:3 }} %</td>
+                <td>{{ row.attempts|floatformat:1 }}</td>
+                {% if row.profit != None %}
+                    <td>{{ row.cost|floatformat:4 }}</td><td>{{ row.threshold|floatformat:2 }}</td>
+                    <td{% if row == best %} class="fw-bold text-success"{% endif %}>{{ row.profit|floatformat:4 }}</td><td{% if row == best_roi %} class="fw-bold text-primary"{% endif %}>{{ row.roi|floatformat:2 }} %</td>
+                    <td>{% if row.profit > 0 %}<strong class="text-success">Profitable</strong>
+                        {% elif row.profit < 0 %}<strong class="text-danger">Loss</strong>{% else %}Break-even{% endif %}</td>
+                {% else %}<td colspan="5" class="text-muted">Missing prices</td>{% endif %}
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p>Average cost includes one base, one Orb of Transmutation and an Orb of Augmentation only for eligible items. Rows marked “None” show transmutation alone. All +2 rolls use the same sale price.</p>
+</details>
+<details class="mb-3">
+    <summary>Should I augment a T2 Resistance for extra profit?</summary>
+    {% if resistance_chaos %}
+    <p><strong>T2 Elemental Resistance</strong> · +36–40% to Fire, Cold or Lightning Resistance with a premium prefix sells for an estimated {{ resistance_chaos|floatformat:"-4" }} chaos. If you already rolled the resistance, the extra profit equals the sale price times the premium prefix chance minus the orb cost.</p>
+    <div class="row g-2">
+        {% for pool in pools %}
+        <div class="col-md-4"><div class="card card-body h-100">
+            <strong>{{ pool.quality }} · {{ pool.premium_percent|floatformat:2 }} % chance of a premium prefix</strong>
+            {% if pool.resistance_net != None %}
+                <span class="{% if pool.fish %}text-success{% else %}text-danger{% endif %}">
+                    {% if pool.fish %}Augment T2 · +{% else %}Skip T2 · {% endif %}{{ pool.resistance_net|floatformat:3 }} chaos
+                </span>
+            {% else %}Price unavailable{% endif %}
+        </div></div>
+        {% endfor %}
+    </div>
+    {% elif resistance_chaos == None %}
+        <p>T2 Elemental Resistance · Exchange rate unavailable.</p>
+    {% else %}
+        <p>T2 Elemental Resistance · Combo disabled.</p>
+    {% endif %}
+</details>
+<details>
+    <summary>How are probabilities estimated?</summary>
+    <p>The calculator compares Normal, Greater, Perfect and Discard separately for each first roll. The highest percentage return may skip a profitable roll to keep costs low. A prefix can only roll a suffix next, and vice versa. If enabled, a T2 resistance rolled second sells at the entered price. The single-tier comparison skips resistance-first rolls when the extra expected profit is zero or negative.</p>
+    <p>The “of Dueling” suffix (level 41) has a weight of 250 in the pool of
+        <a href="https://poe2db.tw/us/Gloves_str#ModifiersCalc">Strength glove prefixes and suffixes</a>
+        available at the selected item level. Greater (44) and Perfect (70) exclude tiers below their
+        <a href="https://poe2db.tw/us/Minimum_Modifier_Level">minimum modifier level</a>, keeping the highest available tier of any family that would otherwise disappear. The +2 roll remains possible.</p>
+</details>
+{% endblock %}

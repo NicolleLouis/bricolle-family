@@ -40,11 +40,11 @@ def test_guide(admin_client, prices):
     assert path in admin_client.get("/poe2/farming/").content.decode()
     with patch("poe2.services.prices.GuidePrices.market", side_effect=prices.market):
         page = admin_client.get(path, {"map_price": "10", "rare": "1"}).content.decode()
-    assert "doubles drapeaux" in page and page.count("pathofexile.com/trade2/") == 2
+    assert "double flags as possible" in page and page.count("pathofexile.com/trade2/") == 2
     assert "Calculer" not in page and 'name="map_price"' not in page
-    assert "Rare à 3.0 Chaos" in page and "15.0 Chaos" in page
-    assert "Prix d’un Expedition Logbook" in page
-    assert "Orbes seuls" not in page and "Commence en mode cheap" not in page and "Taux de drop" not in page
+    assert "Rare at 3.0 Chaos" in page and "15.0 Chaos" in page
+    assert "Expedition Logbook price" in page
+    assert "Orbs only" not in page and "Start in cheap mode" not in page and "Drop rate" not in page
     assert "<th>11.1</th>" in page and "<th>54.1</th>" in page
 
 

@@ -39,13 +39,13 @@ class GuidePrices:
         label = f"{quantity} × {name}" if quantity else name
         values = prices.get(name.casefold())
         if not values:
-            return f"{label} (prix indisponible)"
+            return f"{label} (price unavailable)"
         amounts = []
         for currency in (unit,) if unit else self.units:
             total = Decimal(values[currency]) * int(quantity or 1)
             amount = f"{total:.8f}".rstrip("0").rstrip(".")
             amounts.append(f"{amount if amount != '0' else '<0.00000001'} {currency.title()} Orb")
-        suffix = " · cours ancien" if stale else ""
+        suffix = " · stale price" if stale else ""
         return f"{label} (≈ {' / '.join(amounts)}{suffix})"
 
     def _load(self, category):
@@ -64,7 +64,7 @@ class GuidePrices:
             response.raise_for_status()
             prices = self._convert(response.json(), category)
         except (requests.RequestException, ValueError, KeyError, TypeError, InvalidOperation):
-            logger.warning("Prix poe.ninja indisponibles pour %s", market, exc_info=True)
+            logger.warning("No poe.ninja prices for %s", market, exc_info=True)
             return (snapshot.prices if snapshot else {}), True
         MarketSnapshot.objects.update_or_create(pk=market, defaults={"prices": prices})
         return prices, False
@@ -76,7 +76,7 @@ class GuidePrices:
         if category.startswith("Unique"):
             names = {}
             for line in data["lines"]:
-                if line.get("corrupted"):
+                if line.get("corrupted") and line["name"] != "From Nothing":
                     continue
                 name = line["name"].casefold()
                 if (line.get("baseType") or "").startswith("Runemastered "):

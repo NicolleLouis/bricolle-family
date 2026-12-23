@@ -9,6 +9,7 @@ from poe2.models import Plan, Reference
 from poe2.services.essence_reroll import EssenceReroll
 from poe2.services.hysteria import HysteriaBoots
 from poe2.services.magic_rings import MagicRings
+from poe2.services.massive_mitts import MassiveMitts
 from poe2.services.plans import PersonalPlans
 from poe2.services.prices import GuidePrices
 
@@ -40,13 +41,18 @@ class HomeController:
             "section": section,
             "index_route": f"poe2:{section}",
             "detail_route": f"poe2:{section}_detail",
-            "heading": "Idées de farm" if section == "farming" else "Guides de craft",
+            "heading": "Farming guides" if section == "farming" else "Crafting guides",
         }
         if slug is None:
             return render(request, "poe2/guides.html", {**context, "catalog": catalog})
         if slug not in catalog:
             raise Http404
         context.update(guide=catalog[slug], prices=GuidePrices())
+        if section == "craft" and slug == "massive-mitts":
+            result = MassiveMitts.calculate(context["prices"], request.user, request.POST if request.method == "POST" else None)
+            if result["saved"]:
+                return redirect(request.path)
+            context.update(result)
         if section == "craft" and slug == "magic-rings":
             context.update(MagicRings.calculate(context["prices"]))
         if section == "craft" and slug == "hysteria-boots":

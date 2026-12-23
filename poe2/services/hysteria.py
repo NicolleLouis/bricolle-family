@@ -4,14 +4,14 @@ from django import forms
 
 
 class BootsPrices(forms.Form):
-    base = forms.DecimalField(label="Prix d’une base (chaos)", min_value=0, max_digits=16, decimal_places=8)
-    sale = forms.DecimalField(label="Prix de vente du craft fini (divine)", min_value=0, max_digits=16, decimal_places=8)
+    base = forms.DecimalField(label="Base price (chaos)", min_value=0, max_digits=16, decimal_places=8)
+    sale = forms.DecimalField(label="Finished boots sale price (divine)", min_value=0, max_digits=16, decimal_places=8)
 
     def __init__(self, data, quotes):
         super().__init__(data)
         for name, label in [
-            ("essence", "Prix de l’essence (chaos)"),
-            ("rate", "Prix de 1 divine (chaos)"),
+            ("essence", "Essence price (chaos)"),
+            ("rate", "Chaos per Divine Orb"),
         ]:
             if quotes[name] is None:
                 self.fields[name] = forms.DecimalField(

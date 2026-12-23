@@ -1,0 +1,83 @@
+{% extends "poe2/guide.html" %}
+{% load poe2_prices %}
+{% block guide_content %}
+{% ritual_budget as budget %}
+<div class="d-flex flex-wrap justify-content-between align-items-baseline">
+    <h2 class="h4">Average profit per route</h2>
+    <p>In Chaos Orbs · <a href="https://poe.ninja/poe2/economy/conquerorsofwraeclast/">poe.ninja</a></p>
+</div>
+{% if budget.stale %}<p class="alert alert-warning">Some prices are stale or unavailable.</p>{% endif %}
+<div class="table-responsive">
+    <table class="table table-light align-middle text-end text-nowrap">
+        <thead class="table-dark">
+            <tr><th class="text-start">Purchase</th><th class="text-start">Final step</th>
+                <th>Cost</th><th>Revenue</th><th>Net profit ↓</th><th>Return</th></tr>
+        </thead>
+        <tbody>
+        {% for route in budget.routes %}
+            <tr{% if route.net == budget.best_net and route.net > 0 %} class="table-success"{% endif %}>
+                <th class="text-start">{{ route.entry }}</th>
+                <td class="text-start">{{ route.exit }}
+                    {% if route.missing %}<small class="d-block text-muted">{{ route.missing }} item{{ route.missing|pluralize }} without a price</small>{% endif %}
+                </td>
+                <td>{{ route.cost|floatformat:2|default:"—" }}</td>
+                <td>{{ route.gross|floatformat:2|default:"—" }}</td>
+                {% if route.net != None %}
+                    <td class="fw-bold {% if route.net < 0 %}text-danger{% elif route.net > 0 %}text-success{% endif %}">
+                        {% if route.net > 0 %}+{% endif %}{{ route.net|floatformat:2 }}
+                        {% if route.net == budget.best_net and route.net > 0 %}<small class="d-block">Highest profit</small>{% endif %}
+                    </td>
+                    <td class="{% if route.net < 0 %}text-danger{% endif %}">{{ route.return_percent|floatformat:1 }} %
+                        {% if route.return_percent == budget.best_return and route.net > 0 %}<span class="badge bg-success d-block">Highest return</span>{% endif %}
+                    </td>
+                {% else %}<td>—</td><td>—</td>{% endif %}
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% if budget.partial %}
+<p class="text-muted">Partial ranking. Revenue excludes unpriced items. A dash indicates a missing estimate.</p>
+{% endif %}
+<section class="card p-3 mb-4">
+    <h2 class="h5">Three starting points</h2>
+    <ol class="mb-0">
+        <li><a href="https://www.poe2wiki.net/wiki/An_Audience_with_the_King">An Audience with the King</a>
+            lets you fight <a href="https://www.poe2wiki.net/wiki/The_King_in_the_Mists">The King in the Mists</a>. Keep the other drops and sell the guaranteed Head or continue the ritual.</li>
+        <li>Consume one <strong>Head of the King</strong> to start the
+            <a href="https://www.poe2wiki.net/wiki/Ritual#Rite_of_the_Nameless">Rite of the Nameless</a>. Sell the five Calls or use them together.</li>
+        <li>Consume <strong>5 × Call of the Shadows</strong>
+            {% if budget.call %}({{ budget.call|floatformat:2 }} chaos each){% endif %}
+            to fight <a href="https://www.poe2wiki.net/wiki/The_Bodach">The Bodach</a>.</li>
+    </ol>
+</section>
+<h2 class="h4">Revenue breakdown excluding fragment sales</h2>
+<p>Each drop rate is applied separately, including Omens. We use the midpoint of each range and estimate “&lt;1%” at 0.5%. The five rounded unique drop rates for The Bodach add up to 102% and are used as published.</p>
+<p class="small text-muted">Totals include items worth less than 0.5 chaos each.
+    <span class="badge bg-success">Key drop</span> at 10 chaos each or more ·
+    <span class="badge bg-warning text-dark">Jackpot</span> at 100 chaos each or more.</p>
+{% for boss in budget.bosses %}
+<details class="bg-white border rounded mb-2">
+    <summary class="p-3"><strong>{{ boss.name }}</strong> · {{ boss.total|floatformat:2|default:"—" }} chaos
+        {% if boss.missing %}· {{ boss.missing }} item{{ boss.missing|pluralize }} without a price{% endif %}</summary>
+    <div class="table-responsive">
+        <table class="table table-striped text-end mb-0">
+            <thead><tr><th class="text-start">Item</th><th>Drop rate</th><th>Unit price</th><th aria-sort="descending">Expected value ↓</th></tr></thead>
+            <tbody>
+            {% for row in boss.rows %}
+                <tr>
+                    <td class="text-start">{{ row.name }}
+                        {% if row.price >= 100 %}<span class="badge bg-warning text-dark">Jackpot</span>
+                        {% elif row.price >= 10 %}<span class="badge bg-success">Key drop</span>{% endif %}
+                    </td>
+                    <td>{{ row.rate }} %</td>
+                    <td>{{ row.price|floatformat:2|default:"—" }}</td><td>{{ row.expected|floatformat:2|default:"—" }}</td></tr>
+            {% empty %}
+                <tr><td colspan="4" class="text-center">All items are worth less than 0.5 chaos each.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</details>
+{% endfor %}
+{% endblock %}

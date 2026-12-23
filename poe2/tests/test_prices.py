@@ -42,7 +42,7 @@ def test_refresh_and_fallback(market):
     MarketSnapshot.objects.update(fetched_at=timezone.now() - timedelta(hours=1))
     market.side_effect = requests.Timeout
     result = GuidePrices().render(marker)
-    assert "1 Divine Orb" in result and "cours ancien" in result
+    assert "1 Divine Orb" in result and "stale price" in result
     market.side_effect = None
     market.return_value.json.return_value["core"]["rates"]["chaos"] = 40
     assert "0.5 Divine Orb" in GuidePrices().render(marker)
@@ -53,10 +53,10 @@ def test_only_fetch_requested_markets(market):
     prices = GuidePrices()
     assert prices.render("Plain text") == "Plain text"
     market.assert_not_called()
-    assert "indisponible" in prices.render("[[Essences:Unknown]]")
+    assert "unavailable" in prices.render("[[Essences:Unknown]]")
     assert market.call_args.kwargs["params"]["type"] == "Essences"
     market.side_effect = requests.Timeout
-    assert "indisponible" in prices.render("[[Fragments:Unknown]]")
+    assert "unavailable" in prices.render("[[Fragments:Unknown]]")
 
 
 def test_grand_expedition(admin_client, market):
@@ -80,7 +80,7 @@ def test_grand_expedition(admin_client, market):
     assert path in admin_client.get("/poe2/farming/").content.decode()
     page = admin_client.get(path).content.decode().replace(",", ".")
     assert "5.0 Chaos" in page and "200.0" in page
-    assert "Bénéfice net" not in page and "Résultat" not in page
+    assert "Net profit" not in page and "Outcome" not in page
     assert "table-info" in page and "table-danger" not in page
     assert "Perfect Flux" in page and "The Runefather&#x27;s Alloy" in page
     assert len(rows) == 27
