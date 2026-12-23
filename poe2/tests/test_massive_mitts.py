@@ -260,3 +260,51 @@ def test_combo_trade_filters(admin_client, market):
                 {"id": f"explicit.stat_{identifier}", "value": {"min": low, "max": high}}
                 for identifier, (low, high) in rolls.items()
             ]
+
+
+def test_salvage_prices_and_odds(admin_client, admin_user, market):
+    assert "Salvage profit unavailable" in admin_client.get(PATH).content.decode()
+    MassiveMittsPrices.objects.create(owner=admin_user, item_level=75, base=1, sale=300)
+    market["divine orb"] = {"chaos": "25"}
+    market["orb of alchemy"] = {"chaos": "0.1"}
+    market["fracturing orb"] = {"chaos": "65"}
+    response = admin_client.get(PATH)
+    salvage = response.context["salvage"]
+    assert "Profitable · +" in response.content.decode()
+    assert float(salvage["percent"]) == pytest.approx(0.75632649)
+    chance = salvage["percent"] / 100
+    assert float(salvage["attempts"]) == pytest.approx(float(4 / chance))
+    assert float(salvage["profit"]) == pytest.approx(float(chance * (250 - 65)) - 0.1)
+    assert float(salvage["threshold"]) == pytest.approx((260 + 0.1 * 4 / float(chance)) / 25)
+    market["fracturing orb"] = {"chaos": "250"}
+    assert "Unprofitable" in admin_client.get(PATH).content.decode()
+
+
+def test_fractured_price_only_changes_optional_step(admin_client, admin_user, market):
+    market.update({
+        "divine orb": {"chaos": "25"},
+        "orb of alchemy": {"chaos": "0.1"},
+        "fracturing orb": {"chaos": "65"},
+    })
+    data = dict(item_level=75, base=1, sale=300, base_currency="chaos", sale_currency="chaos")
+    original = admin_client.post(PATH, data, follow=True)
+    assert original.context["salvage"]["sale"] == 1000
+    data.update(fractured_sale=100, fractured_currency="chaos")
+    page = admin_client.post(PATH, data, follow=True)
+    record = MassiveMittsPrices.objects.get(owner=admin_user)
+    assert (record.fractured_sale, record.fractured_currency) == (100, "chaos")
+    assert page.context["salvage"]["profit"] < 0
+    assert page.context["rows"] == original.context["rows"]
+    html = page.content.decode()
+    assert html.index("How are probabilities estimated?") < html.index("3. Optional") < html.index('name="fractured_sale"')
+    assert html.index("3. Optional") < html.index('name="rare_sale"')
+    assert "H4sIAAAAAAAAA3WQQYr" in html and "H4sIAAAAAAAAAzWNUQr" in html
+    data.update(rare_sale=2, rare_currency="divine")
+    comparison = admin_client.post(PATH, data, follow=True).context["salvage"]
+    assert comparison["recommendation"] == "Sell directly"
+    assert comparison["direct_sale"] == 50
+    assert float(comparison["direct_profit"]) == pytest.approx(0.27816325)
+    data.update(fractured_sale=1000)
+    assert admin_client.post(PATH, data, follow=True).context["salvage"]["recommendation"] == "Fracture"
+    del market["fracturing orb"]
+    assert admin_client.get(PATH).context["salvage"]["direct_profit"] == comparison["direct_profit"]

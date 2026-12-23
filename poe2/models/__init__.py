@@ -64,6 +64,10 @@ class MassiveMittsPrices(models.Model):
     armour_sale = models.PositiveIntegerField("T1 Armour combo sale price", null=True, blank=True)
     currencies = (("chaos", "Chaos"), ("exalted", "Exalted"), ("divine", "Divine"))
     base_currency = models.CharField("Purchase currency", max_length=7, choices=currencies, default="chaos")
+    rare_sale = models.PositiveIntegerField("Unfractured Rare sale price", null=True, blank=True)
+    rare_currency = models.CharField("Rare sale currency", max_length=7, choices=currencies, default="chaos")
+    fractured_sale = models.PositiveIntegerField("Fractured +2 Melee Skills sale price", default=40)
+    fractured_currency = models.CharField("Fractured sale currency", max_length=7, choices=currencies, default="divine")
     resistance_sale = models.PositiveIntegerField("T2 Resistance combo sale price", default=4)
     resistance_currency = models.CharField("Resistance combo currency", max_length=7, choices=currencies, default="chaos")
     armour_currency = models.CharField("Armour combo currency", max_length=7, choices=currencies, default="chaos")
@@ -74,4 +78,5 @@ class MassiveMittsPrices(models.Model):
 @admin.register(MassiveMittsPrices)
 class MassiveMittsPricesAdmin(admin.ModelAdmin):
     list_display = ("owner", "item_level", "base", "base_currency", "sale", "sale_currency", "armour_sale", "armour_currency",
-                    "resistance_sale", "resistance_currency", "updated_at")
+                    "resistance_sale", "resistance_currency",
+                    "rare_sale", "rare_currency", "fractured_sale", "fractured_currency", "updated_at")

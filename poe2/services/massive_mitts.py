@@ -2,6 +2,7 @@ import base64
 import gzip
 import json
 from decimal import Decimal
+from functools import lru_cache
 from itertools import product
 from urllib.parse import quote
 
@@ -52,9 +53,12 @@ class MittsForm(forms.ModelForm):
     class Meta:
         model = MassiveMittsPrices
         fields = ("base", "base_currency", "sale", "sale_currency", "armour_sale", "armour_currency",
-                  "resistance_sale", "resistance_currency", "item_level")
+                  "resistance_sale", "resistance_currency", "rare_sale", "rare_currency",
+                  "fractured_sale", "fractured_currency", "item_level")
         labels = {
             "armour_sale": "Sell · T1 Armour against Elemental Damage + premium prefix",
+            "rare_sale": "Sell · Rare +2 to Level of all Melee Skills",
+            "fractured_sale": "Sell · Fractured +2 to Level of all Melee Skills",
             "resistance_sale": "Sell · T2 Elemental Resistance + premium prefix",
         }
 
@@ -63,6 +67,8 @@ class MittsForm(forms.ModelForm):
         self.fields["armour_currency"].required = False
         for field in self.fields.values():
             field.widget.attrs["class"] = "form-select" if isinstance(field.widget, forms.Select) else "form-control"
+        for name in ("rare_sale", "rare_currency", "fractured_sale", "fractured_currency"):
+            self.fields[name].widget.attrs["form"] = "mitts-prices"
         for name in ("base", "sale"):
             value = self.initial.get(name)
             if value is not None and value == int(value):
@@ -88,6 +94,10 @@ class MassiveMitts:
             data = data.copy()
             data.setdefault("resistance_sale", record.resistance_sale)
             data.setdefault("resistance_currency", record.resistance_currency)
+            data.setdefault("rare_sale", record.rare_sale if record.rare_sale is not None else "")
+            data.setdefault("rare_currency", record.rare_currency)
+            data.setdefault("fractured_sale", record.fractured_sale)
+            data.setdefault("fractured_currency", record.fractured_currency)
         form = MittsForm(data, instance=record)
         if form.is_valid():
             form.save()
@@ -126,6 +136,7 @@ class MassiveMitts:
         for strategy in leaders:
             strategy["batch"] = MittsBatch(strategy, base, sale).plan()
         return {
+            "salvage": cls._salvage(record, market),
             "trades": cls._trade_links(prices.league),
             "saved": False, "form": form, "rows": rows, "stale": stale,
             "pools": pools, "armour_chaos": armour, "resistance_chaos": resistance,
@@ -134,6 +145,73 @@ class MassiveMitts:
             "best_roi": best_roi, "leaders": leaders,
             "complete": all("profit" in row for row in rows),
         }
+
+    @classmethod
+    @lru_cache(maxsize=32)
+    def _alchemy_chance(cls, item_level):
+        weights = {
+            family: sum(weight for level, weight in tiers if level <= item_level)
+            for family, tiers in FAMILIES.items()
+        }
+        melee_family = "IncreaseSocketedGemLevel"
+        target = FAMILIES[melee_family][-1][1]
+
+        @lru_cache(maxsize=None)
+        def chance(selected):
+            prefixes = len(selected & cls.prefixes)
+            suffixes = len(selected) - prefixes
+            if suffixes == 3:
+                return Decimal(0)
+            available = weights.keys() - selected
+            if prefixes == 3:
+                available -= cls.prefixes
+            # A +1 roll also blocks the melee family for all remaining draws.
+            hits = Decimal(target)
+            if len(selected) < 3:
+                for family in available - {melee_family}:
+                    hits += weights[family] * chance(selected | {family})
+            return hits / sum(weights[family] for family in available)
+
+        return chance(frozenset())
+
+    @classmethod
+    def _salvage(cls, record, market):
+        chance = cls._alchemy_chance(record.item_level)
+        sale = cls._in_chaos(record.fractured_sale, record.fractured_currency, market)
+        result = {"percent": 100 * chance, "attempts": 4 / chance, "sale": sale}
+        alchemy = Decimal(market.get("orb of alchemy", {}).get("chaos") or 0)
+        if alchemy <= 0:
+            return result
+        result["alchemy"] = alchemy
+        if record.rare_sale is not None:
+            direct = cls._in_chaos(record.rare_sale, record.rare_currency, market)
+            result["direct_sale"] = direct
+            if direct is not None:
+                profit = chance * direct - alchemy
+                result.update(direct_profit=profit, direct_roi=100 * profit / alchemy,
+                              direct_threshold=alchemy / chance)
+
+        for name in ("fracturing", "divine"):
+            price = market.get(name + " orb", {}).get("chaos")
+            if sale is None or not price or Decimal(price) <= 0:
+                return result
+            result[name] = Decimal(price)
+        cost = result["alchemy"] + chance * result["fracturing"]
+        revenue = chance / 4 * sale
+        result.update(
+            profit=revenue - cost,
+            roi=100 * (revenue - cost) / cost,
+            threshold=cost * result["attempts"] / result["divine"],
+        )
+        if "direct_profit" in result:
+            direct_profit = result["direct_profit"]
+            if max(direct_profit, result["profit"]) <= 0:
+                result["recommendation"] = "Skip recycling"
+            elif direct_profit == result["profit"]:
+                result["recommendation"] = "Equal expected profit"
+            else:
+                result["recommendation"] = "Sell directly" if direct_profit > result["profit"] else "Fracture"
+        return result
 
     @staticmethod
     def _trade_links(league):

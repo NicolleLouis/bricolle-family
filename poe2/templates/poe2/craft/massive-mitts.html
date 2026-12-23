@@ -1,5 +1,6 @@
 {% extends "poe2/guide.html" %}
 {% block guide_content %}
+<h2 class="h4">Craft Magic bases</h2>
 <div class="row g-3 mb-4">
     <section class="col-md-6">
         <h2 class="h5">1. Buy normal Massive Mitts</h2>
@@ -8,12 +9,12 @@
     <section class="col-md-6">
         <h2 class="h5">2. Use an Orb of Transmutation and check the modifier</h2>
         <p>Sell immediately if you roll <strong>+2 to Level of all Melee Skills</strong>.</p>
-        <p>Otherwise, follow the first-roll table for your chosen strategy. It tells you which Orb of Augmentation to use or when to discard the pair.</p>
+        <p>Otherwise, follow the first-roll table for your chosen strategy. It tells you which Orb of Augmentation to use or when to stop.</p>
     </section>
 </div>
 <section class="card card-body shadow-sm mb-4">
     <h2 class="h5">My trade prices</h2>
-    <form method="post" class="row g-3">
+    <form id="mitts-prices" method="post" class="row g-3">
         {% csrf_token %}
         {% include "poe2/craft/_mitts-price.html" with trade_url="https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAAAA1VOQQoCMRD7iuTcqwj9w75AFhl1hIFuu8zMLiylf5cqQs0pIQlJhTn5ZogVZXUpGRHGj03pnhgtwI-VETGRmex8msTdED41Q7zWX4DyEwEvSc7ajbnNg_zGboMeqJKKH38XctGFUt-XtKduLZIRL-fW8QY98_6CtgAAAA" amount=form.base currency=form.base_currency converted=base_chaos description="Normal bases · ilvl 75+" %}
         {% include "poe2/craft/_mitts-price.html" with trade_url="https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAAAA1WPXQrCMBCEryLzHASLoM0degIpZW1SWUh_yG6LpeTuEotQ52mX2dmP2SBKOgvshnFSHgdYiG_nSM_gkQx0nTwsKhLhxZ8qVhWYb0xgH9vvgAYHg46D-rgb7GDh31PglvWcA015ud-uZQGDhcLsM7XnAbZIBo4lMx1sR0F8qlN9-LdzmsN-GCNF1vWvQ08vbpGyPqPdavHkAAAA" amount=form.sale currency=form.sale_currency converted=sale_chaos description="Sale price with or without a prefix" %}
@@ -74,7 +75,7 @@
                 <tr><td>Any other roll</td><td class="text-danger">Discard</td><td>—</td></tr>
             </tbody>
         </table>
-        <p class="small">Blue labels indicate which Orb of Augmentation to use. Augment once, then discard any miss. Hybrid prefixes do not qualify.</p>
+        <p class="small">Blue labels indicate which Orb of Augmentation to use. Augment once, then stop if you miss. Hybrid prefixes do not qualify.</p>
         <p class="small text-muted">Sale chances per base · +2 {{ strategy.chance|floatformat:3 }}% · Armour {{ strategy.armour_chance|floatformat:3 }}% · Resistance {{ strategy.resistance_chance|floatformat:3 }}%</p>
         {% with batch=strategy.batch %}
         {% if batch %}
@@ -163,4 +164,46 @@
         available at the selected item level. Greater (44) and Perfect (70) exclude tiers below their
         <a href="https://poe2db.tw/us/Minimum_Modifier_Level">minimum modifier level</a>, keeping the highest available tier of any family that would otherwise disappear. The +2 roll remains possible.</p>
 </details>
+<section id="salvage" class="mt-5 border-top pt-4 mb-4">
+    <h2 class="h4">3. Optional · Salvage discarded Massive Mitts</h2>
+    <p>Use an <a href="https://www.poe2wiki.net/wiki/Orb_of_Alchemy">Orb of Alchemy</a> on each discarded Magic pair.
+        It replaces all modifiers with four random ones. If you roll <strong>+2 to Level of all Melee Skills</strong>,
+        sell the Rare pair directly or try to fracture the modifier.</p>
+    <div class="row g-3 mb-3">
+        {% include "poe2/craft/_mitts-price.html" with trade_url="https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAAAA3WQQYrDMAxFrzJobQothZn6Dj3BUIwayyBI4iDJJSX47oPTDqTQrmxjvffFX0ANrSj4BfJknEfwoNQVwWtPUB3YfSLwcEZVvtHXmc0U3Iop-N_lfwDHCA4S90by-OAIHmieeu7Ydg0Ip_3P9_F0AAc37Au11IFH8IfqILK2zAg-Ya9U3dMwKZWYd48jjGW4koScAqbEcxhy1BcdzuCPb3SXetms13K1C5v35tplkTJZYzetrJrWSBLsrAjFwEbDu5n67O2DX1DY7i-goKxcrX98YIRAkgEAAA" amount=form.rare_sale currency=form.rare_currency converted=salvage.direct_sale description="Sell directly after using an Orb of Alchemy" %}
+        {% include "poe2/craft/_mitts-price.html" with trade_url="https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAAAAzWNUQrCQAwFryLvexEsgjZ36AmkSOymEFjbsskWStm7SxW_Z4bZYc5eDLRjXlznCQSToWR-JUEN8G0REDo201VOnbobwjcz0GP_CzxFBIyaXPIPaARhzDx4yRLPR_FsL_fbtW0QsHIqcmzfOoGaGhDVjmkEjZxMal_7-gGlxxw8oAAAAA" amount=form.fractured_sale currency=form.fractured_currency converted=salvage.sale description="Sell only after fracturing the +2 modifier" %}
+        <div><button form="mitts-prices" formaction="#salvage" class="btn btn-primary">Save all prices and compare</button></div>
+    </div>
+    <p>Estimated +2 chance per pair · {{ salvage.percent|floatformat:3 }}%. Misses have no resale value.
+        {% if salvage.recommendation %}<strong>Best expected profit per pair · {{ salvage.recommendation }}</strong>{% endif %}</p>
+    <div class="row g-3 mb-3">
+    <div class="col-md-6"><div class="card card-body h-100">
+        <h3 class="h5">Sell directly</h3>
+        {% if salvage.direct_profit != None %}
+            <strong class="{% if salvage.direct_profit > 0 %}text-success{% elif salvage.direct_profit < 0 %}text-danger{% endif %}">
+                {{ salvage.direct_profit|floatformat:3 }} chaos per discarded pair ({{ salvage.direct_roi|floatformat:1 }}% ROI)
+            </strong>
+            <p>Break-even sale price · {{ salvage.direct_threshold|floatformat:2 }} chaos.</p>
+        {% elif form.instance.rare_sale == None %}Enter the Rare sale price to compare both options.
+        {% else %}Orb of Alchemy price or exchange rate unavailable.{% endif %}
+    </div></div>
+    <div class="col-md-6"><div class="card card-body h-100">
+    <h3 class="h5">Fracture +2</h3>
+    <p>A <a href="https://www.poe2wiki.net/wiki/Fracturing_Orb">Fracturing Orb</a> has a 1 in 4 chance to hit +2.
+        Expect one jackpot every {{ salvage.attempts|floatformat:0 }} discarded pairs on average.</p>
+    {% if salvage.profit != None %}
+        <strong class="{% if salvage.profit > 0 %}text-success{% elif salvage.profit < 0 %}text-danger{% endif %}">
+            {% if salvage.profit > 0 %}Profitable · +{% elif salvage.profit < 0 %}Unprofitable · {% else %}Break-even · {% endif %}{{ salvage.profit|floatformat:3 }} chaos per discarded pair ({{ salvage.roi|floatformat:1 }}% ROI)
+        </strong>
+        <p>Break-even sale price · {{ salvage.threshold|floatformat:2 }} Divine Orbs.
+            Orb of Alchemy · {{ salvage.alchemy|floatformat:4 }} chaos.
+            Fracturing Orb · {{ salvage.fracturing|floatformat:2 }} chaos.
+            Divine Orb · {{ salvage.divine|floatformat:2 }} chaos.{% if stale %} Stale prices.{% endif %}</p>
+    {% else %}
+        <p>Salvage profit unavailable. Check orb prices and the selected exchange rate.</p>
+    {% endif %}
+    </div></div></div>
+    <small class="text-muted">Uses the selected item level and Normal modifier weights, excluding rolled families and limiting each side to three modifiers.
+        Only additional orb costs count here. Strategy rankings and batch totals exclude this optional step.</small>
+</section>
 {% endblock %}
