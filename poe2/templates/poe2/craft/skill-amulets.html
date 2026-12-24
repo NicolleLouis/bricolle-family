@@ -1,0 +1,57 @@
+{% extends "poe2/guide.html" %}
+{% load poe2_prices %}
+{% block guide_content %}
+<nav class="nav nav-tabs mb-4" aria-label="Craft stages">
+    <a class="nav-link {% if not finish %}active{% endif %}" href="?stage=magic">1 · Roll Magic bases</a>
+    <a class="nav-link {% if finish %}active{% endif %}" href="?stage=finish">2 · +3 to +5 Minion Skills</a>
+</nav>
+{% if finish %}
+    {% include "poe2/craft/_amulet-finish.html" %}
+{% else %}
+<p>Keep +3 to Level of all Minion Skills for stage 2. Sell the other successful rolls to fund more attempts.</p>
+<h2 class="h5">1. Buy Normal Amulets · item level 80–82</h2>
+<p>Prefer item level 80. All targets are available and higher levels add competing modifiers.
+    Check the item level before buying. Look for an implicit granting Spirit or increased Rarity of Items found.</p>
+<h2 class="h5">{% item_icon "Orb of Transmutation" %} 2. Use an Orb of Transmutation</h2>
+<p>{% item_icon "Orb of Augmentation" %} If the first roll matches either list, use one <strong>Orb of Augmentation</strong> and check the opposite column. Otherwise, stop.</p>
+<div class="row g-3 mb-4">
+    <section class="col-md-6">
+        <h3 class="h6">Prefix · any one T1</h3>
+        <ul>
+            <li>+140–159 to maximum Life</li>
+            <li>7–8% increased maximum Life</li>
+            <li>+80–89 to maximum Energy Shield</li>
+            <li>45–50% increased maximum Energy Shield</li>
+            <li>45–50% increased Armour</li>
+            <li>45–50% increased Evasion Rating</li>
+            <li>16–19% increased Rarity of Items found</li>
+            <li>+47–50 to Spirit</li>
+            <li>42–48% increased Spell Damage</li>
+        </ul>
+    </section>
+    <section class="col-md-6">
+        <h3 class="h6">Suffix · any one +3</h3>
+        <ul>
+            <li>+3 to Level of all Minion Skills</li>
+            <li>+3 to Level of all Projectile Skills</li>
+            <li>+3 to Level of all Spell Skills</li>
+            <li>+3 to Level of all Melee Skills</li>
+        </ul>
+        <p class="small text-muted">Each suffix has weight 100. Minion Skills account for one in four successful crafts.</p>
+    </section>
+</div>
+<h2 class="h5">3. Price Magic Amulets with both modifiers</h2>
+<form method="post" class="card card-body shadow-sm mb-4">
+    {% csrf_token %}
+    <div class="row g-3">
+        {% include "poe2/craft/_mitts-price.html" with amount=form.base trade_url="https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAAC_41R0W7DIAz8lcrPW1USGsh-Zaoql7IJiUAEploV5d8L9GFJtErjBct3vjvwBJGQUoSP3QR-JONdLiFqlQJerIb5bVcphfE5Ad1HXQjorpCRL2NJh4qdMvMXd542-ATmWhAzjNYoQ_uiehZMdq3k_FjYN7RJ1yQD_uT7nc1V9K_BlslGMN4cu1eT60DKJ_e_SG3PBJd91obX7r1kDT8I0cF8Wvub8oHFfuX1DHJeNpa1QtLfPtw3a0CldIy5v8chWU11G8be7MJKHnLv-WrZFDxgMLRVcj4MaGEu5wEWlSdA9AEAAA" currency=form.base_currency converted=amounts.base description="Purchase price per Amulet" %}
+        {% include "poe2/craft/_mitts-price.html" with amount=form.sale trade_url="https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAAC_62U7W7CIBSGb8XwezN8f-xWFmNYRUNCW9NSo2l674O6zFZpJpn-seEcHt7zcjg9aL32XQs-Vj2oj97WVfgErSm6Rn85A4a31ZgSMz574C9HExN0tQMhsrfOm2aMbULmLV7V_i7eA7uLEVsenS2sX0fqViDJiaSUxeyTdp0ZlZT6HP7f0TBCUxsJklggihlf2jkXVNRd9ZwkopCgUgU2WD5dSYQpFIKDYTM_30YDf4QnzjLnKQcjjqESlGGQoJBo_s628SLi5r12rZlomrOCIBRcIfAVKIgJRFyQ_7MUkoKqjPqinw-39mjwkoY_PSdYKUIFpMniEIV55UkSymOKp2AiC0VC1wmJIUyaJfN0Yck54aGJk-1AWR4MwQBjjMgXwCbvK-U_z4T9PsSUsrwLwOElUhSmikrCcB6MSiwZZlItePZso495t66-jrTtdGH6XWhvDnVzuRvouihM24b1tS47Z_w41607uVmHhbXr_JRjrY1urL8nlfpgCzDE3ze-15cTPQYAAA" currency=form.sale_currency converted=amounts.sale description="T1 prefix and +3 skill suffix" %}
+    </div>
+    {% include "poe2/craft/_magic-submit.html" %}
+</form>
+{% include "poe2/craft/_magic-results.html" %}
+<p class="small text-muted">Estimates use <a href="https://poe2db.tw/us/Amulets#ModifiersCalc">PoE2DB Amulet weights</a>
+    and poe.ninja currency prices. Both roll orders count. Failed bases have zero resale value.
+    Greater and Perfect orbs use modifier level floors of 44 and 70, keeping the highest available tier in each family.</p>
+{% endif %}
+{% endblock %}

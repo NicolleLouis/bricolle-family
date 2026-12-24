@@ -1,4 +1,5 @@
 {% extends "poe2/guide.html" %}
+{% load poe2_prices %}
 {% block guide_content %}
 <p>At the <a href="https://www.poe2wiki.net/wiki/Reforging_Bench">Reforging Bench</a>, combine three identical essences to roll a random essence of the same tier (Greater or Perfect). Both tiers use frequencies from 18 observed outcomes, excluding recycled Infinite Essences. Essences without a quote or worth less than {{ minimum_sale_price|floatformat:"1" }} chaos count as unsold and contribute zero revenue.</p>
 {% if averages %}
@@ -57,7 +58,7 @@
                     {% else %}
                     <tr class="table-{% if row.price > 2 %}success{% elif row.price >= 1 %}primary{% else %}warning{% endif %}">
                     {% endif %}
-                        <th scope="row" class="text-start">{{ row.name }}</th>
+                        <th scope="row" class="text-start">{% item_icon row.name 28 %} {{ row.name }}</th>
                         <td>{{ row.price|floatformat:"1" }}</td>
                         {% if forloop.parentloop.first %}
                         <td>{{ row.cost|floatformat:"1" }}</td>

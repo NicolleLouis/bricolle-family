@@ -1,0 +1,74 @@
+{% load static %}
+<section class="card card-body shadow-sm mb-4 p-md-4" aria-labelledby="recipe-title">
+    <h2 class="h4" id="recipe-title">Craft a +5 Minion Amulet</h2>
+    <div class="d-flex gap-3 align-items-center py-3 border-bottom">
+        <img class="rounded bg-dark p-1" src="{% static 'poe2/amulets/currencyupgrademagictorare.webp' %}" width="48" height="48" alt="">
+        <div>
+            <h3 class="h6 mb-1">1 · Upgrade to Rare</h3>
+            Use a <strong>Perfect Regal Orb</strong> on a Magic Amulet with +3 to Level of all Minion Skills.
+        </div>
+    </div>
+    <fieldset class="my-3" id="prefix-choice">
+        <legend class="fs-6 fw-semibold">What do you want to do with the original prefix?</legend>
+        <div class="btn-group">
+            <input class="btn-check" type="radio" name="prefix" id="keep-prefix" checked>
+            <label class="btn btn-outline-primary" for="keep-prefix">Try to keep it</label>
+            <input class="btn-check" type="radio" name="prefix" id="replace-prefix">
+            <label class="btn btn-outline-primary" for="replace-prefix">Try to replace it</label>
+        </div>
+        <noscript>To replace the prefix, do step 3 before step 2.</noscript>
+    </fieldset>
+    <div class="row g-3" id="prefix-steps" aria-live="polite">
+        <div class="col-md-6" id="exalt-step">
+            <div class="border rounded p-3 h-100 bg-light">
+                <h3 class="h6"><span data-number>2</span> · Add two modifiers</h3>
+                <div class="d-flex gap-2 align-items-center mb-2">
+                    <img class="rounded bg-dark" src="{% static 'poe2/amulets/currencyaddmodtorare.webp' %}" width="36" height="36" alt="">
+                    <strong>2 × Greater or Perfect Exalted Orb</strong>
+                </div>
+                <div class="d-flex gap-2 align-items-center">
+                    <img class="rounded bg-dark" src="{% static 'poe2/amulets/voodooomens1yellow.webp' %}" width="36" height="36" alt="">
+                    <span>If cheaper, use <strong>Omen of Greater Exaltation</strong> with just one orb.</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6" id="breach-step">
+            <div class="border rounded p-3 h-100 bg-light">
+                <h3 class="h6"><span data-number>3</span> · Raise Maximum Quality to 40%</h3>
+                <div class="d-flex gap-2 align-items-center mb-2">
+                    <img class="rounded bg-dark" src="{% static 'poe2/amulets/omenonperfectessenceprefix.webp' %}" width="36" height="36" alt="">
+                    <span>Activate <strong>Omen of Sinistral Crystallisation</strong>.</span>
+                </div>
+                <div class="d-flex gap-2 align-items-center">
+                    <img class="rounded bg-dark" src="{% static 'poe2/amulets/breachessence.webp' %}" width="36" height="36" alt="">
+                    <span>Use <strong>Essence of the Breach</strong> to replace a prefix and protect the +3 suffix.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <p class="small text-muted my-3" id="prefix-hint" aria-live="polite">
+        Adding more prefixes first reduces the risk of losing the original prefix. It can still be removed.
+    </p>
+    <div class="row g-3 border-top pt-3">
+        <div class="col-md-6 d-flex gap-3 align-items-start">
+            <img class="rounded bg-dark p-1" src="{% static 'poe2/amulets/breachcatalystnecrotic.webp' %}" width="48" height="48" alt="">
+            <div>
+                <h3 class="h6 mb-1">4 · Reach 34% Quality</h3>
+                Use <strong>34 × Necrotic Catalyst</strong> from zero Quality.
+                Check for <strong>+4 to Level of all Minion Skills</strong>.
+            </div>
+        </div>
+        <div class="col-md-6 d-flex gap-3 align-items-start">
+            <div class="d-flex flex-column gap-1">
+                <img class="rounded bg-dark" src="{% static 'poe2/amulets/omenondivinesanctify.webp' %}" width="36" height="36" alt="">
+                <img class="rounded bg-dark" src="{% static 'poe2/amulets/currencymodvalues.webp' %}" width="36" height="36" alt="">
+            </div>
+            <div>
+                <h3 class="h6 mb-1">5 · Sanctify for a chance at +5</h3>
+                Activate <strong>Omen of Sanctification</strong>, then use a <strong>Divine Orb</strong>.
+                <strong class="text-danger">This permanently locks the item.</strong>
+            </div>
+        </div>
+    </div>
+</section>
+<script src="{% static 'poe2/amulet-recipe.js' %}" defer></script>

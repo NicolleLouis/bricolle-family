@@ -1,0 +1,5 @@
+    <div class="row g-3 mt-0">
+        <div class="col-sm-6 col-lg-3">{{ form.item_level.label_tag }} {{ form.item_level }} {{ form.item_level.errors }}</div>
+        <div class="col-sm-auto align-self-end"><button class="btn btn-primary">Save and calculate</button></div>
+    </div>
+    {% if form.instance.pk %}<small class="mt-2">Last saved {{ form.instance.updated_at|timesince }} ago</small>{% endif %}

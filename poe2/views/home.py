@@ -6,6 +6,7 @@ from django.http import Http404
 
 from poe2 import guides
 from poe2.models import Plan, Reference
+from poe2.services.amulet_finish import AmuletFinish
 from poe2.services.essence_reroll import EssenceReroll
 from poe2.services.hysteria import HysteriaBoots
 from poe2.services.magic_rings import MagicRings
@@ -13,8 +14,15 @@ from poe2.services.massive_mitts import MassiveMitts
 from poe2.services.plans import PersonalPlans
 from poe2.services.prices import GuidePrices
 from poe2.services.sirenscale import SirenscaleGloves
+from poe2.services.skill_amulets import SkillAmulets
 from poe2.services.trialmaster import TrialmasterBudget
 
+
+MAGIC_CRAFTS = {
+    "massive-mitts": MassiveMitts,
+    "sirenscale-gloves": SirenscaleGloves,
+    "skill-amulets": SkillAmulets,
+}
 
 PlanForm = modelform_factory(Plan, fields=["title"])
 
@@ -59,11 +67,13 @@ class HomeController:
                 query = f"?fate={budget['selected']}" if budget["selected"] else ""
                 return redirect(request.path + query)
             context["budget"] = budget
-        if section == "craft" and slug in ("massive-mitts", "sirenscale-gloves"):
-            calculator = MassiveMitts if slug == "massive-mitts" else SirenscaleGloves
+        if section == "craft" and slug in MAGIC_CRAFTS:
+            calculator = MAGIC_CRAFTS[slug]
+            if calculator is SkillAmulets and request.GET.get("stage") == "finish":
+                calculator = AmuletFinish
             result = calculator.calculate(context["prices"], request.user, request.POST if request.method == "POST" else None)
             if result["saved"]:
-                return redirect(request.path)
+                return redirect(request.path + ("?stage=finish" if calculator is AmuletFinish else ""))
             context.update(result)
         if section == "craft" and slug == "magic-rings":
             context.update(MagicRings.calculate(context["prices"]))

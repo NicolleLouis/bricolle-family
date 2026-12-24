@@ -1,0 +1,90 @@
+{% load poe2_prices %}
+{% include "poe2/craft/_amulet-recipe.html" %}
+<div class="row g-4 mb-4">
+    <section class="col-lg-6">
+        <h3 class="h5">Materials per craft</h3>
+        <table class="table table-sm align-middle">
+            <thead><tr><th>Item</th><th>Qty</th><th class="text-end">Unit</th><th class="text-end">Chaos</th></tr></thead>
+            <tbody>
+            {% for name, count, unit, total in materials %}
+                <tr><td>{% item_icon name 28 %} {{ name }}</td><td>{{ count }}</td>
+                    <td class="text-end">{{ unit|floatformat:3|default:"—" }}</td>
+                    <td class="text-end">{{ total|floatformat:2|default:"—" }}</td></tr>
+            {% endfor %}
+            </tbody>
+            <tfoot><tr><th colspan="3">Materials only</th><th class="text-end">{{ materials_cost|floatformat:2|default:"Unavailable" }}</th></tr></tfoot>
+        </table>
+        <p class="small mb-1">Cheapest priced pair included above. Both options use the same sale estimates.</p>
+        {% for price, name, omen, unit in options %}
+            <div class="small">{% if omen %}1 × {{ name }} + Omen of Greater Exaltation{% else %}2 × {{ name }}{% endif %} · {{ price|floatformat:3 }} chaos</div>
+        {% endfor %}
+        {% if incomplete %}<p class="text-warning">Some Exaltation prices are unavailable. Comparison incomplete.</p>{% endif %}
+        {% if stale %}<p class="text-warning">Some poe.ninja prices are cached or unavailable after a refresh failure.</p>{% endif %}
+    </section>
+    <section class="col-lg-6">
+        <h3 class="h5">Base and sale prices</h3>
+        <p class="small">Enter the purchase price or resale value of your +3 base. Stage 1 costs are excluded.
+            Trade uses minimum levels and requires a strong prefix. Price each exact outcome, allowing for lost prefixes.</p>
+        <form method="post">
+            {% csrf_token %}
+            {% for entry in entries %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <label for="{{ entry.form.amount.id_for_label }}" class="fw-semibold">{{ entry.form.amount.label }}
+                            {% if entry.chance %} · {{ entry.chance|floatformat:2 }}%{% endif %}</label>
+                        <a href="{{ entry.url }}" target="_blank" rel="noopener">Trade ↗</a>
+                    </div>
+                    {% include "poe2/_price_input.html" with amount=entry.form.amount currency=entry.form.currency last_saved=entry.form.last_saved only %}
+                    {% if entry.amount != None and chaos_per_divine %}<small> · {{ entry.amount|in_divines:chaos_per_divine|floatformat:2 }} div</small>{% endif %}
+                </div>
+            {% endfor %}
+            <button class="btn btn-primary">Save and calculate</button>
+        </form>
+    </section>
+</div>
+<h2 class="h5">Expected results · Divine Orbs</h2>
+{% if chaos_per_divine %}
+    <p class="small text-muted">1 Divine Orb ≈ {{ chaos_per_divine|floatformat:2 }} Chaos Orbs · poe.ninja</p>
+{% else %}
+    <p class="text-warning">Divine Orb exchange rate unavailable.</p>
+{% endif %}
+{% if cost %}
+    <div class="card card-body mb-3">
+        <div class="row g-3">
+            <div class="col-sm">Total per craft<div class="fs-4">{{ cost|in_divines:chaos_per_divine|floatformat:2 }}</div></div>
+            {% if profit != None %}
+                <div class="col-sm">Average sale<div class="fs-4">{{ revenue|in_divines:chaos_per_divine|floatformat:2 }}</div></div>
+                <div class="col-sm">Average net<div class="fs-4 {% if profit > 0 %}text-success{% elif profit < 0 %}text-danger{% endif %}">{{ profit|in_divines:chaos_per_divine|floatformat:2 }}</div></div>
+                <div class="col-sm">ROI<div class="fs-4">{{ roi|floatformat:1 }}%</div></div>
+            {% endif %}
+        </div>
+    </div>
+{% endif %}
+{% if profit == None %}<p>Enter all four prices. Totals require available material and conversion rates.</p>{% endif %}
+<div class="table-responsive">
+    <table class="table text-end text-nowrap">
+        <thead><tr><th class="text-start">75% target</th><th>Crafts</th><th>Chance</th><th>Upfront budget</th><th>Average net</th></tr></thead>
+        <tbody>
+            <tr><th class="text-start">At least one +5</th><td>{{ attempts }}</td><td>{{ hit_chance|floatformat:2 }}%</td>
+                <td>{{ budget|in_divines:chaos_per_divine|floatformat:2|default:"—" }}</td><td>{{ batch_profit|in_divines:chaos_per_divine|floatformat:2|default:"—" }}</td></tr>
+            <tr><th class="text-start">Positive net across the batch</th>
+                {% if profitable_batch %}
+                    <td>{{ profitable_batch.size }}</td><td>{{ profitable_batch.chance|floatformat:2 }}%</td>
+                    <td>{{ profitable_batch.budget|in_divines:chaos_per_divine|floatformat:2 }}</td><td>{{ profitable_batch.profit|in_divines:chaos_per_divine|floatformat:2 }}</td>
+                {% elif profit != None %}<td colspan="4">Not reached in 1–{{ batch_limit }} crafts</td>
+                {% else %}<td colspan="4">Awaiting prices</td>{% endif %}
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p class="small text-muted">Each row shows the first qualifying batch size. All attempts are completed independently.
+    Net includes all three sale outcomes. Breaking even does not count as profit.</p>
+<details>
+    <summary>How the odds are estimated</summary>
+    <p>Assume 45 equally likely rolls from 78% through 122%. Round the modified +3 to the nearest integer,
+        then multiply by 1.34 and round down. Rolls 78–83 give +2, 84–116 give +4 and 117–122 give +5.
+        At 40% Quality the same ranges apply. Expect one +5 per 7.5 attempts on average.</p>
+    <p>This follows the <a href="https://exiledesk.com/en/blog/sanctify-quality-order/">observed Quality order</a>.
+        The <a href="https://www.poe2wiki.net/wiki/Sanctified">wiki</a> describes rounding up instead.
+        These are modelled odds, not confirmed drop rates.</p>
+</details>

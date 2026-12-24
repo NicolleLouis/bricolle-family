@@ -165,20 +165,20 @@ function initializeRingGuide() {
             ` · Across all ${format(batches)} batches <strong>${percent(result.profitChance)}</strong>`;
         const note = count > 100000 ? " Totals above 100,000 bases use a normal approximation." : "";
         const items = [
-            ["Normal bases", count, strategy.purchase],
-            ["Transmutations · " + names[strategy.transmutation], count, strategy.transmutationPrice],
-            ["Augmentations · " + names[strategy.augmentation] + " (average)", result.augmentations, strategy.extra],
+            ["Normal bases", count, strategy.purchase, "base-icons-" + element("tier").value],
+            ["Transmutations · " + names[strategy.transmutation], count, strategy.transmutationPrice, "transmutation-icon"],
+            ["Augmentations · " + names[strategy.augmentation] + " (average)", result.augmentations, strategy.extra, "augmentation-icon"],
         ];
         return `<h2 class="h5">Shopping list · ${element("tier").selectedOptions[0].text}</h2>
             <div class="table-responsive">
                 <table class="table table-sm text-end text-nowrap mb-2">
                     <thead><tr><th class="text-start">Item</th><th>Quantity</th>
                         <th>Unit price (chaos)</th><th>Subtotal (chaos)</th></tr></thead>
-                    <tbody>${items.map(([label, quantity, price]) => `<tr>
-                        <th scope="row" class="text-start fw-normal">${label}</th>
+                    <tbody>${items.map(([label, quantity, price, icon]) => `<tr>
+                        <th scope="row" class="text-start fw-normal">${element(icon).innerHTML} ${label}</th>
                         <td>${format(quantity)}</td><td>${format(price)}</td>
                         <td>${format(quantity * price)}</td></tr>`).join("")}</tbody>
-                    <tfoot><tr><th colspan="3" class="text-start">Coût moyen total</th>
+                    <tfoot><tr><th colspan="3" class="text-start">Average total cost</th>
                         <th>${format(result.cost)} chaos</th></tr></tfoot>
                 </table>
             </div>

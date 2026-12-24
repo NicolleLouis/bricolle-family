@@ -1,4 +1,5 @@
 {% extends "poe2/guide.html" %}
+{% load poe2_prices %}
 {% block guide_content %}
 <h2 class="h4">Craft Magic bases</h2>
 <div class="row g-3 mb-4">
@@ -7,9 +8,9 @@
         <p>At item level 75, added Physical, Fire, Cold and Lightning Damage to Attacks can roll T1. Enter the actual item level below.</p>
     </section>
     <section class="col-md-6">
-        <h2 class="h5">2. Use an Orb of Transmutation and check the modifier</h2>
+        <h2 class="h5">{% item_icon "Orb of Transmutation" %} 2. Use an Orb of Transmutation and check the modifier</h2>
         <p>Sell immediately if you roll <strong>+2 to Level of all Melee Skills</strong>.</p>
-        <p>Otherwise, follow the first-roll table for your chosen strategy. It tells you which Orb of Augmentation to use or when to stop.</p>
+        <p>{% item_icon "Orb of Augmentation" %} Otherwise, follow the first-roll table for your chosen strategy. It tells you which Orb of Augmentation to use or when to stop.</p>
     </section>
 </div>
 <section class="card card-body shadow-sm mb-4">
@@ -81,11 +82,11 @@
         {% if batch %}
         <h4 class="h5">{{ batch.size }} attempts · {{ batch.probability|floatformat:3 }} % chance of profit</h4>
         <p>{% if batch.simulated %}Estimate based on 100,000 validation batches with a 0.4 percentage point margin above 75%.{% else %}First batch above a 75% chance of profit for this strategy.{% endif %}</p>
-        <ul class="mb-2">
-            <li>{{ batch.size }} normal Massive Mitts</li>
-            <li>{{ batch.size }} × {% if strategy.quality != "Normal" %}{{ strategy.quality }} {% endif %}Orb of Transmutation</li>
+        <ul class="list-unstyled mb-2">
+            <li class="mb-1">{% item_icon "Massive Mitts" 28 %} {{ batch.size }} normal Massive Mitts</li>
+            <li class="mb-1">{% item_icon "Orb of Transmutation" 28 %} {{ batch.size }} × {% if strategy.quality != "Normal" %}{{ strategy.quality }} {% endif %}Orb of Transmutation</li>
             {% for tier, quantity in batch.quantities.items %}
-                <li>{{ quantity }} × {% if tier != "Normal" %}{{ tier }} {% endif %}Orb of Augmentation</li>
+                <li class="mb-1">{% item_icon "Orb of Augmentation" 28 %} {{ quantity }} × {% if tier != "Normal" %}{{ tier }} {% endif %}Orb of Augmentation</li>
             {% endfor %}
         </ul>
         <strong>Estimated purchase budget · {{ batch.budget|floatformat:2 }} chaos + {{ batch.gold|floatformat:"0g" }} gold</strong>
@@ -166,7 +167,7 @@
 </details>
 <section id="salvage" class="mt-5 border-top pt-4 mb-4">
     <h2 class="h4">3. Optional · Salvage discarded Massive Mitts</h2>
-    <p>Use an <a href="https://www.poe2wiki.net/wiki/Orb_of_Alchemy">Orb of Alchemy</a> on each discarded Magic pair.
+    <p>{% item_icon "Orb of Alchemy" %} Use an <a href="https://www.poe2wiki.net/wiki/Orb_of_Alchemy">Orb of Alchemy</a> on each discarded Magic pair.
         It replaces all modifiers with four random ones. If you roll <strong>+2 to Level of all Melee Skills</strong>,
         sell the Rare pair directly or try to fracture the modifier.</p>
     <div class="row g-3 mb-3">
@@ -188,7 +189,7 @@
         {% else %}Orb of Alchemy price or exchange rate unavailable.{% endif %}
     </div></div>
     <div class="col-md-6"><div class="card card-body h-100">
-    <h3 class="h5">Fracture +2</h3>
+    <h3 class="h5">{% item_icon "Fracturing Orb" %} Fracture +2</h3>
     <p>A <a href="https://www.poe2wiki.net/wiki/Fracturing_Orb">Fracturing Orb</a> has a 1 in 4 chance to hit +2.
         Expect one jackpot every {{ salvage.attempts|floatformat:0 }} discarded pairs on average.</p>
     {% if salvage.profit != None %}

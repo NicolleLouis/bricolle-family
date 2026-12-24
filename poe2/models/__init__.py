@@ -100,6 +100,21 @@ class SirenscalePricesAdmin(admin.ModelAdmin):
     list_display = ("owner", "item_level", "updated_at")
 
 
+class SkillAmuletPrices(models.Model):
+    owner = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    item_level = models.PositiveSmallIntegerField(default=80)
+    base = models.DecimalField(max_digits=12, decimal_places=4)
+    sale = models.DecimalField(max_digits=12, decimal_places=4)
+    base_currency = models.CharField(max_length=7, choices=MassiveMittsPrices.currencies, default="chaos")
+    sale_currency = models.CharField(max_length=7, choices=MassiveMittsPrices.currencies, default="chaos")
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+@admin.register(SkillAmuletPrices)
+class SkillAmuletPricesAdmin(admin.ModelAdmin):
+    list_display = ("owner", "item_level", "updated_at")
+
+
 class SavedGuidePrice(models.Model):
     currencies = (("exalted", "Exalted Orb"), ("chaos", "Chaos Orb"), ("divine", "Divine Orb"))
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)

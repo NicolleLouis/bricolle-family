@@ -32,6 +32,10 @@ FARMING = {
     },
 }
 CRAFT = {
+    "skill-amulets": {
+        "title": "Amulets · +5 to Level of all Minion Skills",
+        "summary": "Roll Magic Amulets, sell alternative hits and Sanctify +3 Minion bases for a chance at +5.",
+    },
     "sirenscale-gloves": {
         "title": "Sirenscale Gloves · Magic bases",
         "summary": "Pair a T1 Energy Shield or Life prefix with T2 or better Elemental Resistance or T1 Critical Hit Chance.",

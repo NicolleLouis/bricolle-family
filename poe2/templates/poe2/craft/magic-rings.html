@@ -1,5 +1,6 @@
 {% extends "poe2/guide.html" %}
 {% load static %}
+{% load poe2_prices %}
 {% block guide_content %}
 <div class="row g-3 mb-4">
     <section class="col-md-4">
@@ -11,11 +12,11 @@
         <select id="level" class="form-select">{% for level in levels %}<option>{{ level }}</option>{% endfor %}</select>
     </section>
     <section class="col-md-4">
-        <h2 class="h5">2 · Use an Orb of Transmutation</h2>
+        <h2 class="h5">{% item_icon "Orb of Transmutation" %} 2 · Use an Orb of Transmutation</h2>
         <p>Check the first explicit modifier against the list below. Ignore the base implicit.</p>
     </section>
     <section class="col-md-4">
-        <h2 class="h5">3 · Use an Orb of Augmentation</h2>
+        <h2 class="h5">{% item_icon "Orb of Augmentation" %} 3 · Use an Orb of Augmentation</h2>
         <p>Sell rings with both a listed prefix and a listed suffix. Failed crafts have zero resale value.</p>
     </section>
 </div>
@@ -115,6 +116,13 @@
         <label class="col-md-4">Bases per batch<input class="form-control" id="size" type="number" min="1" max="100000" value="50"></label>
         <label class="col-md-4">Number of batches<input class="form-control" id="batches" type="number" min="1" max="100000" value="1"></label>
     </div>
+    {% for name, buy, life, no_life in bases %}
+        <template id="base-icons-{{ forloop.counter0 }}">
+            {% for ring in name.split %}{% if ring != "·" %}{% item_icon ring|add:" Ring" 28 %}{% endif %}{% endfor %}
+        </template>
+    {% endfor %}
+    <template id="transmutation-icon">{% item_icon "Orb of Transmutation" 28 %}</template>
+    <template id="augmentation-icon">{% item_icon "Orb of Augmentation" 28 %}</template>
     <output id="shopping" class="mt-3"></output>
 </section>
 <div class="table-responsive">
