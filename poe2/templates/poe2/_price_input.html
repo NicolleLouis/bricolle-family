@@ -1,0 +1,9 @@
+<div class="input-group">
+    {{ amount }}
+    <label class="visually-hidden" for="{{ currency.id_for_label }}">Currency · {{ amount.label }}</label>
+    {{ currency }}
+</div>
+{{ amount.errors }} {{ currency.errors }}
+{% if last_saved %}
+    <small class="text-muted">Last saved · <time datetime="{{ last_saved|date:'c' }}">{{ last_saved|date:"Y-m-d H:i:s T" }}</time></small>
+{% endif %}

@@ -12,6 +12,8 @@ from poe2.services.magic_rings import MagicRings
 from poe2.services.massive_mitts import MassiveMitts
 from poe2.services.plans import PersonalPlans
 from poe2.services.prices import GuidePrices
+from poe2.services.sirenscale import SirenscaleGloves
+from poe2.services.trialmaster import TrialmasterBudget
 
 
 PlanForm = modelform_factory(Plan, fields=["title"])
@@ -48,8 +50,18 @@ class HomeController:
         if slug not in catalog:
             raise Http404
         context.update(guide=catalog[slug], prices=GuidePrices())
-        if section == "craft" and slug == "massive-mitts":
-            result = MassiveMitts.calculate(context["prices"], request.user, request.POST if request.method == "POST" else None)
+        if section == "farming" and slug == "the-trialmaster":
+            save = request.method == "POST"
+            budget = TrialmasterBudget(context["prices"]).calculate(
+                request.POST if save else request.GET, owner=request.user, save=save,
+            )
+            if budget.get("saved"):
+                query = f"?fate={budget['selected']}" if budget["selected"] else ""
+                return redirect(request.path + query)
+            context["budget"] = budget
+        if section == "craft" and slug in ("massive-mitts", "sirenscale-gloves"):
+            calculator = MassiveMitts if slug == "massive-mitts" else SirenscaleGloves
+            result = calculator.calculate(context["prices"], request.user, request.POST if request.method == "POST" else None)
             if result["saved"]:
                 return redirect(request.path)
             context.update(result)

@@ -4,6 +4,15 @@ FARMING = {
         "title": "Ritual · The King in the Mists and The Bodach",
         "summary": "Compare six routes to decide where to start and when to sell your fragments.",
     },
+    "the-trialmaster": {
+        "title": "The Trialmaster · Trial of Chaos",
+        "language": "en",
+        "summary": "Earn one Fate in the Trial of Chaos, bring the other two and challenge The Trialmaster.",
+        "trade": (
+            "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/"
+            "H4sIAAAAAAAAA02LQQrDMBADv1J09jUU_IM-oKcQipNsYWHtBO-6UIz_XtxSsC7SIKlCLVhR-IrjND4SPJS2ksMqhOZg75PgcUu6ZV5pv9zFOAYrEe57Vvi5_mch7XB4shjlXixtGfA3eww8RJaXdI-c4K9T6_oAjQ64t58AAAA"
+        ),
+    },
     "the-aberration": {
         "title": "The Aberration · Expedition",
         "language": "en",
@@ -23,6 +32,10 @@ FARMING = {
     },
 }
 CRAFT = {
+    "sirenscale-gloves": {
+        "title": "Sirenscale Gloves · Magic bases",
+        "summary": "Pair a T1 Energy Shield or Life prefix with T2 or better Elemental Resistance or T1 Critical Hit Chance.",
+    },
     "massive-mitts": {
         "title": "Massive Mitts · Master at Arms",
         "summary": "Roll +2 to Level of all Melee Skills or pair a premium T1 prefix with T1 Armour against Elemental Damage or T2 Elemental Resistance.",

@@ -52,6 +52,8 @@ class GuidePrices:
         market = f"{self.league}:{category}"
         if category.startswith("Unique"):
             market += ":variants"
+        if category == "UniqueJewels":
+            market += ":adorned"
         snapshot = MarketSnapshot.objects.filter(pk=market).first()
         if snapshot and snapshot.fetched_at > timezone.now() - timedelta(hours=1):
             return snapshot.prices, False
@@ -76,7 +78,7 @@ class GuidePrices:
         if category.startswith("Unique"):
             names = {}
             for line in data["lines"]:
-                if line.get("corrupted") and line["name"] != "From Nothing":
+                if line.get("corrupted") and line["name"] not in ("From Nothing", "The Adorned"):
                     continue
                 name = line["name"].casefold()
                 if (line.get("baseType") or "").startswith("Runemastered "):

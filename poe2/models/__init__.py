@@ -80,3 +80,41 @@ class MassiveMittsPricesAdmin(admin.ModelAdmin):
     list_display = ("owner", "item_level", "base", "base_currency", "sale", "sale_currency", "armour_sale", "armour_currency",
                     "resistance_sale", "resistance_currency",
                     "rare_sale", "rare_currency", "fractured_sale", "fractured_currency", "updated_at")
+
+
+class SirenscalePrices(models.Model):
+    owner = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    item_level = models.PositiveSmallIntegerField("Item level", default=80)
+    currencies = MassiveMittsPrices.currencies
+    base = models.DecimalField("Normal base", max_digits=12, decimal_places=4)
+    base_currency = models.CharField(max_length=7, choices=currencies, default="chaos")
+    resistance = models.DecimalField("Resistance sale", max_digits=12, decimal_places=4)
+    resistance_currency = models.CharField(max_length=7, choices=currencies, default="chaos")
+    critical = models.DecimalField("Critical Hit Chance sale", max_digits=12, decimal_places=4)
+    critical_currency = models.CharField(max_length=7, choices=currencies, default="chaos")
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+@admin.register(SirenscalePrices)
+class SirenscalePricesAdmin(admin.ModelAdmin):
+    list_display = ("owner", "item_level", "updated_at")
+
+
+class SavedGuidePrice(models.Model):
+    currencies = (("exalted", "Exalted Orb"), ("chaos", "Chaos Orb"), ("divine", "Divine Orb"))
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    guide = models.CharField(max_length=100)
+    name = models.CharField(max_length=100)
+    amount = models.DecimalField(max_digits=16, decimal_places=8)
+    currency = models.CharField(max_length=7, choices=currencies)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["owner", "guide", "name"], name="unique_guide_price_per_owner"),
+        ]
+
+
+@admin.register(SavedGuidePrice)
+class SavedGuidePriceAdmin(admin.ModelAdmin):
+    list_display = ("owner", "guide", "name", "amount", "currency", "updated_at")

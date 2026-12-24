@@ -8,7 +8,7 @@ from urllib.parse import quote
 
 from django import forms
 
-from poe2.models import MassiveMittsPrices
+from poe2.models import SavedGuidePrice, MassiveMittsPrices
 from poe2.services.mitts_batch import MittsBatch
 
 
@@ -65,7 +65,9 @@ class MittsForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["armour_currency"].required = False
-        for field in self.fields.values():
+        for name, field in self.fields.items():
+            if name.endswith("_currency"):
+                field.choices = SavedGuidePrice.currencies
             field.widget.attrs["class"] = "form-select" if isinstance(field.widget, forms.Select) else "form-control"
         for name in ("rare_sale", "rare_currency", "fractured_sale", "fractured_currency"):
             self.fields[name].widget.attrs["form"] = "mitts-prices"

@@ -1,0 +1,74 @@
+{% extends "poe2/guide.html" %}
+{% block guide_content %}
+<h2 class="h5">1. Start with Normal Sirenscale Gloves</h2>
+<p>Use an Orb of Transmutation. If the first modifier matches either list, use an Orb of Augmentation to roll the other side. Otherwise, stop.</p>
+<div class="row g-3 mb-4">
+    <section class="col-md-6">
+        <h2 class="h5">Prefix · keep one T1 roll</h2>
+        <ul>
+            <li>92–100% increased Energy Shield</li>
+            <li>+48–60 to maximum Energy Shield (Local)</li>
+            <li>+140–159 to maximum Life</li>
+        </ul>
+    </section>
+    <section class="col-md-6">
+        <h2 class="h5">Suffix · keep one roll</h2>
+        <ul>
+            <li>+36–45% to Cold Resistance (T2+)</li>
+            <li>+36–45% to Lightning Resistance (T2+)</li>
+            <li>+36–45% to Fire Resistance (T2+)</li>
+            <li>30–34% increased Critical Hit Chance (T1)</li>
+        </ul>
+    </section>
+</div>
+<h2 class="h5">2. Sell Magic gloves with both modifiers</h2>
+<p>On Trade, use two Count groups with a minimum of 1 each. Put the prefixes in one group and the suffixes in the other. T1 resistances require item level 82 or higher.</p>
+<form method="post" class="card card-body shadow-sm mb-4">
+    {% csrf_token %}
+    <div class="row g-3">
+        {% include "poe2/craft/_mitts-price.html" with price_width=4 amount=form.base trade_url="https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAAAA6WS0WrEIBBFf6XMsxQdTUz8gX5AH0tYbOKC4JqgJnQJ-fdiS5cs7kPo-uSg98x4vSvEpNMcQa0wTsmOHhRE089BfzoDG4F0nQwoeLfB-NhrZ17e3LiYCORHGkF9rH-XtB-AwNm6ZEI-6Day7soV7AAKzNfkbG_Ta9afBGVVjYwKBAKLdrPJs1ysB9XiRmCwMY8ygDprF00mPqRUSLkUTVVQRHOYwrFtuZBU8ILCBH2A6W7-9OPsU6m606QwmyOOIFKKskVR8Hh9-C2slozLmgv5DIVziRUKfI5SNVJwVsvyczgtHfqHqd0udb9pPO3q3TboYNP1Lu1-DBftctStW9ytS0O3vL4B4fy7ASEDAAA" currency=form.base_currency converted=amounts.base description="Purchase price per pair" %}
+        {% include "poe2/craft/_mitts-price.html" with price_width=4 amount=form.resistance trade_url="https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAAAA6WSwYrDIBCGX2WZsxQdJzHxBfYB9riU4iZ2EWwS1JQtIe9e3GVLSnII1JPD-H8MnzNBTCaNEfQE_ZBc34GGaJsxmC9vYWaQboMFDR8u2C42xtu3d99fbQT2G42gP6f_R6ZrgcHZ-WRDbhxnNi3KCVwLGuzP4F3j0iHnT8RFUaLghMDgavxo8ywX14GucWbQuphHaUGfjY82EzcpBXKpqCpWFKp2UyTWtSTFSa4ogvgG5vjw0_Rjl9apeY8BRM5R1UirvCx3zy5KJaQqJalXKFIqLJDwNUpRKZKiVOvPkM8WUxj3SNwU_7D6t36nRb24BhNcuj2t98V8uwbmfO5r8vbC_wIAAA" currency=form.resistance_currency converted=amounts.resistance description="T1 prefix + T2 or better Resistance" %}
+        {% include "poe2/craft/_mitts-price.html" with price_width=4 amount=form.critical trade_url="https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAAAA6WSQWrDMBBFr1JmLYI0I1u2LtADdFlCUG2lCBTbSHJoML57UEuDg10IjVYaNP_p82cmiMmkMYKeoB-S6zvQEG0zBvPhLcwM0mWwoOHNBdvFxnj78ur7s43AvqUR9Pv022S6FhgcnU825If9zKZFOYFrQYP9GrxrXNpl_UFyUZQouERgcDZ-tNnLyXWga5wZtC5mKy3oo_HRZuImpUBOSlbFiiKrhymEdU1ScUkripB8A7O_5dP0Y5fWqvmRBBA5R1WjXOmpvPs0hfEv66JUglRJUj0BIVJYoMSnIEWlJIlSrSdB_4twU3PL9Gf5Dot6cQ0muHS5W-6T-XQNzPlcAYiiN7z9AgAA" currency=form.critical_currency converted=amounts.critical description="T1 prefix + T1 Critical Hit Chance" %}
+    </div>
+    <div class="row g-3 mt-0">
+        <div class="col-sm-6 col-lg-3">{{ form.item_level.label_tag }} {{ form.item_level }} {{ form.item_level.errors }}</div>
+        <div class="col-sm-auto align-self-end"><button class="btn btn-primary">Save and calculate</button></div>
+    </div>
+    {% if form.instance.pk %}<small class="mt-2">Last saved {{ form.instance.updated_at|timesince }} ago</small>{% endif %}
+</form>
+<h2 class="h4">Expected results per base · item level {{ level }}</h2>
+{% if best %}
+<p class="alert {% if best.profit > 0 %}alert-success{% else %}alert-warning{% endif %}">
+    Best priced combination · {{ best.first }} Transmutation + {{ best.second }} Augmentation
+    · {{ best.profit|floatformat:3 }} chaos net per base.
+    {% if best.profit <= 0 %}No priced combination is profitable.{% endif %}
+</p>
+{% endif %}
+{% if stale %}<p class="text-warning">Using cached poe.ninja prices after a refresh failure.</p>{% endif %}
+<div class="table-responsive">
+    <table class="table table-hover text-end text-nowrap">
+        <thead><tr>
+            <th>Transmutation</th><th>Augmentation</th><th>Use Augmentation</th>
+            <th>Resistance</th><th>Critical Hit Chance</th><th>Success</th><th>Bases per hit</th>
+            <th>Cost (chaos)</th><th>Net (chaos)</th><th>ROI</th>
+        </tr></thead>
+        <tbody>
+        {% for row in rows %}
+            <tr {% if row == best %}class="table-active fw-bold"{% endif %}>
+                <td>{{ row.first }}</td><td>{{ row.second }}</td><td>{{ row.augment|floatformat:2 }}%</td>
+                <td>{{ row.resistance|floatformat:3 }}%</td><td>{{ row.critical|floatformat:6 }}%</td>
+                <td>{{ row.success|floatformat:3 }}%</td><td>{{ row.attempts|floatformat:1 }}</td>
+                {% if row.cost %}
+                    <td>{{ row.cost|floatformat:3 }}</td>
+                    <td class="{% if row.profit > 0 %}text-success{% else %}text-danger{% endif %}">{{ row.profit|floatformat:3 }}</td>
+                    <td>{{ row.roi|floatformat:1 }}%</td>
+                {% else %}<td colspan="3">Missing prices</td>{% endif %}
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p class="small text-muted">Estimates use <a href="https://poe2db.tw/us/Gloves_int#ModifiersCalc">PoE2DB Intelligence glove weights</a>
+and poe.ninja currency prices. Both roll orders count. Failed bases have zero resale value.
+Greater and Perfect orbs use modifier level floors of 44 and 70, keeping the highest available tier in each family.</p>
+{% endblock %}

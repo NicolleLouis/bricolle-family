@@ -1,16 +1,11 @@
-<div class="col-12 col-lg-6">
+<div class="col-12 col-lg-{{ price_width|default:"6" }}">
     <label class="fw-semibold" for="{{ amount.id_for_label }}">{{ amount.label }}</label>
     {% if trade_url %}
         <a class="small ms-2 text-nowrap" href="{{ trade_url }}" target="_blank" rel="noopener"
            aria-label="View on Trade · {{ amount.label }}">View on Trade ↗</a>
     {% endif %}
     <div class="small text-muted mb-1">{{ description }}</div>
-    <div class="input-group">
-        {{ amount }}
-        <label class="visually-hidden" for="{{ currency.id_for_label }}">Currency · {{ amount.label }}</label>
-        {{ currency }}
-    </div>
-    {{ amount.errors }} {{ currency.errors }}
+    {% include "poe2/_price_input.html" with amount=amount currency=currency only %}
     {% if form.instance.pk and not form.errors and converted != None %}
         <small class="text-muted">{% if optional and not converted %}Combo disabled{% else %}≈ {{ converted|floatformat:"-4" }} chaos{% endif %}</small>
     {% endif %}

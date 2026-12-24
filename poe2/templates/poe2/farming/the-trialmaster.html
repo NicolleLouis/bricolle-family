@@ -1,0 +1,58 @@
+{% extends "poe2/guide.html" %}
+{% block guide_content %}
+<h2 class="h4">Choose the Fate to earn</h2>
+<p>Find an <a href="{{ guide.trade }}" target="_blank" rel="noopener">Inscribed Ultimatum (Area Level 75+) ↗</a>.
+    Match the word below the number of Trials to your selection. Keep the other two Fates in your stash.
+    Defeat the final Trial boss, then use all three Fates at the door to <a href="https://www.poe2wiki.net/wiki/The_Trialmaster">The Trialmaster</a>.</p>
+{% if budget.stale %}<p class="alert alert-warning">Some market prices are outdated or unavailable.</p>{% endif %}
+<form method="post" class="mb-4">
+    {% csrf_token %}
+    <div class="row g-2 mb-2">
+        {% for label, price in budget.fates.items %}
+            <div class="col-sm-4">
+                <input class="btn-check" type="radio" name="fate" value="{{ label }}" id="earn-{{ label }}"
+                       {% if label == budget.selected %}checked{% endif %}>
+                <label class="btn btn-outline-primary w-100 p-3" for="earn-{{ label }}">
+                    <strong>{{ label }} Fate</strong><br>{{ price|floatformat:2|default:"—" }} Chaos
+                </label>
+            </div>
+        {% endfor %}
+    </div>
+    {% if budget.best %}<p>At equal Ultimatum prices, earn <strong>{{ budget.best }} Fate</strong> to minimize entry cost.</p>{% endif %}
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+        <div>
+            {{ budget.form.amount.label_tag }}
+            {% include "poe2/_price_input.html" with amount=budget.form.amount currency=budget.form.currency last_saved=budget.form.last_saved only %}
+        </div>
+        <button class="btn btn-primary">Save and calculate</button>
+    </div>
+</form>
+<p>All values in Chaos Orbs per successful run. <a href="https://poe.ninja/poe2/economy/conquerorsofwraeclast/">poe.ninja</a>
+    prices apply even to Fates already in your stash. Other Trial rewards are excluded.</p>
+{% if budget.missing %}<p class="alert alert-warning">Partial estimate · {{ budget.missing }} unpriced drop{{ budget.missing|pluralize }} excluded.</p>{% endif %}
+<div class="row g-3 mb-4">
+    <section class="col-md-6">
+        <div class="card p-3 h-100">
+            <h2 class="h5">Entry cost · Earn {{ budget.selected }} Fate</h2>
+            {% for name, price in budget.costs.items %}
+                <div class="d-flex justify-content-between"><span>1 × {{ name }}</span><span>{{ price|floatformat:2|default:"—" }}</span></div>
+            {% endfor %}
+            <strong class="border-top mt-2 pt-2">Total · {{ budget.cost|floatformat:2|default:"—" }}</strong>
+        </div>
+    </section>
+    <section class="col-md-6">
+        <div class="rounded h-100 p-3 text-white {% if budget.net < 0 %}bg-danger{% elif budget.net > 0 %}bg-success{% else %}bg-dark{% endif %}">
+            <h2 class="h5">Expected profit{% if budget.missing %} (partial){% endif %}</h2>
+            <p>Gross · {{ budget.total|floatformat:2|default:"—" }} Chaos</p>
+            {% if budget.net != None %}
+                <strong class="h3">{{ budget.net|floatformat:2 }} Chaos</strong>
+                {% if budget.return_percent != None %} · {{ budget.return_percent|floatformat:1 }}% ROI{% endif %}
+            {% elif budget.form.is_valid %}Market prices unavailable.
+            {% else %}Enter the Ultimatum price to calculate profit.{% endif %}
+        </div>
+    </section>
+</div>
+<h2 class="h4">The Trialmaster · Drops</h2>
+<p>Estimated rates from 48 kills. Each additional drop is assumed to have a 0.5% chance.</p>
+{% include "poe2/farming/_boss_drops.html" with boss=budget %}
+{% endblock %}
