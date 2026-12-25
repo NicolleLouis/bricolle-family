@@ -48,6 +48,7 @@ def in_divines(amount, chaos_per_divine):
 
 AMULET_ICONS = {
     "Perfect Regal Orb": "currencyupgrademagictorare",
+    "Exalted Orb": "currencyaddmodtorare",
     "Greater Exalted Orb": "currencyaddmodtorare",
     "Perfect Exalted Orb": "currencyaddmodtorare",
     "Omen of Greater Exaltation": "voodooomens1yellow",

@@ -25,6 +25,7 @@ class SirenscaleGloves(MagicCraft):
 
     form_class = SirenscaleForm
     price_names = ("base", "resistance", "critical")
+    outcome_labels = {"resistance": "Resistance", "critical": "Critical Hit Chance"}
     prefix_weight = 3000
 
     @staticmethod

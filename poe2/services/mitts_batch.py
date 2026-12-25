@@ -4,6 +4,8 @@ from math import ceil
 
 import numpy as np
 
+from poe2.services.profit_batch import ProfitBatch
+
 
 class MittsBatch:
     limit = 10_000
@@ -58,32 +60,8 @@ class MittsBatch:
         }
 
     def _mixed_plan(self):
-        probabilities = [float(chance) for chance, payout in self.events]
-        probabilities.append(1 - sum(probabilities))
-        returns = [float(payout) for chance, payout in self.events] + [0.0]
-        size, probability = self._simulate(tuple(probabilities), tuple(returns), float(self.fixed), self.limit)
+        size, probability = ProfitBatch.estimate(self.events, self.fixed, self.limit)
         return self._shopping_list(size, probability) if size else None
-
-    @staticmethod
-    @lru_cache(maxsize=64)
-    def _simulate(probabilities, returns, fixed, limit):
-        # Screen consecutive sizes on shared paths. Independently validate candidates
-        # with a larger sample and a margin of about three standard errors.
-        paths = np.random.default_rng(20261223)
-        validation = np.random.default_rng(42)
-        boundaries = np.cumsum(probabilities[:-1])
-        balances = np.zeros(16384)
-        payouts = np.asarray(returns)
-        for size in range(1, limit + 1):
-            balances += payouts[np.searchsorted(boundaries, paths.random(len(balances)))]
-            if np.mean(balances > size * fixed) < 0.75:
-                continue
-            counts = validation.multinomial(size, probabilities, size=100_000)
-            net = (counts * payouts).sum(axis=1) - size * fixed
-            probability = np.mean(net > 1e-10)
-            if probability > 0.754:
-                return size, float(probability)
-        return None, None
 
     def _probability(self, size, failure_counts, hit_counts):
         # Condition on sales. Augmentation is correlated with success, so split

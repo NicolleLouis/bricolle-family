@@ -133,3 +133,30 @@ class SavedGuidePrice(models.Model):
 @admin.register(SavedGuidePrice)
 class SavedGuidePriceAdmin(admin.ModelAdmin):
     list_display = ("owner", "guide", "name", "amount", "currency", "updated_at")
+
+
+class ChronalSceptrePrices(models.Model):
+    owner = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    item_level = models.PositiveSmallIntegerField(default=82)
+    base = models.DecimalField("Normal base", max_digits=12, decimal_places=4)
+    base_currency = models.CharField(max_length=7, choices=SavedGuidePrice.currencies, default="chaos")
+    damage_two = models.DecimalField("T2 Damage", max_digits=12, decimal_places=4)
+    damage_two_currency = models.CharField(max_length=7, choices=SavedGuidePrice.currencies, default="chaos")
+    damage_one = models.DecimalField("T1 Damage", max_digits=12, decimal_places=4)
+    damage_one_currency = models.CharField(max_length=7, choices=SavedGuidePrice.currencies, default="chaos")
+    paired_two = models.DecimalField("T2 Damage + useful suffix", max_digits=12, decimal_places=4)
+    paired_two_currency = models.CharField(max_length=7, choices=SavedGuidePrice.currencies, default="chaos")
+    paired_one = models.DecimalField("T1 Damage + useful suffix", max_digits=12, decimal_places=4)
+    paired_one_currency = models.CharField(max_length=7, choices=SavedGuidePrice.currencies, default="chaos")
+    premium_two = models.DecimalField("T2 Damage + T1/T2 suffix", max_digits=12, decimal_places=4, blank=True, null=True)
+    premium_two_currency = models.CharField(max_length=7, choices=SavedGuidePrice.currencies, default="divine")
+    premium_one = models.DecimalField("T1 Damage + T1/T2 suffix", max_digits=12, decimal_places=4, blank=True, null=True)
+    premium_one_currency = models.CharField(max_length=7, choices=SavedGuidePrice.currencies, default="divine")
+    recovery = models.DecimalField("Recovery sale", max_digits=12, decimal_places=4)
+    recovery_currency = models.CharField(max_length=7, choices=SavedGuidePrice.currencies, default="chaos")
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+@admin.register(ChronalSceptrePrices)
+class ChronalSceptrePricesAdmin(admin.ModelAdmin):
+    list_display = ("owner", "item_level", "updated_at")

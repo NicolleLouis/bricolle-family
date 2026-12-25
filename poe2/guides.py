@@ -32,6 +32,34 @@ FARMING = {
     },
 }
 CRAFT = {
+    "chronal-sceptre": {
+        "title": "Chronal Sceptre · Knight with Holyflame Link",
+        "summary": "Compare rare Chronal Sceptres for Summon Squire by ally damage, supporting prefixes and suffixes.",
+        "prefix_trade": (
+            "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/"
+            "H4sIAAAAAAAAA6WS3WrEIBCFX6XMtSyJ8f-2j9DLsiw2cVsh1aCm7RJ892K3XTY10IV6pZwz3-h4FohJpzmCWsBPyXoH"
+            "CqLp56CfRgMZQTpNBhTcvwTv9Hj30JspBQPoqzCCelx-LNoNgOBox2TCWbADKDAf02h7m3al4NByKTDlQhBA8KbH2ZTW"
+            "r9aBkk1GMNhYOg-gjnqMJu8zWv5idlIQwaigNZOyDSbapOCW4UZyQnFF6W6HCEo4bWVTXwXTmymCSCk4wew_ENwR3nSM"
+            "ifo9eGvS25SWckJlw4isKO3WbPeXxPR-dqlundcf-ttfABf1HK3D1flq2-tknn04raL7bvTk3S5-pzQjCDrYtDYFXaSy"
+            "PgHCZMGa_wIAAA"
+        ),
+        "suffix_trade": (
+            "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/"
+            "H4sIAAAAAAAAA6WT22rDMAyGX2Xo2hSfZMu53SPscpTiJe5myJLgONtKyLuPrFtpSUoL85WMfn062Bqhzz4PPRQjtF2O"
+            "bQMF9KEckn-pA0wM8qELUMDjW2obXz88laHLKQD7CeyheB7_JL6pgME-1jmkoyNWUED46upYxryZA3bCOpJoiTQw-PD1"
+            "EObU77GBwvGJQRX7OXMFxd7XfZi2ExtvMZUjTQYJl0w0K0y2SpHCSO6sRrmgqPshhNqicHxZisS7KaSdI6ul-Q9EKm25"
+            "MoaW_ci1Sa9TBFqNjhvtFhSxNtvt6ceU7dDkRRCf7nlQQm6E5lbBtbIkciukFfyaQnG0XEjN8SqDC7JE0l4VOEcOhbIa"
+            "bvalplly6uu4FLuz-5lZ-hxe23S4WLrP4Lu22fS_-zUxSD7FfClKfnbN5xusnqDXuQMAAA"
+        ),
+        "combined_trade": (
+            "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/"
+            "H4sIAAAAAAAC_6WTS07DMBCGr4K8jqrx2-6WI7BEVWUSFyyFOHIcoIpydyYUqlZp1Eh4ZY__-eZhz0C67HLfke1AYptD"
+            "bMiWdL7sk3upPRkLko-tR9vjW4qNqx-eSt_m5Enx44h-z8OfxDUVmg-hzj6dLkKFZv_V1qEMeTM57Km2hkltjEDth6t7"
+            "P4V-DxjXAoarQjdFRseDqzs_7sZiuMfk1gijpJFzplQ3mMVNCqOKgdVCshmFr4dgElpSC_NUmFxNMcJaowVT_4EwLjRw"
+            "pcy8HgarKVRiRywoYWcUequ3u_OPKWPf5Hnocc2DGgmKCtCcLKXFJGjKNIUlBQepgTIBcpEB1OBHZHpRgK9gJeVakLt1"
+            "8XGSnOs6DcX-4nyxLV32rzEdr4bu07s2Npvud76wtcmlkK9FaMKraX0DWtJm77kDAAA"
+        ),
+    },
     "skill-amulets": {
         "title": "Amulets · +5 to Level of all Minion Skills",
         "summary": "Roll Magic Amulets, sell alternative hits and Sanctify +3 Minion bases for a chance at +5.",

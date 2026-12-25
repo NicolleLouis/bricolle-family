@@ -1,7 +1,7 @@
 <div class="col-12 col-lg-{{ price_width|default:"6" }}">
     <label class="fw-semibold" for="{{ amount.id_for_label }}">{{ amount.label }}</label>
-    {% if trade_url %}
-        <a class="small ms-2 text-nowrap" href="{{ trade_url }}" target="_blank" rel="noopener"
+    {% if trade_url or level_trades %}
+        <a {% if not trade_url %}hidden{% endif %} class="small ms-2 text-nowrap" href="{{ trade_url }}" target="_blank" rel="noopener"
            aria-label="View on Trade · {{ amount.label }}">View on Trade ↗</a>
     {% endif %}
     <div class="small text-muted mb-1">{{ description }}</div>

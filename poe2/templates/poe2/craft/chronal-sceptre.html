@@ -1,0 +1,82 @@
+{% extends "poe2/guide.html" %}
+{% block guide_content %}
+<nav class="nav nav-tabs mb-4" aria-label="Craft stages">
+    <a class="nav-link {% if not form and not rare_stage %}active{% endif %}" href="{{ request.path }}">Rare targets</a>
+    <a class="nav-link {% if form %}active{% endif %}" href="?stage=magic">1 · Normal → Magic</a>
+    <a class="nav-link {% if rare_stage == 'perfect' %}active{% endif %}" href="?stage=perfect">2A · Perfect Essence of Command</a>
+    <a class="nav-link {% if rare_stage == 'greater' %}active{% endif %}" href="?stage=greater">2B · Greater Essence of Command</a>
+</nav>
+{% if rare_stage %}
+    {% include "poe2/craft/_chronal-rare.html" %}
+{% elif form %}
+    {% include "poe2/craft/_chronal-magic.html" %}
+{% else %}
+<section class="border-start border-primary border-4 ps-3 mb-4">
+    <h2 class="h6 text-primary">Required prefix · all three searches</h2>
+    <p class="h4">Allies in your Presence deal <strong>90% or more</strong> increased Damage</p>
+    <p>90–104% qualifies from item level 70 (weight 100). Aim for 105–119% on item level 82+ (weight 50).</p>
+    <a target="_blank" rel="noopener" href="https://poe.ninja/poe2/builds/conquerorsofwraeclast?class=Knight&amp;items=Rare+Sceptre&amp;spiritgems=Summon+Squire&amp;skills=Holyflame+Link&amp;itembasetypes-Weapon=Chronal+Sceptre&amp;itemmods-Weapon=Allies+in+your+Presence+deal+%23%25+increased+Damage">View matching Knights on poe.ninja ↗</a>
+</section>
+<h2 class="h5">Asking prices · Conquerors of Wraeclast</h2>
+<p class="text-muted">Approximate Instant Buyout listings observed in this league. Prices can change and do not confirm sales.</p>
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <section class="card card-body h-100">
+            <h3 class="h6">Prefixes</h3>
+            <strong class="h4">≈ 10 Divine Orbs</strong>
+            <p>Match at least two of the six prefix thresholds below. Any suffixes qualify.</p>
+            <a class="btn btn-outline-primary mt-auto" target="_blank" rel="noopener" href="{{ guide.prefix_trade }}">Check prefixes ↗</a>
+        </section>
+    </div>
+    <div class="col-md-4">
+        <section class="card card-body h-100">
+            <h3 class="h6">Suffixes</h3>
+            <strong class="h4">≈ 50 Divine Orbs</strong>
+            <p>Match three of the five suffixes at any tier. Only the required damage prefix matters here.</p>
+            <a class="btn btn-outline-primary mt-auto" target="_blank" rel="noopener" href="{{ guide.suffix_trade }}">Check suffixes ↗</a>
+        </section>
+    </div>
+    <div class="col-md-4">
+        <section class="card card-body h-100 border-primary">
+            <h3 class="h6">Full target</h3>
+            <strong class="h4">≈ 250 Divine Orbs</strong>
+            <p>Keep the damage prefix, meet two more prefix thresholds and match three suffixes.</p>
+            <a class="btn btn-primary mt-auto" target="_blank" rel="noopener" href="{{ guide.combined_trade }}">Check both groups ↗</a>
+        </section>
+    </div>
+</div>
+<h2 class="h5">Supporting prefixes · pick two</h2>
+<p>Prioritize Spirit, Minion Skill levels and added Physical Damage. The search also accepts elemental damage.
+    For added damage, the minimum applies to the average of the two numbers on the item.</p>
+<div class="table-responsive mb-4">
+    <table class="table table-sm align-middle">
+        <thead><tr><th>Modifier</th><th>Trade minimum</th><th>Top roll range</th><th>Item level</th><th>Weight</th></tr></thead>
+        <tbody>
+            <tr><td>increased Spirit</td><td>56%</td><td>61–65%</td><td>82</td><td>50</td></tr>
+            <tr><td>to Level of all Minion Skills</td><td>+3</td><td>+4</td><td>78</td><td>1</td></tr>
+            <tr><td>Allies in your Presence deal # to # added Attack Physical Damage</td><td>16</td><td>(12–19) to (22–32)</td><td>75</td><td>200</td></tr>
+            <tr><td>Allies in your Presence deal # to # added Attack Lightning Damage</td><td>25</td><td>(1–4) to (60–71)</td><td>75</td><td>200</td></tr>
+            <tr><td>Allies in your Presence deal # to # added Attack Fire Damage</td><td>25</td><td>(25–29) to (39–45)</td><td>75</td><td>200</td></tr>
+            <tr><td>Allies in your Presence deal # to # added Attack Cold Damage</td><td>20</td><td>(21–24) to (32–37)</td><td>75</td><td>200</td></tr>
+        </tbody>
+    </table>
+</div>
+<h2 class="h5">Suffixes · pick three at any tier</h2>
+<div class="table-responsive">
+    <table class="table table-sm align-middle">
+        <thead><tr><th>Modifier</th><th>Top roll range</th><th>Item level</th><th>Weight</th></tr></thead>
+        <tbody>
+            <tr><td>Allies in your Presence have #% increased Critical Damage Bonus</td><td>35–39%</td><td>73</td><td>125</td></tr>
+            <tr><td>Allies in your Presence have #% increased Critical Hit Chance</td><td>35–38%</td><td>76</td><td>125</td></tr>
+            <tr><td>Allies in your Presence have #% increased Attack Speed</td><td>14–16%</td><td>55</td><td>1,000</td></tr>
+            <tr><td>#% increased Presence Area of Effect</td><td>66–80%</td><td>72</td><td>500</td></tr>
+            <tr><td>Allies in your Presence have +#% to all Elemental Resistances</td><td>17–18%</td><td>80</td><td>800</td></tr>
+        </tbody>
+    </table>
+</div>
+<p class="small text-muted">Item levels and relative weights refer to the highest natural tier in each row.
+    Two additional useful suffixes fall outside these Rare searches. Minions have 46–50% increased maximum Life
+    at T1 (item level 80, weight 1,000). Aura Skills have 15–20% increased Magnitudes is a Perfect Essence modifier.
+    <a href="https://poe2db.tw/us/Sceptres#ModifiersCalc" target="_blank" rel="noopener">See all Sceptre tiers on PoE2DB ↗</a></p>
+{% endif %}
+{% endblock %}

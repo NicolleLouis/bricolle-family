@@ -1,0 +1,143 @@
+{% load static poe2_prices %}
+<form id="clear-sales" method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="clear_sales">
+</form>
+<script defer src="{% static 'poe2/sceptre-sales.js' %}"></script>
+<form id="outcomes" class="mt-4" method="post">
+    {% csrf_token %}
+    <h2 class="h4">Compare Magic bases · item level 82+</h2>
+    <div class="row g-3">
+        {% for entry in base_inputs %}
+            {% include "poe2/craft/_mitts-price.html" with amount=entry.amount currency=entry.currency trade_url=entry.url only %}
+        {% endfor %}
+    </div>
+    <p class="small text-muted mt-2">Recovery includes T1 rolls. Its price defaults to your level 82+ Magic recovery sale
+        until you save a separate purchase price here. {% if from_recovery %}Using that sale price now.{% endif %}</p>
+    <button class="btn btn-primary mb-3">Save prices and calculate</button>
+    {% if best_route %}
+        <section class="card card-body mb-3 {% if best_route.profit > 0 %}border-success{% elif best_route.profit < 0 %}border-danger{% endif %}">
+            <h2 class="h5 mb-3">Expected result per craft
+                {% if best_route.profit > 0 %}<span class="badge bg-success">Profitable</span>
+                {% elif best_route.profit < 0 %}<span class="badge bg-danger">Loss</span>
+                {% else %}<span class="badge bg-secondary">Break-even</span>{% endif %}
+            </h2>
+            <div class="row g-3 mb-3">
+                <div class="col-6 col-lg-3">Average net gain
+                    <div class="h4 {% if best_route.profit > 0 %}text-success{% elif best_route.profit < 0 %}text-danger{% endif %}">
+                        {% if best_route.profit > 0 %}+{% endif %}{{ best_route.profit|floatformat:2 }} chaos</div>
+                </div>
+                <div class="col-6 col-lg-3">ROI
+                    <div class="h4 {% if best_route.profit > 0 %}text-success{% elif best_route.profit < 0 %}text-danger{% endif %}">
+                        {% if best_route.profit > 0 %}+{% endif %}{{ best_route.roi|floatformat:1 }}%</div>
+                </div>
+                <div class="col-6 col-lg-3">Cost per craft<div class="h4">{{ best_route.cost|floatformat:3 }} chaos</div></div>
+                <div class="col-6 col-lg-3">Chance of profit<div class="h4">{{ best_route.win|floatformat:1 }}%</div></div>
+            </div>
+            {% if best_route.profit > 0 %}
+                <div class="bg-light rounded p-3 mb-3">
+                    <h3 class="h5">75% chance of a profitable batch</h3>
+                    {% with batch=best_route.batch %}
+                    {% if batch %}
+                        <div class="row g-2">
+                            <div class="col-sm-4">Batch size<div class="h5">{{ batch.size }} craft{{ batch.size|pluralize }}</div></div>
+                            <div class="col-sm-4">Total batch cost<div class="h5">{{ batch.cost|floatformat:3 }} chaos</div></div>
+                            <div class="col-sm-4">Expected net gain<div class="h5 text-success">+{{ batch.profit|floatformat:2 }} chaos</div></div>
+                        </div>
+                        <small>{{ batch.probability|floatformat:1 }}% chance that total sales exceed the cost of all bases and materials.
+                            {% if batch.size > 3 %}Estimated with 100,000 simulations at these prices.{% endif %}</small>
+                    {% else %}
+                        No batch up to 10,000 crafts cleared the simulation threshold.
+                    {% endif %}
+                    {% endwith %}
+                </div>
+            {% endif %}
+            <h3 class="h5">{% if best_route.profit > 0 %}Recommended recipe{% else %}No profitable recipe · best available result{% endif %}</h3>
+            <ol>
+                <li>Buy one Magic Chronal Sceptre · {{ best_route.base }} · {{ best_route.base_cost|floatformat:3 }} chaos.</li>
+                <li>Upgrade with {% item_icon opening 24 %} 1 × {{ opening }}.</li>
+                <li>{% if best_route.method == "Omen" %}Activate {% item_icon "Omen of Greater Exaltation" 24 %} 1 × Omen of Greater Exaltation,
+                    then use {% item_icon "Greater Exalted Orb" 24 %} 1 × Greater Exalted Orb.
+                    {% else %}Use {% item_icon "Greater Exalted Orb" 24 %} 2 × Greater Exalted Orb separately.{% endif %}</li>
+                <li>Finish with {% item_icon best_route.finish 24 %} 1 × {{ best_route.finish }}.</li>
+            </ol>
+        </section>
+    {% endif %}
+    <details class="mb-3">
+    <summary>Compare all finishes and bases · chaos</summary>
+    <p>3+ T1 counts useful T1 prefixes and suffixes together. Jawbone estimates assume three ordinary offers.
+        Cost includes the base and the cheaper priced method for the two Greater rolls.
+        Priced shows the probability covered by your sale prices. Partial rows assume zero revenue for missing prices.
+        A win means the sale covers more than the full cost.</p>
+    <div class="table-responsive">
+        <table class="table table-sm table-hover text-end text-nowrap align-middle">
+            <thead><tr><th class="text-start">Finish</th><th>Base</th><th>Double roll</th><th>3+ T1</th><th>Priced</th>
+                <th>Cost</th><th>Revenue</th><th>Net</th><th>ROI</th><th>Win</th></tr></thead>
+            <tbody>
+            {% for row in comparisons %}
+                <tr {% if row == best_route %}class="table-success"{% endif %}>
+                    <th class="text-start">{% item_icon row.finish 24 %} {{ row.finish }}</th>
+                    <td>{{ row.base }}</td><td>{{ row.method }}</td><td>{{ row.three_first|floatformat:2 }}%</td>
+                    <td>{% if not row.complete %}Partial · {% endif %}{{ row.coverage|floatformat:2 }}%</td>
+                    <td>{{ row.cost|floatformat:2|default:"—" }}</td>
+                    {% if row.coverage %}
+                        <td>{{ row.revenue|floatformat:2 }}</td>
+                        <td class="{% if row.profit > 0 %}text-success{% elif row.profit < 0 %}text-danger{% endif %} fw-bold">
+                            {{ row.profit|floatformat:2|default:"—" }}</td>
+                        {% if row.cost %}<td>{{ row.roi|floatformat:1 }}%</td><td>{{ row.win|floatformat:2 }}%</td>
+                        {% else %}<td colspan="2">—</td>{% endif %}
+                    {% else %}<td colspan="4">Enter sale prices below</td>{% endif %}
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    </details>
+    <details class="mb-3">
+        <summary>How the probabilities are estimated</summary>
+        <p class="mt-2">Each base starts with one qualifying prefix and one qualifying suffix, weighted by their
+            natural roll weights within the search. Actual listings may have a different mix.
+            Greater Essence of Command occupies a prefix slot and does not count towards P1 or P2.</p>
+        <p>Two Greater rolls use a modifier level floor of 35. Each roll excludes existing families and sides
+            with three modifiers. The Omen uses the same odds. The final Exalted Orb uses a floor of 1, 35 or 50.
+            We use the <a href="https://poe2db.tw/us/Sceptres#ModifiersCalc">PoE2DB Sceptre weights</a>.</p>
+        <p>Jawbone estimates assume three independent ordinary offers on the open side, taking the best tier.
+            PoE2DB lists no exclusive Desecrated modifiers for Sceptres. Preserved uses a floor of 1 and Ancient uses 40.
+            Actual reveal weights and independence are unconfirmed.</p>
+        <p>Flat damage uses the average of two independent uniform rolls. Tiers follow the Trade thresholds.
+            Hybrid Spirit and Mana does not count towards the Spirit threshold in this model.</p>
+    </details>
+    <div id="sale-prices" class="d-flex flex-wrap gap-3 align-items-center mb-3">
+        <h2 class="h5 mb-0">{{ outcomes|length }} outcome groups</h2>
+        <span id="missing-sales" class="badge bg-secondary" aria-live="polite"></span>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="filter-sales" hidden>Show missing only</button>
+        {% if saved_sales %}
+            <button type="submit" form="clear-sales" class="btn btn-sm btn-outline-danger ms-auto">Clear saved sale prices</button>
+        {% endif %}
+    </div>
+    <p>Each base uses the finish with the highest expected net profit.
+        {% if not best_route %}Until prices are complete, ranges show the lowest and highest odds across all five finishes.{% endif %}</p>
+    <p>P1 and P2 count useful prefixes. S1 and S2 count useful suffixes. Each modifier counts once.
+        Trade searches include better items, so check the exact rolls before entering a price.
+        Leave unknown prices blank. Enter 0 for an item you discard.</p>
+    <div class="table-responsive" style="max-height: 70vh">
+        <table class="table table-sm table-hover align-middle text-nowrap">
+            <thead class="sticky-top table-light"><tr><th>Exact outcome</th><th>Recovery<br><small>{{ selected.recovery.finish|default:"All finishes" }}</small></th>
+                <th>Pure T1<br><small>{{ selected.pure.finish|default:"All finishes" }}</small></th>
+                <th>Trade</th><th style="min-width: 17rem">Sale price</th></tr></thead>
+            <tbody>
+            {% for row in outcomes %}
+                <tr>
+                    <th><label for="{{ row.amount.id_for_label }}">{{ row.label }}</label></th>
+                    {% for low, high in row.odds %}
+                        <td>{% if high %}{{ low|floatformat:5 }}{% if low != high %}–{{ high|floatformat:5 }}{% endif %}%{% else %}—{% endif %}</td>
+                    {% endfor %}
+                    <td><a href="{{ row.url }}" target="_blank" rel="noopener">View ↗</a></td>
+                    <td>{% include "poe2/_price_input.html" with amount=row.amount currency=row.currency only %}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <button class="btn btn-primary mt-2">Save prices and calculate</button>
+</form>

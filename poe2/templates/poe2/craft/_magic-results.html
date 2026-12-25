@@ -1,5 +1,5 @@
 <h2 class="h4">Expected results per base · item level {{ level }}</h2>
-{% if best %}
+{% if best and not strategy %}
 <p class="alert {% if best.profit > 0 %}alert-success{% else %}alert-warning{% endif %}">
     Best priced combination · {{ best.first }} Transmutation + {{ best.second }} Augmentation
     · {{ best.profit|floatformat:3 }} chaos net per base.
@@ -11,16 +11,17 @@
     <table class="table table-hover text-end text-nowrap">
         <thead><tr>
             <th>Transmutation</th><th>Augmentation</th><th>Use Augmentation</th>
-            {% if show_glove_outcomes %}<th>Resistance</th><th>Critical Hit Chance</th>{% endif %}<th>Success</th><th>Bases per hit</th>
+            {% for label in outcome_labels %}<th>{{ label }}</th>{% endfor %}
+            <th>Success</th><th>Bases per hit</th>
             <th>Cost (chaos)</th><th>Net (chaos)</th><th>ROI</th>
         </tr></thead>
         <tbody>
         {% for row in rows %}
             <tr {% if row == best %}class="table-active fw-bold"{% endif %}>
                 <td>{{ row.first }}</td><td>{{ row.second }}</td><td>{{ row.augment|floatformat:2 }}%</td>
-                {% if show_glove_outcomes %}
-                <td>{{ row.resistance|floatformat:3 }}%</td><td>{{ row.critical|floatformat:6 }}%</td>
-                {% endif %}
+                {% for chance in row.outcome_rates %}
+                    <td>{{ chance|floatformat:"-6" }}%</td>
+                {% endfor %}
                 <td>{{ row.success|floatformat:3 }}%</td><td>{{ row.attempts|floatformat:1 }}</td>
                 {% if row.cost %}
                     <td>{{ row.cost|floatformat:3 }}</td>

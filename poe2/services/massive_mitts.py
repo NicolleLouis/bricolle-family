@@ -1,14 +1,11 @@
-import base64
-import gzip
-import json
 from decimal import Decimal
 from functools import lru_cache
 from itertools import product
-from urllib.parse import quote
 
 from django import forms
 
 from poe2.models import SavedGuidePrice, MassiveMittsPrices
+from poe2.services.magic_craft import TradeSearch
 from poe2.services.mitts_batch import MittsBatch
 
 
@@ -240,9 +237,7 @@ class MassiveMitts:
                 "stats": [premium, any_affix(rolls)],
                 "filters": {"type_filters": {"filters": {"rarity": {"option": "magic"}}}},
             }
-            payload = gzip.compress(json.dumps(query, separators=(",", ":")).encode(), mtime=0)
-            token = base64.urlsafe_b64encode(payload).decode().rstrip("=")
-            links[name] = f"https://www.pathofexile.com/trade2/search/poe2/{quote(league)}/{token}"
+            links[name] = TradeSearch.encode(league, query)
         return links
 
     @staticmethod

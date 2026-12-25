@@ -1,0 +1,52 @@
+
+<section class="card card-body mb-4 {% if strategy.profit > 0 %}border-success{% endif %}">
+    <h2 class="h4">Best strategy by first roll</h2>
+    {% if strategy %}
+        {% if strategy.profit > 0 %}
+            <p class="text-success fw-bold">Expected profit · +{{ strategy.profit|floatformat:3 }} chaos per base</p>
+        {% else %}
+            <p class="alert alert-warning">Skip this craft at current prices. The best strategy returns
+                {{ strategy.profit|floatformat:3 }} chaos net per base.</p>
+        {% endif %}
+        <p>Start with <strong>{{ strategy.first }} Transmutation</strong> on each base.
+            Choose the next action from the first modifier. The gain shown includes the cost of the next orb.</p>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle">
+                <thead><tr><th>First roll</th><th>Next action</th><th>Gain over stopping (chaos)</th><th>After Augmentation</th></tr></thead>
+                <tbody>
+                    {% for step in strategy.steps %}
+                    <tr>
+                        <td>{{ step.label }}</td>
+                        <td class="text-nowrap fw-bold">{{ step.action }}</td>
+                        <td>{% if step.gain %}+{{ step.gain|floatformat:3 }}{% else %}—{% endif %}</td>
+                        <td>{{ step.after }}</td>
+                    </tr>
+                    {% endfor %}
+                    <tr><td>Any other roll</td><td class="fw-bold">Discard</td><td>—</td><td>Stop here.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="small text-muted">Stopping means selling T1 or T2 Damage at its unpaired price or discarding anything else.
+            The base and Transmutation are already paid for at this point.</p>
+        {% if strategy.profit > 0 %}
+            <h3 class="h5">75% chance of a profitable batch</h3>
+            {% with batch=strategy.batch %}
+            {% if batch %}
+                <p><strong>{{ batch.size }} bases · {{ batch.probability|floatformat:1 }}% estimated chance of net profit</strong>
+                    · {{ batch.cost|floatformat:1 }} chaos average spend · +{{ batch.profit|floatformat:1 }} chaos expected profit</p>
+                <ul>
+                    <li>{{ batch.size }} × {{ strategy.first }} Transmutation</li>
+                    {% for quality, count in batch.orbs.items %}<li>{{ count }} × {{ quality }} Augmentation</li>{% endfor %}
+                </ul>
+                <small class="text-muted">One batch at the saved prices. Augmentation counts are averages rounded up.
+                    The estimate uses 100,000 simulations to check the selected size. Actual costs and sales vary.</small>
+            {% else %}
+                <p>No batch up to 10,000 bases cleared the simulation threshold.</p>
+            {% endif %}
+            {% endwith %}
+        {% endif %}
+    {% else %}
+        <p>Save your prices below to compare selling immediately, discarding and all three Augmentations.
+            The strategy requires current or cached prices for all six orbs.</p>
+    {% endif %}
+</section>

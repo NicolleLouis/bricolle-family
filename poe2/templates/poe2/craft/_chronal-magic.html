@@ -1,0 +1,66 @@
+{% load static poe2_prices %}
+{% include "poe2/craft/_sceptre-strategy.html" %}
+<h2 class="h5">1. Buy Normal Chronal Sceptres</h2>
+<p>Choose <strong>item level 82+</strong> for T1 ally Damage (105–119%) and T1 Spirit (61–65%).
+    Item levels 80–81 can roll T1 all Elemental Resistances for allies (+17–18%) and T1 Minion Life (46–50%),
+    but cap at T2 Damage (90–104%). Ignore the level of the granted skill Transience.</p>
+<h2 class="h5">{% item_icon "Orb of Transmutation" %} 2. Use an Orb of Transmutation</h2>
+<p>Identify the first modifier below, then follow the action table above. Discard all other rolls.</p>
+<div class="row g-3 mb-3">
+    <section class="col-md-6">
+        <h3 class="h6">Prefixes</h3>
+        <p><strong>Allies in your Presence deal 90–119% increased Damage</strong> is the main target.</p>
+        <p>A recovery prefix is 56%+ increased Spirit, +3 or more to Level of all Minion Skills,
+            or added Attack Damage for allies in your Presence. Check the average of both damage values
+            against these minimums.</p>
+        <p>Physical 16 · Cold 20 · Fire 25 · Lightning 25</p>
+    </section>
+    <section class="col-md-6">
+        <h3 class="h6">Useful suffixes · any tier with Damage</h3>
+        <p>A strong suffix meets the minimum shown. Lower rolls still pair with Damage.</p>
+        <ul>
+            <li>Allies in your Presence have +15% to all Elemental Resistances</li>
+            <li>Allies in your Presence have 30% increased Critical Hit Chance</li>
+            <li>Allies in your Presence have 30% increased Critical Damage Bonus</li>
+            <li>Allies in your Presence have 11% increased Attack Speed</li>
+            <li>56% increased Presence Area of Effect</li>
+            <li>Minions have 41% increased maximum Life</li>
+        </ul>
+    </section>
+</div>
+<h2 class="h5">{% item_icon "Orb of Augmentation" %} 3. Follow the recommended action</h2>
+<p>Augmentation adds a modifier on the opposite side. It keeps the first roll. Sell T1 or T2 Damage even if the suffix misses. Price a useful suffix separately.
+    Without Damage, sell only a recovery prefix paired with a suffix meeting its minimum.</p>
+<form id="chronal-prices" method="post" class="card card-body shadow-sm mb-4">
+    {% csrf_token %}
+    <div class="d-flex align-items-center gap-3 mb-2">
+        <h2 class="h5 mb-0">Trade prices</h2>
+        <div>{{ form.item_level.label_tag }} {{ form.item_level }} {{ form.item_level.errors }}</div>
+    </div>
+    <p>Damage-only searches leave suffixes unrestricted. Use listings without a useful suffix for those prices.
+        Use lower-tier listings for the two useful suffix prices.
+        For T1/T2 suffixes, enter the full sale price, not just the extra value.
+        Leave either T1/T2 price blank to reuse the corresponding lower-tier price. Zero means no sale.</p>
+    <div class="row g-3">
+        {% include "poe2/craft/_mitts-price.html" with price_width=4 amount=form.base currency=form.base_currency converted=amounts.base trade_url=trades.base description="Purchase price per Sceptre" %}
+        {% include "poe2/craft/_mitts-price.html" with price_width=4 amount=form.damage_two currency=form.damage_two_currency converted=amounts.damage_two trade_url=trades.damage_two description="90–104% · missed suffix" %}
+        {% include "poe2/craft/_mitts-price.html" with price_width=4 amount=form.damage_one currency=form.damage_one_currency converted=amounts.damage_one trade_url=trades.damage_one description="105–119% · level 82+ only" %}
+        {% include "poe2/craft/_mitts-price.html" with price_width=4 amount=form.recovery currency=form.recovery_currency converted=amounts.recovery trade_url=trades.recovery description="Alternative prefix + strong suffix" %}
+        {% include "poe2/craft/_mitts-price.html" with price_width=4 amount=form.paired_two currency=form.paired_two_currency converted=amounts.paired_two trade_url=trades.paired_two description="90–104% · below the suffix minimum" %}
+        {% include "poe2/craft/_mitts-price.html" with price_width=4 amount=form.premium_two currency=form.premium_two_currency converted=amounts.premium_two trade_url=trades.premium_two description="90–104% · meets the suffix minimum" %}
+        {% include "poe2/craft/_mitts-price.html" with price_width=4 amount=form.paired_one currency=form.paired_one_currency converted=amounts.paired_one trade_url=trades.paired_one description="105–119% · below the suffix minimum" %}
+        {% include "poe2/craft/_mitts-price.html" with price_width=4 amount=form.premium_one currency=form.premium_one_currency converted=amounts.premium_one trade_url=trades.premium_one description="105–119% · meets the suffix minimum" %}
+    </div>
+    {% include "poe2/craft/_magic-submit.html" with hide_level=True %}
+</form>
+{{ level_trades|json_script:"chronal-trades" }}
+<script defer src="{% static 'poe2/chronal-sceptre.js' %}"></script>
+<h2 class="h4">Fixed orb combinations</h2>
+<p>For comparison, these nine strategies always use the same Augmentation on every listed first roll.
+    Success counts all T1 and T2 Damage sales. Recovery sales contribute to net profit only.
+    All other outcomes have zero resale value.</p>
+{% include "poe2/craft/_magic-results.html" %}
+<p class="small text-muted">Estimates use <a href="https://poe2db.tw/us/Sceptres#ModifiersCalc">PoE2DB Sceptre weights</a>
+    and poe.ninja currency prices. Greater and Perfect orbs use modifier level floors of 44 and 70,
+    retaining the highest available tier in each family. Both roll orders count.
+    Added damage estimates assume independent, uniform rolls.</p>

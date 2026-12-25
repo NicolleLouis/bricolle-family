@@ -1,0 +1,77 @@
+{% load poe2_prices %}
+<h2 class="h4">Magic → Rare · {% if perfect %}Keep Damage and add Aura Magnitudes{% else %}Add guaranteed Damage{% endif %}</h2>
+{% if perfect %}
+    <p>Start with a Magic Chronal Sceptre with <strong>90–119% increased Damage</strong> for allies in your Presence
+        and one suffix. The Perfect Essence adds <strong>Aura Skills have 15–20% increased Magnitudes</strong>.</p>
+{% else %}
+    <p><a href="#outcomes">Compare bases, probabilities and profit ↓</a></p>
+    <p>Start with a Magic Chronal Sceptre with a useful prefix other than increased Damage and one useful suffix.</p>
+    <p class="alert alert-warning">Greater Essence of Command guarantees <strong>Allies in your Presence deal 75–89% increased Damage</strong>.
+        This falls below the 90% minimum on the Rare targets tab. Price these results separately.</p>
+{% endif %}
+{% if stale %}<p class="alert alert-warning">Some poe.ninja prices could not be refreshed. Cached prices are shown where available.</p>{% endif %}
+<h2 class="h5">Materials per craft · chaos</h2>
+<div class="row g-3 mb-3">
+    <section class="col-lg-6">
+        <div class="card card-body h-100">
+            <h3 class="h6">Core materials</h3>
+            {% for name, count, cost in materials %}
+                <div class="d-flex justify-content-between gap-2 border-bottom py-2">
+                    <span>{% item_icon name 24 %} {{ count }} × {{ name }}</span>
+                    <strong>{{ cost|floatformat:3|default:"Unavailable" }}</strong>
+                </div>
+            {% endfor %}
+            <div class="d-flex justify-content-between pt-3 fw-bold">
+                <span>Subtotal before base and finish</span><span>{{ subtotal|floatformat:3|default:"Unavailable" }}</span>
+            </div>
+            <small class="text-muted mt-2">{% if uses_omen %}Activate the Omen before using the Greater Exalted Orb to add both modifiers.
+            {% else %}Use the Greater Exalted Orbs one at a time.{% endif %}</small>
+        </div>
+    </section>
+    <section class="col-lg-6">
+        <div class="card card-body h-100">
+            <h3 class="h6">Sixth modifier · add one of these costs</h3>
+            {% for name, cost in finish_prices %}
+                <div class="d-flex justify-content-between gap-2 border-bottom py-2">
+                    <span>{% item_icon name 24 %} 1 × {{ name }}</span>
+                    <strong>{{ cost|floatformat:3|default:"Unavailable" }}</strong>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+<details class="mb-3" {% if perfect %}open{% endif %}>
+    <summary>Craft order and modifier slots</summary>
+    <p class="mt-2">Upgrade with {% item_icon opening 24 %} {{ opening }}, then add two modifiers with Greater Exalted Orbs.
+        Inspect the five modifiers before choosing a finish.</p>
+    <section>
+        <div class="card card-body h-100">
+            {% if perfect %}
+                <h3 class="h5">Count suffixes before using the essence</h3>
+                <p>{% item_icon "Perfect Essence of Command" 24 %} Perfect Essence of Command adds a suffix.
+                    <strong>With three suffixes, skip the Dextral Omen.</strong> The essence must replace a suffix.</p>
+                <ul>
+                    <li><strong>2 prefixes + 3 suffixes.</strong> Use the essence now. The sixth modifier will be a prefix.</li>
+                    <li><strong>3 prefixes + 2 suffixes.</strong> Fill the last suffix first, then use the essence.
+                        It can remove the suffix you just added.</li>
+                    <li><strong>3 prefixes + 3 suffixes.</strong> Use the essence directly. All prefixes are safe.</li>
+                </ul>
+                <p class="mb-0">{% item_icon "Omen of Dextral Crystallisation" 24 %}
+                    <strong>Optional at 3 prefixes + 2 suffixes · {{ dextral_cost|floatformat:3|default:"Unavailable" }} chaos extra.</strong> To add the final suffix after the essence,
+                    activate Omen of Dextral Crystallisation before using it. Otherwise the essence can remove your Damage prefix.</p>
+            {% else %}
+                <h3 class="h5">Inspect the open slot</h3>
+                <p>With three prefixes, only a suffix can roll. With three suffixes, only a prefix can roll.</p>
+                <p class="mb-0">Check whether a sixth modifier is worth the cost. The guaranteed Damage prefix is already on the item.
+                    This route uses no Perfect Essence.</p>
+            {% endif %}
+        </div>
+    </section>
+    <p class="mt-2">Ancient Jawbone has a minimum modifier level of 40. Preserved Jawbone has no such minimum.</p>
+</details>
+<p class="small text-muted">Prices from poe.ninja · {{ prices.league }} · Check the
+    <a href="https://poe2db.tw/us/{{ rare_stage|title }}_Essence_of_Command">essence modifier</a>
+    or the <a href="https://poe2db.tw/us/Sceptres#ModifiersCalc">Sceptre modifier pool</a> on PoE2DB.</p>
+{% if not perfect %}
+    {% include "poe2/craft/_sceptre-outcomes.html" %}
+{% endif %}

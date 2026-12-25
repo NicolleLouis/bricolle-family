@@ -42,7 +42,8 @@ INSTALLED_APPS = [
     "corwave",
     "slay_the_spire2",
     "albion_online.apps.AlbionOnlineConfig",
-    "righteous_mind.apps.RighteousMindConfig",
+    # Migration history only. core.0004 depends on righteous_mind.0002.
+    "righteous_mind",
     "pour_combien.apps.PourCombienConfig",
     "django.contrib.admin",
     "django.contrib.auth",
